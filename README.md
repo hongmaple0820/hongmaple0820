@@ -51,11 +51,11 @@
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3><a href="https://github.com/hongmaple0820/maple-skills">Maple Skills</a></h3>
+      <h3><a href="https://github.com/hongmaple0820/skills">Maple Skills</a></h3>
       <p><strong>工程技能与工作流工具集</strong></p>
       <p>遵循 Agent Skills 规范，提供开发防线、端到端测试、前后端架构审计、多模型路由等技能；配套确定性脚本与 YAML 工作流引擎。</p>
       <p><code>10 项核心技能</code> <code>零运行时依赖</code></p>
-      <p><a href="https://skills.hongmaple.top/">项目官网</a> · <a href="https://github.com/hongmaple0820/maple-skills">源代码</a></p>
+      <p><a href="https://skills.hongmaple.top/">项目官网</a> · <a href="https://github.com/hongmaple0820/skills">源代码</a></p>
     </td>
     <td width="50%" valign="top">
       <h3><a href="https://github.com/hongmaple0820/maple-os">MapleOS</a></h3>
