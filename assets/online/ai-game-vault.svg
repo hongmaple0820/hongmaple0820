@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+<title id="title">AI GAME VAULT — HongMaple online project</title><desc id="desc">创意网页游戏库. 把可以直接打开的网页游戏整理成一座游戏库。</desc>
+<defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#D8D0C5" stroke-width="1" opacity=".45"/></pattern><linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#30363D"/><stop offset="1" stop-color="#1F2429"/></linearGradient></defs>
+<rect width="1200" height="420" rx="24" fill="#F4F0E8"/><rect width="1200" height="420" rx="24" fill="url(#grid)" opacity=".75"/>
+<path d="M0 0h14v420H0z" fill="#B74735"/><text x="76" y="80" fill="#B74735" font-size="17" font-family="Arial, sans-serif" font-weight="700" letter-spacing="3">BROWSE · LAUNCH · PLAY</text>
+<text x="76" y="168" fill="#252A30" font-size="48" font-family="Arial, sans-serif" font-weight="800" letter-spacing="1">AI GAME VAULT</text>
+<text x="78" y="226" fill="#252A30" font-size="29" font-family="Arial, 'Microsoft YaHei', sans-serif" font-weight="700">创意网页游戏库</text>
+<text x="78" y="276" fill="#726D66" font-size="19" font-family="Arial, 'Microsoft YaHei', sans-serif">把可以直接打开的网页游戏整理成一座游戏库。</text>
+<rect x="76" y="326" width="206" height="38" rx="19" fill="#252A30"/><text x="179" y="351" fill="#F4F0E8" text-anchor="middle" font-size="13" font-family="Arial, sans-serif" font-weight="700" letter-spacing="1.5">276 PLAYABLE GAMES</text>
+<rect x="748" y="52" width="390" height="316" rx="22" fill="url(#panel)"/><path d="M768 74h350" stroke="#E9E2D8" opacity=".14"/>
+<rect x="794" y="112" width="300" height="206" rx="16" fill="#F4F0E8" opacity=".08" stroke="#F4F0E8" stroke-opacity=".28"/><g><rect x="818" y="136" width="74" height="72" rx="9" fill="#B74735"/><rect x="905" y="136" width="74" height="72" rx="9" fill="#E17B4A"/><rect x="992" y="136" width="74" height="72" rx="9" fill="#D8D0C5"/><rect x="818" y="223" width="74" height="72" rx="9" fill="#D8D0C5"/><rect x="905" y="223" width="74" height="72" rx="9" fill="#B74735"/><rect x="992" y="223" width="74" height="72" rx="9" fill="#E17B4A"/></g><g fill="none" stroke="#252A30" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M838 172h34M855 155v34M925 174l17-17 17 17-17 17zM1011 160h36v25h-36zM840 245v28m-14-14h28M922 248l40 24M962 248l-40 24M1011 245h36v28h-36z"/></g>
+<text x="1110" y="392" fill="#726D66" text-anchor="end" font-size="12" font-family="Arial, sans-serif" letter-spacing="2">HONGMAPLE / ONLINE WORKS</text>
+</svg>
