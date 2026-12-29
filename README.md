@@ -13,6 +13,7 @@
     <a href="https://gitee.com/hongmaple"><img src="https://img.shields.io/badge/Gitee-hongmaple-C65B45?style=flat-square&logo=gitee&logoColor=white" alt="Gitee" /></a>
     <a href="https://x.com/hongmaple0820"><img src="https://img.shields.io/badge/X-@hongmaple0820-292D32?style=flat-square&logo=x&logoColor=white" alt="X" /></a>
   </p>
+  <p><img src="https://komarev.com/ghpvc/?username=hongmaple0820&color=B74735&style=flat-square&label=PROFILE+VIEWS" alt="Profile views" /></p>
 </div>
 
 ---
