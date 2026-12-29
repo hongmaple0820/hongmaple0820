@@ -1,142 +1,152 @@
-<!--
-  HongMaple · GitHub Profile
-  Brand: Maple / 枫叶
-  Website: https://hongmaple.top
--->
-
+<!-- HongMaple | Personal profile | https://scale-os.hongmaple.top -->
 <div align="center">
-  <img src="./assets/hongmaple-banner.svg" alt="HongMaple — Build with curiosity. Grow with open source." width="100%" />
+  <img src="./assets/hongmaple-banner.svg" alt="HongMaple — Open source and independent software projects" width="100%" />
 </div>
 
 <div align="center">
-  <h1>你好，我是鸿枫 · HongMaple 🍁</h1>
-  <p><strong>AI 全栈开发者 · 开源项目作者 · AI Agent 工程实践者</strong></p>
-  <p>把想法做成产品，把复杂问题变成可运行、可验证、可持续迭代的工程。</p>
+  <h1>鸿枫 · HongMaple</h1>
+  <p><strong>独立开发者 · 开源项目作者</strong></p>
+  <p>长期关注软件工程、AI Agent、开发者工具与交互式 Web 产品。</p>
   <p>
-    <a href="https://hongmaple.top"><img src="https://img.shields.io/badge/个人网站-hongmaple.top-B74735?style=flat-square&logo=googlechrome&logoColor=white" alt="个人网站" /></a>
+    <a href="https://scale-os.hongmaple.top/"><img src="https://img.shields.io/badge/作者官网-scale--os.hongmaple.top-B74735?style=flat-square" alt="作者官网" /></a>
     <a href="https://github.com/hongmaple0820"><img src="https://img.shields.io/badge/GitHub-hongmaple0820-292D32?style=flat-square&logo=github&logoColor=white" alt="GitHub" /></a>
-    <a href="https://gitee.com/hongmaple"><img src="https://img.shields.io/badge/Gitee-hongmaple-C94B40?style=flat-square&logo=gitee&logoColor=white" alt="Gitee" /></a>
+    <a href="https://gitee.com/hongmaple"><img src="https://img.shields.io/badge/Gitee-hongmaple-C65B45?style=flat-square&logo=gitee&logoColor=white" alt="Gitee" /></a>
+    <a href="https://x.com/hongmaple0820"><img src="https://img.shields.io/badge/X-@hongmaple0820-292D32?style=flat-square&logo=x&logoColor=white" alt="X" /></a>
   </p>
 </div>
 
 ---
 
-## 🍁 About Me
+## 关于
 
-我专注于 **AI Agent 工程、Agent Runtime、多智能体协作、记忆与上下文工程，以及 AI 原生开发者工具**。我更在意一个想法能否真正落地：能安装、能运行、能验证，也能被其他开发者理解和复用。
+我主要做两类事情：一类是把 AI Agent 接入真实的软件开发流程，处理工作流、质量门禁、记忆和工具协作；另一类是独立设计并开发可以直接使用的 Web 与桌面产品。
 
-- 🧭 **工程化 Agent**：工作流治理、运行时门禁、执行证据与可观测性
-- 🧠 **Agent 基础设施**：记忆系统、上下文管理、MCP、Skills 与工具编排
-- 🖥️ **AI 原生产品**：桌面工作站、多 Agent 协作、内容生产与开发者体验
-- 🌱 **开源实践**：持续迭代真实项目，重视文档、质量基线与长期维护
+项目从想法、设计、实现到部署和维护尽量自己走完。比起概念包装，我更关心功能是否真实可用、边界是否清楚、数据是否有依据，以及后续能否持续维护。
 
-## 🚀 Featured Projects
+- **工程与工具：** Agent Runtime、工作流治理、MCP、Skills、开发工具链
+- **产品与应用：** 桌面工作站、多 Agent 协作、在线互动应用、内容与知识工具
+- **技术方向：** TypeScript、JavaScript、Rust、React、Next.js、Tauri、Node.js
 
-这里展示的是我持续投入的核心项目。版本与能力描述以各项目仓库当前 README 为准。
+## 代表作品
+
+作品持续更新，下面按方向整理。项目介绍与功能数据来自[作者官网作品矩阵](https://scale-os.hongmaple.top/works)，具体实现和使用方式以各项目文档为准。
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>⚙️ <a href="https://github.com/hongmaple0820/scale-engine">SCALE Engine</a></h3>
-      <p><strong>AI Agent 工程治理运行时</strong></p>
-      <p>把规划、实现、验证、评审与交付转化为可执行工作流、运行时门禁和证据记录，帮助团队看清 Agent 做了什么、依据是什么，以及是否真正完成。</p>
-      <p><img src="https://img.shields.io/badge/version-0.63.0-B74735?style=flat-square" alt="SCALE Engine version" /> <img src="https://img.shields.io/badge/Agent%20platforms-23-292D32?style=flat-square" alt="23 agent platforms" /></p>
-      <p><sub>Agent Governance · Runtime · Workflow · TypeScript</sub></p>
-      <p><a href="https://scale-engine.hongmaple.top/">项目官网</a> · <a href="https://github.com/hongmaple0820/scale-engine">源码与文档</a></p>
+      <h3><a href="https://github.com/hongmaple0820/scale-engine">SCALE Engine</a></h3>
+      <p><strong>AI 编码工程治理</strong></p>
+      <p>面向 Claude Code、Codex、Cursor、OpenCode 等编码代理的工程治理引擎。通过 G1–G22 质量门禁、工作流状态机、规则注入与运行时证据，让编码过程可检查、可追溯。</p>
+      <p><code>22 个质量门禁</code> <code>22+ 平台适配</code> <code>YAML 契约</code></p>
+      <p><a href="https://scale-engine.hongmaple.top/">项目官网</a> · <a href="https://github.com/hongmaple0820/scale-engine">源代码</a></p>
     </td>
     <td width="50%" valign="top">
-      <h3>🖥️ <a href="https://github.com/hongmaple0820/maple-os">MapleOS</a></h3>
-      <p><strong>本地优先的 AI Agent 协作工作站</strong></p>
-      <p>以 Rust 微内核与 Tauri 桌面端为基础，整合多 Agent 指挥舱、原生 MCP 网关、SCALE 工作流治理、桌宠语音中心、IM 机器人总线与 Android 伴侣。</p>
-      <p><img src="https://img.shields.io/badge/version-3.0.0--rc.1-D97745?style=flat-square" alt="MapleOS version" /> <img src="https://img.shields.io/badge/Rust%20crates-15-292D32?style=flat-square" alt="15 Rust crates" /></p>
-      <p><sub>Rust · Tauri 2 · React · Flutter · Multi-Agent</sub></p>
-      <p><a href="https://hongmaple0820.github.io/maple-os/">项目主页</a> · <a href="https://github.com/hongmaple0820/maple-os/releases">下载与版本</a></p>
+      <h3><a href="https://github.com/hongmaple0820/memloom">Memloom</a></h3>
+      <p><strong>分层记忆与知识工作台</strong></p>
+      <p>以纯文件记忆库组织陈述式、情景式与程序式记忆，提供 BM25、中文二元组、本地向量与链接扩散混合召回，并支持多 Agent 接入、技能台账和团队包同步。</p>
+      <p><code>12 个 Agent 接入</code> <code>8 个插件包</code> <code>Zero-SQLite</code></p>
+      <p><a href="https://memloom.hongmaple.top/">项目官网</a> · <a href="https://github.com/hongmaple0820/memloom">源代码</a></p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>🪶 <a href="https://github.com/hongmaple0820/magpie-plugin-pack">Magpie Plugin Pack · 鹊巢</a></h3>
-      <p><strong>AI 渠道接入与桌面 Agent HUD</strong></p>
-      <p>包含面向 27 家网页版 / IDE AI 渠道的 <code>magpie-nest</code>，以及面向本机 coding agent 的 <code>magpie-hud</code>：会话与用量面板、状态监控和 7 个 MCP 工具。</p>
-      <p><img src="https://img.shields.io/badge/AI%20channels-27-B74735?style=flat-square" alt="27 AI channels" /> <img src="https://img.shields.io/badge/MCP%20tools-7-292D32?style=flat-square" alt="7 MCP tools" /></p>
-      <p><sub>Agent Plugins · Desktop HUD · MCP · Developer Tools</sub></p>
-      <p><a href="https://magpie-plugin-pack.hongmaple.top/">项目官网</a> · <a href="https://github.com/hongmaple0820/magpie-plugin-pack">源码与文档</a></p>
+      <h3><a href="https://github.com/hongmaple0820/maple-skills">Maple Skills</a></h3>
+      <p><strong>工程技能与工作流工具集</strong></p>
+      <p>遵循 Agent Skills 规范，提供开发防线、端到端测试、前后端架构审计、多模型路由等技能；配套确定性脚本与 YAML 工作流引擎。</p>
+      <p><code>10 项核心技能</code> <code>零运行时依赖</code></p>
+      <p><a href="https://skills.hongmaple.top/">项目官网</a> · <a href="https://github.com/hongmaple0820/maple-skills">源代码</a></p>
     </td>
     <td width="50%" valign="top">
-      <h3>📡 <a href="https://github.com/hongmaple0820/radarforge">RadarForge</a></h3>
-      <p><strong>AI 资讯雷达与自媒体内容生产线</strong></p>
-      <p>从热点检索、RSS 信源与选题池出发，串联证据取材、图文写作、审稿核验、配图、视频生成和多平台内容交付。</p>
-      <p><img src="https://img.shields.io/badge/Stack-Next.js%2016-292D32?style=flat-square" alt="Next.js 16" /> <img src="https://img.shields.io/badge/Evaluation-50%20topics-D97745?style=flat-square" alt="50 evaluation topics" /></p>
-      <p><sub>AI Research · Content Workflow · Next.js · TypeScript</sub></p>
-      <p><a href="https://github.com/hongmaple0820/radarforge">源码与文档</a></p>
+      <h3><a href="https://github.com/hongmaple0820/maple-os">MapleOS</a></h3>
+      <p><strong>本地优先的多 Agent 工作站</strong></p>
+      <p>围绕桌面端的 Agent 管理、协作会话、工具接入和工作流组织展开，目标是把分散的 Agent 与开发工具放进一个可管理的工作环境。</p>
+      <p><code>Rust</code> <code>Tauri</code> <code>React</code> <code>Flutter</code></p>
+      <p><a href="https://hongmaple0820.github.io/maple-os/">项目主页</a> · <a href="https://github.com/hongmaple0820/maple-os">源代码</a></p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>🧬 <a href="https://github.com/hongmaple0820/memloom">Memloom</a></h3>
-      <p><strong>面向 Agent 的分层记忆与知识工作台</strong></p>
-      <p>提供 L0–L3 分层记忆、混合召回、项目记忆空间、知识档案、技能中枢与跨 Agent 接入，帮助上下文和经验沉淀、检索与复用。</p>
-      <p><img src="https://img.shields.io/badge/version-5.2.1-B74735?style=flat-square" alt="Memloom version" /> <img src="https://img.shields.io/badge/Agent%20integrations-13-292D32?style=flat-square" alt="13 agent integrations" /></p>
-      <p><sub>Agent Memory · Context Engineering · Knowledge Graph · TypeScript</sub></p>
-      <p><a href="https://memloom.hongmaple.top/">项目官网</a> · <a href="https://github.com/hongmaple0820/memloom">源码与文档</a></p>
+      <h3><a href="https://github.com/hongmaple0820/magpie-plugin-pack">Magpie Plugin Pack</a></h3>
+      <p><strong>AI 渠道插件与桌面 HUD</strong></p>
+      <p>由 Magpie Nest 与 Magpie HUD 组成，覆盖 Web / IDE AI 渠道接入、本地代理状态观察、配额与燃烧率显示、故障转移及 MCP 工具。</p>
+      <p><code>27 个渠道</code> <code>105+ 代理适配</code> <code>7 个 MCP 工具</code></p>
+      <p><a href="https://magpie-plugin-pack.hongmaple.top/">项目官网</a> · <a href="https://github.com/hongmaple0820/magpie-plugin-pack">源代码</a></p>
     </td>
     <td width="50%" valign="top">
-      <h3>🌐 <a href="https://hongmaple.top">HongMaple</a></h3>
-      <p><strong>个人主页与开源项目入口</strong></p>
-      <p>记录正在构建的产品、技术探索与开源实践，持续整理项目入口、设计思考与阶段成果。</p>
-      <p><img src="https://img.shields.io/badge/Focus-AI%20%26%20Open%20Source-D97745?style=flat-square" alt="AI and open source" /></p>
-      <p><sub>Personal Site · Open Source · Engineering Notes</sub></p>
-      <p><a href="https://hongmaple.top">访问个人网站</a></p>
+      <h3><a href="https://github.com/hongmaple0820/dsh-plugin-pack">DSH Plugin Pack</a></h3>
+      <p><strong>面向桌面工作流的原生插件集</strong></p>
+      <p>包含公众号雷达、SSH 远程运维、本地 CI/CD、AI 热点追踪等插件，提供代理工具、HTTP 路由和可视化工作流。</p>
+      <p><code>6 个原生插件</code> <code>81 个代理工具</code> <code>零额外依赖</code></p>
+      <p><a href="https://dsh.hongmaple.top/">项目官网</a> · <a href="https://github.com/hongmaple0820/dsh-plugin-pack">源代码</a></p>
     </td>
   </tr>
 </table>
 
-## 🧰 Technology & Focus
+## 在线作品
+
+以下项目可以直接在浏览器中体验，不需要先安装开发环境。
+
+| 项目 | 内容 | 入口 |
+|:--|:--|:--|
+| **ModelAtlas · AI 作品盒子** | 在线 Demo、跨平台演示案例、作者信息、源码与原版提示词 | [打开作品盒子](https://atlas.hongmaple.top/) |
+| **MapleSky · 枫境** | 360° 实景呈现与动态物理气象模拟 | [进入枫境](https://weather.hongmaple.top/) |
+| **ChessVerse · 弈界** | 象棋、五子棋、围棋、国际象棋、军棋；支持人与 Agent 对弈 | [进入弈界](https://chessverse-bl8p.zai.site/) |
+| **MapleStrike** | WebGL 战术竞技场，支持 AI 对战、实时联机与回放 | [进入竞技场](https://blacksite.hongmaple.top/) |
+| **AI Game Vault** | 收录 276 款可直接打开的创意网页游戏 | [打开游戏盒子](https://ai-game-vault.hongmaple.top/) |
+| **AI 资讯** | 汇集 48+ 信源，提供热点、事件时间线、日报与 RSS | [阅读资讯](https://scale-os.hongmaple.top/ai-news) |
+
+## 其他项目与实验
+
+- [MapleClaw](https://github.com/hongmaple0820/mapleclaw) — 人与机器人协同交流、工作与社区互动的探索。
+- [Agent Academy](https://github.com/hongmaple0820/agent-academy) — 面向 Agent 的结构化技能与知识库，覆盖多个实践领域。
+- [Netdisk](https://gitee.com/hongmaple/netdisk) — 支持本地存储与 HDFS 的在线文件管理系统。
+- [Octopus](https://gitee.com/hongmaple/octopus) — 教务、课程、题库与在线考试管理平台。
+
+## 开发记录
 
 <div align="center">
-  <img src="https://img.shields.io/badge/AI%20Agents-B74735?style=for-the-badge&logo=probot&logoColor=white" alt="AI Agents" />
-  <img src="https://img.shields.io/badge/Agent%20Runtime-292D32?style=for-the-badge&logo=github&logoColor=white" alt="Agent Runtime" />
-  <img src="https://img.shields.io/badge/Multi--Agent-D97745?style=for-the-badge&logo=networkx&logoColor=white" alt="Multi-Agent" />
-  <img src="https://img.shields.io/badge/Memory%20%26%20Context-8B5E4A?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Memory and Context" />
-  <img src="https://img.shields.io/badge/MCP%20%26%20Skills-65766B?style=for-the-badge&logo=plug&logoColor=white" alt="MCP and Skills" />
+  <a href="https://github.com/hongmaple0820?tab=repositories"><img height="165" src="https://github-readme-stats.vercel.app/api?username=hongmaple0820&show_icons=true&hide_border=true&bg_color=24282D&title_color=E17B4A&text_color=E9E2D8&icon_color=B74735&include_all_commits=true" alt="GitHub profile statistics" /></a>
+  <a href="https://github.com/hongmaple0820?tab=repositories"><img height="165" src="https://github-readme-stats.vercel.app/api/top-langs/?username=hongmaple0820&layout=compact&hide_border=true&bg_color=24282D&title_color=E17B4A&text_color=E9E2D8" alt="Most used languages" /></a>
 </div>
 
-**常用技术：** TypeScript · JavaScript · Rust · React · Next.js · Tauri · Node.js · SQLite · MCP · GitHub Actions
-
-## 🧩 Engineering Principles
-
-- **Evidence over claims**：不把“执行过”当成“验证通过”，尽可能让结果可追溯。
-- **Local-first where it matters**：优先考虑本地数据边界、用户控制权与离线可用性。
-- **Composable by design**：通过插件、MCP、Skills 和适配层连接不同 Agent 与工具。
-- **Build for iteration**：重视自动化测试、版本记录、文档和可持续维护。
-
-## 📈 Contribution Garden
+<p align="center">
+  <a href="https://github-readme-activity-graph.vercel.app/graph?username=hongmaple0820&bg_color=24282d&color=e9e2d8&line=d97745&point=b74735&area=true&hide_border=true">
+    <img src="https://github-readme-activity-graph.vercel.app/graph?username=hongmaple0820&bg_color=24282d&color=e9e2d8&line=d97745&point=b74735&area=true&hide_border=true" alt="Contribution activity graph" width="100%" />
+  </a>
+</p>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hongmaple0820/hongmaple0820/output/github-contribution-grid-snake-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/hongmaple0820/hongmaple0820/output/github-contribution-grid-snake.svg" />
-    <img src="https://raw.githubusercontent.com/hongmaple0820/hongmaple0820/output/github-contribution-grid-snake.svg" alt="GitHub contribution snake animation" width="100%" />
+    <img src="https://raw.githubusercontent.com/hongmaple0820/hongmaple0820/output/github-contribution-grid-snake.svg" alt="Contribution history" width="100%" />
   </picture>
 </p>
 
+## 联系与交流
+
+项目建议、技术交流、合作联系都欢迎通过以下渠道进行。
+
+<div align="center">
+  <a href="https://scale-os.hongmaple.top/"><img src="https://img.shields.io/badge/WEBSITE-作者官网-B74735?style=for-the-badge" alt="作者官网" /></a>
+  <a href="https://github.com/hongmaple0820"><img src="https://img.shields.io/badge/GITHUB-源代码与协作-292D32?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" /></a>
+  <a href="https://gitee.com/hongmaple"><img src="https://img.shields.io/badge/GITEE-国内镜像-C65B45?style=for-the-badge&logo=gitee&logoColor=white" alt="Gitee" /></a>
+  <a href="https://space.bilibili.com/435181713"><img src="https://img.shields.io/badge/BILIBILI-视频与分享-BC5268?style=for-the-badge&logo=bilibili&logoColor=white" alt="Bilibili" /></a>
+  <a href="https://x.com/hongmaple0820"><img src="https://img.shields.io/badge/X-动态-292D32?style=for-the-badge&logo=x&logoColor=white" alt="X" /></a>
+</div>
+
 <p align="center">
-  <sub>每一次提交，都是一片新叶。Keep building, keep growing. 🍁</sub>
-</p>
-
-## 🤝 Connect
-
-如果你也在做 AI Agent、开源工具或 AI 原生产品，欢迎交流、协作与分享。
-
-<p align="center">
-  <a href="https://hongmaple.top"><strong>hongmaple.top</strong></a>
-  &nbsp; · &nbsp;
-  <a href="https://github.com/hongmaple0820">GitHub</a>
-  &nbsp; · &nbsp;
-  <a href="https://gitee.com/hongmaple">Gitee</a>
+  <a href="https://scale-os.hongmaple.top/works">全部作品</a>
+  &nbsp; / &nbsp;
+  <a href="https://scale-os.hongmaple.top/methodology">方法论</a>
+  &nbsp; / &nbsp;
+  <a href="https://scale-os.hongmaple.top/ai-news">AI 资讯</a>
+  &nbsp; / &nbsp;
+  <a href="https://t.zsxq.com/6T5Eq">枫琳 Agent 社群</a>
 </p>
 
 <div align="center">
-  <img src="./assets/maple-divider.svg" alt="" width="220" />
-  <p><sub>© HongMaple · Built with curiosity, crafted in code.</sub></p>
+  <img src="./assets/hongmaple-footer.svg" alt="HongMaple — Independent projects, open source, and engineering." width="100%" />
+  <p><sub>© 2026 HongMaple · 各项目版权与许可遵循对应仓库说明</sub></p>
+  <p><sub><a href="https://scale-os.hongmaple.top/">返回作者官网</a> · <a href="#top">返回顶部</a></sub></p>
 </div>
