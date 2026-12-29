@@ -75,7 +75,7 @@
 
 <div align="center">
   <img src="https://img.shields.io/badge/AI_Agents-BA4938?style=for-the-badge&logo=probot&logoColor=white" alt="AI Agents" />
-  <img src="https://img.shields.io/badge/Agent_Runtime-292D32?style=for-the-badge&logo= ವೇ?&logoColor=white" alt="Agent Runtime" />
+  <img src="https://img.shields.io/badge/Agent_Runtime-292D32?style=for-the-badge&logo=github&logoColor=white" alt="Agent Runtime" />
   <img src="https://img.shields.io/badge/Multi--Agent-D97745?style=for-the-badge&logo=networkx&logoColor=white" alt="Multi-Agent" />
   <img src="https://img.shields.io/badge/Developer_Tools-8B5E4A?style=for-the-badge&logo=visualstudiocode&logoColor=white" alt="Developer Tools" />
   <img src="https://img.shields.io/badge/AI_Workflows-65766B?style=for-the-badge&logo=githubactions&logoColor=white" alt="AI Workflows" />
@@ -86,7 +86,11 @@
 ## 📈 Contribution Garden
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/hongmaple0820/hongmaple0820/output/github-contribution-grid-snake.svg" alt="GitHub contribution snake animation" width="100%" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hongmaple0820/hongmaple0820/output/github-contribution-grid-snake-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/hongmaple0820/hongmaple0820/output/github-contribution-grid-snake.svg" />
+    <img src="https://raw.githubusercontent.com/hongmaple0820/hongmaple0820/output/github-contribution-grid-snake.svg" alt="GitHub contribution snake animation" width="100%" />
+  </picture>
 </p>
 
 <p align="center">
