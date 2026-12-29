@@ -46,7 +46,7 @@
       <h3><a href="https://github.com/hongmaple0820/scale-engine">SCALE Engine</a></h3>
       <p><strong>AI 编码工程治理</strong></p>
       <p>面向 Claude Code、Codex、Cursor、OpenCode 等编码代理的工程治理引擎。通过 G1–G22 质量门禁、工作流状态机、规则注入与运行时证据，让编码过程可检查、可追溯。</p>
-      <p><code>22 个质量门禁</code> <code>22+ 平台适配</code> <code>YAML 契约</code></p>
+      <p><code>22 个质量门禁</code> <code>23 个平台适配</code> <code>YAML 契约</code></p>
       <p><a href="https://scale-engine.hongmaple.top/">项目官网</a> · <a href="https://github.com/hongmaple0820/scale-engine">源代码</a></p>
     </td>
     <td width="50%" valign="top">
@@ -54,7 +54,7 @@
       <h3><a href="https://github.com/hongmaple0820/memloom">Memloom</a></h3>
       <p><strong>分层记忆与知识工作台</strong></p>
       <p>以纯文件记忆库组织陈述式、情景式与程序式记忆，提供 BM25、中文二元组、本地向量与链接扩散混合召回，并支持多 Agent 接入、技能台账和团队包同步。</p>
-      <p><code>13 个 Agent 接入</code> <code>8 个插件包</code> <code>Zero-SQLite</code></p>
+      <p><code>13 个 Agent 接入</code> <code>8 个插件包</code> <code>13 个 Agent 接入</code></p>
       <p><a href="https://memloom.hongmaple.top/">项目官网</a> · <a href="https://github.com/hongmaple0820/memloom">源代码</a></p>
     </td>
   </tr>
@@ -82,7 +82,7 @@
       <h3><a href="https://github.com/hongmaple0820/magpie-plugin-pack">Magpie Plugin Pack</a></h3>
       <p><strong>AI 渠道插件与桌面 HUD</strong></p>
       <p>由 Magpie Nest 与 Magpie HUD 组成，覆盖 Web / IDE AI 渠道接入、本地代理状态观察、配额与燃烧率显示、故障转移及 MCP 工具。</p>
-      <p><code>27 个渠道</code> <code>105+ 代理适配</code> <code>7 个 MCP 工具</code></p>
+      <p><code>27 个渠道</code> <code>105+ Agent 对齐</code> <code>7 个 MCP 工具</code></p>
       <p><a href="https://magpie-plugin-pack.hongmaple.top/">项目官网</a> · <a href="https://github.com/hongmaple0820/magpie-plugin-pack">源代码</a></p>
     </td>
     <td width="50%" valign="top">
@@ -90,7 +90,7 @@
       <h3><a href="https://github.com/hongmaple0820/dsh-plugin-pack">DSH Plugin Pack</a></h3>
       <p><strong>面向桌面工作流的原生插件集</strong></p>
       <p>包含公众号雷达、SSH 远程运维、本地 CI/CD、AI 热点追踪等插件，提供代理工具、HTTP 路由和可视化工作流。</p>
-      <p><code>6 个原生插件</code> <code>多类代理工具</code> <code>零额外依赖</code></p>
+      <p><code>6 个原生插件</code> <code>中英双语</code> <code>零额外依赖</code></p>
       <p><a href="https://dsh.hongmaple.top/">项目官网</a> · <a href="https://github.com/hongmaple0820/dsh-plugin-pack">源代码</a></p>
     </td>
   </tr>
