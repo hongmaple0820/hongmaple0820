@@ -1,6 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
-<title id="title">HongMaple — Build with curiosity</title><desc id="desc">Maple leaf inspired personal brand banner in warm ivory, maple red and graphite.</desc>
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#24282D"/><stop offset="1" stop-color="#343238"/></linearGradient><linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E17B4A"/><stop offset=".55" stop-color="#B94335"/><stop offset="1" stop-color="#812F32"/></linearGradient><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#F3EEE5" stroke-opacity=".055"/></pattern><filter id="shadow"><feGaussianBlur stdDeviation="14"/></filter></defs>
-<rect width="1200" height="360" rx="24" fill="url(#bg)"/><rect width="1200" height="360" rx="24" fill="url(#grid)"/><circle cx="930" cy="160" r="175" fill="#B74735" opacity=".10" filter="url(#shadow)"/><path d="M0 292C230 245 340 370 560 320S960 250 1200 310" fill="none" stroke="#D97745" stroke-opacity=".18" stroke-width="2"/>
-<g transform="translate(850 28) rotate(12 150 150)"><path d="M154 298L139 229L90 250L111 205L43 194L91 162L53 115L119 128L129 55L163 111L216 52L211 126L282 108L242 164L302 198L230 210L251 260L187 231Z" fill="#B74735" opacity=".18" transform="translate(10 12)"/><path d="M154 292L139 225L90 246L111 201L43 190L91 158L53 111L119 124L129 51L163 107L216 48L211 122L282 104L242 160L302 194L230 206L251 256L187 227Z" fill="url(#leaf)" stroke="#F3C3A3" stroke-opacity=".35" stroke-width="1.5"/><path d="M154 292L160 172L129 51M160 172L91 158M160 172L216 48M160 172L242 160M160 172L139 225" fill="none" stroke="#F8D8C2" stroke-opacity=".55" stroke-width="2"/></g>
-<g fill="#F3EEE5"><text x="88" y="122" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" letter-spacing="5" fill="#E49A73">HONGMAPLE · OPEN SOURCE</text><text x="84" y="202" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="66" font-weight="750" letter-spacing="-2">Build with curiosity.</text><text x="88" y="252" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="25" fill="#D9D2CA">Grow with open source. · 鸿枫</text><path d="M88 282H420" stroke="#B74735" stroke-width="4" stroke-linecap="round"/></g><g fill="#E7B59A" opacity=".7"><circle cx="770" cy="70" r="3"/><circle cx="1080" cy="280" r="4"/><circle cx="740" cy="250" r="2"/><circle cx="1110" cy="82" r="2"/></g></svg>
+<title id="title">HongMaple — Independent developer and open source</title>
+<desc id="desc">A restrained maple leaf identity in graphite, warm ivory, maple red and autumn orange.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#202328"/><stop offset="1" stop-color="#393236"/></linearGradient>
+  <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0A16B"/><stop offset=".52" stop-color="#C34C3A"/><stop offset="1" stop-color="#7D3035"/></linearGradient>
+  <pattern id="grid" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M34 0H0V34" fill="none" stroke="#F4EDE4" stroke-opacity=".045"/></pattern>
+  <radialGradient id="halo"><stop offset="0" stop-color="#C34C3A" stop-opacity=".28"/><stop offset="1" stop-color="#C34C3A" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1200" height="360" rx="24" fill="url(#bg)"/><rect width="1200" height="360" rx="24" fill="url(#grid)"/>
+<ellipse cx="930" cy="178" rx="270" ry="220" fill="url(#halo)"/>
+<path d="M0 300C220 246 350 365 570 320S970 255 1200 310" fill="none" stroke="#D97745" stroke-opacity=".18" stroke-width="1.5"/>
+<g fill="none" stroke="#E8B49A" stroke-opacity=".14"><ellipse cx="925" cy="172" rx="250" ry="112" transform="rotate(-22 925 172)"/><ellipse cx="925" cy="172" rx="205" ry="84" transform="rotate(35 925 172)"/></g>
+<g transform="translate(850 22) rotate(10 150 150)">
+  <path d="M154 298L139 229L90 250L111 205L43 194L91 162L53 115L119 128L129 55L163 111L216 52L211 126L282 108L242 164L302 198L230 210L251 260L187 231Z" fill="url(#leaf)" stroke="#F5C7A8" stroke-opacity=".55" stroke-width="2"/>
+  <path d="M154 298L160 172L129 55M160 172L91 162M160 172L216 52M160 172L242 164M160 172L139 229" fill="none" stroke="#FFE1CA" stroke-opacity=".56" stroke-width="2.2"/>
+</g>
+<g font-family="Inter,Segoe UI,Arial,sans-serif">
+  <text x="88" y="104" fill="#E9A27D" font-size="17" letter-spacing="6">HONGMAPLE / OPEN SOURCE</text>
+  <text x="84" y="190" fill="#F5F0E8" font-size="68" font-weight="750" letter-spacing="-2">鸿枫 HongMaple</text>
+  <text x="88" y="242" fill="#D9D2CA" font-size="24" letter-spacing="2">INDEPENDENT DEVELOPER · SOFTWARE MAKER</text>
+  <path d="M88 278H430" stroke="#C64D3C" stroke-width="4" stroke-linecap="round"/>
+</g>
+<g fill="#E9A27D" opacity=".85"><circle cx="755" cy="68" r="3"/><circle cx="1085" cy="285" r="3"/><circle cx="745" cy="260" r="2"/><circle cx="1110" cy="78" r="2"/></g>
+</svg>
