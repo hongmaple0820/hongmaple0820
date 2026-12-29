@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+<title id="title">AI NEWS — HongMaple online project</title><desc id="desc">AI 资讯 · 来源与事件脉络. 汇集多方信源，用时间线梳理值得关注的进展。</desc>
+<defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#D8D0C5" stroke-width="1" opacity=".45"/></pattern><linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#30363D"/><stop offset="1" stop-color="#1F2429"/></linearGradient></defs>
+<rect width="1200" height="420" rx="24" fill="#F4F0E8"/><rect width="1200" height="420" rx="24" fill="url(#grid)" opacity=".75"/>
+<path d="M0 0h14v420H0z" fill="#E17B4A"/><text x="76" y="80" fill="#E17B4A" font-size="17" font-family="Arial, sans-serif" font-weight="700" letter-spacing="3">SOURCES · TIMELINE · BRIEFING</text>
+<text x="76" y="168" fill="#252A30" font-size="56" font-family="Arial, sans-serif" font-weight="800" letter-spacing="1">AI NEWS</text>
+<text x="78" y="226" fill="#252A30" font-size="29" font-family="Arial, 'Microsoft YaHei', sans-serif" font-weight="700">AI 资讯 · 来源与事件脉络</text>
+<text x="78" y="276" fill="#726D66" font-size="19" font-family="Arial, 'Microsoft YaHei', sans-serif">汇集多方信源，用时间线梳理值得关注的进展。</text>
+<rect x="76" y="326" width="206" height="38" rx="19" fill="#252A30"/><text x="179" y="351" fill="#F4F0E8" text-anchor="middle" font-size="13" font-family="Arial, sans-serif" font-weight="700" letter-spacing="1.5">48+ SOURCES</text>
+<rect x="748" y="52" width="390" height="316" rx="22" fill="url(#panel)"/><path d="M768 74h350" stroke="#E9E2D8" opacity=".14"/>
+<path d="M820 116v198" stroke="#E9E2D8" stroke-width="3" opacity=".5"/><g><circle cx="820" cy="142" r="10" fill="#E17B4A"/><circle cx="820" cy="212" r="10" fill="#B74735"/><circle cx="820" cy="282" r="10" fill="#E17B4A"/></g><g fill="#F4F0E8" opacity=".12"><rect x="850" y="120" width="230" height="46" rx="9"/><rect x="850" y="190" width="230" height="46" rx="9"/><rect x="850" y="260" width="230" height="46" rx="9"/></g><g stroke-linecap="round"><path d="M870 139h150M870 153h102" stroke="#E17B4A" stroke-width="6"/><path d="M870 209h184M870 223h128" stroke="#E9E2D8" stroke-width="6" opacity=".8"/><path d="M870 279h130M870 293h165" stroke="#E17B4A" stroke-width="6"/></g><path d="M1092 118v190M1110 142v142" stroke="#E9E2D8" stroke-width="2" opacity=".35"/>
+<text x="1110" y="392" fill="#726D66" text-anchor="end" font-size="12" font-family="Arial, sans-serif" letter-spacing="2">HONGMAPLE / ONLINE WORKS</text>
+</svg>
