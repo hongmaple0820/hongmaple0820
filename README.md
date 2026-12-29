@@ -54,7 +54,7 @@
       <h3><a href="https://github.com/hongmaple0820/memloom">Memloom</a></h3>
       <p><strong>分层记忆与知识工作台</strong></p>
       <p>以纯文件记忆库组织陈述式、情景式与程序式记忆，提供 BM25、中文二元组、本地向量与链接扩散混合召回，并支持多 Agent 接入、技能台账和团队包同步。</p>
-      <p><code>13 个 Agent 接入</code> <code>8 个插件包</code> <code>13 个 Agent 接入</code></p>
+      <p><code>13 个 Agent 接入</code> <code>8 个插件包</code> <code>纯文件存储</code></p>
       <p><a href="https://memloom.hongmaple.top/">项目官网</a> · <a href="https://github.com/hongmaple0820/memloom">源代码</a></p>
     </td>
   </tr>
