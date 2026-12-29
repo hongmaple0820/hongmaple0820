@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+<title id="title">MAPLESKY — HongMaple online project</title><desc id="desc">枫境 · 360° 实景与物理气象. 从真实城市视角出发，连接气象与空间信息。</desc>
+<defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#D8D0C5" stroke-width="1" opacity=".45"/></pattern><linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#30363D"/><stop offset="1" stop-color="#1F2429"/></linearGradient></defs>
+<rect width="1200" height="420" rx="24" fill="#F4F0E8"/><rect width="1200" height="420" rx="24" fill="url(#grid)" opacity=".75"/>
+<path d="M0 0h14v420H0z" fill="#E17B4A"/><text x="76" y="80" fill="#E17B4A" font-size="17" font-family="Arial, sans-serif" font-weight="700" letter-spacing="3">LIVE SCENES · WEATHER · MAPS</text>
+<text x="76" y="168" fill="#252A30" font-size="56" font-family="Arial, sans-serif" font-weight="800" letter-spacing="1">MAPLESKY</text>
+<text x="78" y="226" fill="#252A30" font-size="29" font-family="Arial, 'Microsoft YaHei', sans-serif" font-weight="700">枫境 · 360° 实景与物理气象</text>
+<text x="78" y="276" fill="#726D66" font-size="19" font-family="Arial, 'Microsoft YaHei', sans-serif">从真实城市视角出发，连接气象与空间信息。</text>
+<rect x="76" y="326" width="206" height="38" rx="19" fill="#252A30"/><text x="179" y="351" fill="#F4F0E8" text-anchor="middle" font-size="13" font-family="Arial, sans-serif" font-weight="700" letter-spacing="1.5">360° REAL SCENES</text>
+<rect x="748" y="52" width="390" height="316" rx="22" fill="url(#panel)"/><path d="M768 74h350" stroke="#E9E2D8" opacity=".14"/>
+<circle cx="930" cy="212" r="118" fill="#E9E2D8" opacity=".12" stroke="#E9E2D8" stroke-width="2"/><circle cx="930" cy="212" r="84" fill="none" stroke="#E17B4A" stroke-width="2" opacity=".9"/><ellipse cx="930" cy="212" rx="38" ry="118" fill="none" stroke="#E9E2D8" stroke-width="2" opacity=".75"/><ellipse cx="930" cy="212" rx="118" ry="43" fill="none" stroke="#E9E2D8" stroke-width="2" opacity=".75"/><path d="M814 212h232M930 94v236" stroke="#E9E2D8" stroke-opacity=".4"/><path d="M843 254c31-20 52-13 75-28s43-32 75-23 39 15 59 4" fill="none" stroke="#E17B4A" stroke-width="7" stroke-linecap="round"/><circle cx="1030" cy="120" r="22" fill="#E17B4A"/><path d="M1030 86v-14M1030 168v-14M996 120h-14M1078 120h-14M1006 96l-10-10M1064 154l-10-10M1054 96l10-10" stroke="#F4F0E8" stroke-width="3" stroke-linecap="round"/>
+<text x="1110" y="392" fill="#726D66" text-anchor="end" font-size="12" font-family="Arial, sans-serif" letter-spacing="2">HONGMAPLE / ONLINE WORKS</text>
+</svg>
