@@ -98,16 +98,52 @@
 
 ## 在线作品
 
-以下项目可以直接在浏览器中体验，不需要先安装开发环境。
+这里收录可以直接进入的浏览器作品。每张封面都链接到对应体验入口；项目说明以各站点与仓库实际内容为准。
 
-| 项目 | 内容 | 入口 |
-|:--|:--|:--|
-| **ModelAtlas · AI 作品盒子** | 在线 Demo、跨平台演示案例、作者信息、源码与原版提示词 | [打开作品盒子](https://atlas.hongmaple.top/) |
-| **MapleSky · 枫境** | 360° 实景呈现与动态物理气象模拟 | [进入枫境](https://weather.hongmaple.top/) |
-| **ChessVerse · 弈界** | 象棋、五子棋、围棋、国际象棋、军棋；支持人与 Agent 对弈 | [进入弈界](https://chessverse-bl8p.zai.site/) |
-| **MapleStrike** | WebGL 战术竞技场，支持 AI 对战、实时联机与回放 | [进入竞技场](https://blacksite.hongmaple.top/) |
-| **AI Game Vault** | 收录 276 款可直接打开的创意网页游戏 | [打开游戏盒子](https://ai-game-vault.hongmaple.top/) |
-| **AI 资讯** | 汇集 48+ 信源，提供热点、事件时间线、日报与 RSS | [阅读资讯](https://scale-os.hongmaple.top/ai-news) |
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://atlas.hongmaple.top/"><img src="./assets/online/model-atlas.svg" alt="ModelAtlas — AI work library" width="100%" /></a>
+      <h3><a href="https://atlas.hongmaple.top/">ModelAtlas · AI 作品盒子</a></h3>
+      <p>围绕作品发现与复用构建的在线作品库。支持站内 Demo、外部作品入口、视频展示、创作者资料，以及逐字保留的原版提示词。</p>
+      <p><a href="https://atlas.hongmaple.top/">打开作品盒子</a></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://weather.hongmaple.top/"><img src="./assets/online/maplesky.svg" alt="MapleSky — 360 degree real scenes and weather" width="100%" /></a>
+      <h3><a href="https://weather.hongmaple.top/">MapleSky · 枫境</a></h3>
+      <p>将 360° 城市实景、实时气象、多引擎地图与灾害预警放在同一体验中，支持多城市和多视角切换。</p>
+      <p><a href="https://weather.hongmaple.top/">进入枫境</a> · <a href="https://maplesky-web.pages.dev/">备用入口</a></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://chessverse-bl8p.zai.site/"><img src="./assets/online/chessverse.svg" alt="ChessVerse — board game arena" width="100%" /></a>
+      <h3><a href="https://chessverse-bl8p.zai.site/">ChessVerse · 弈界</a></h3>
+      <p>集成象棋、五子棋、围棋、国际象棋与军棋等玩法，提供人与 Agent 的对弈体验。</p>
+      <p><a href="https://chessverse-bl8p.zai.site/">进入弈界</a></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://blacksite.hongmaple.top/"><img src="./assets/online/maplestrike.svg" alt="MapleStrike — WebGL tactical arena" width="100%" /></a>
+      <h3><a href="https://blacksite.hongmaple.top/">MapleStrike · 战术竞技场</a></h3>
+      <p>以 WebGL 构建的可玩战术场景，包含 AI 对战、实时联机与回放等体验。</p>
+      <p><a href="https://blacksite.hongmaple.top/">进入竞技场</a></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://ai-game-vault.hongmaple.top/"><img src="./assets/online/ai-game-vault.svg" alt="AI Game Vault — browser game library" width="100%" /></a>
+      <h3><a href="https://ai-game-vault.hongmaple.top/">AI Game Vault · 网页游戏库</a></h3>
+      <p>集中整理可直接打开的创意网页游戏，适合快速发现、试玩与分享。</p>
+      <p><a href="https://ai-game-vault.hongmaple.top/">打开游戏库</a></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://scale-os.hongmaple.top/ai-news"><img src="./assets/online/ai-news.svg" alt="AI News — technology sources and timeline" width="100%" /></a>
+      <h3><a href="https://scale-os.hongmaple.top/ai-news">AI 资讯 · 信息与事件时间线</a></h3>
+      <p>汇集多方 AI 信息来源，以热点、事件脉络、日报与 RSS 等方式浏览行业动态。</p>
+      <p><a href="https://scale-os.hongmaple.top/ai-news">阅读资讯</a></p>
+    </td>
+  </tr>
+</table>
 
 ## 其他项目与实验
 
