@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+<title id="title">MAPLESTRIKE — HongMaple online project</title><desc id="desc">战术竞技场 · WebGL 对战. 进入一座可玩的战术场景，支持 AI 对战与联机。</desc>
+<defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#D8D0C5" stroke-width="1" opacity=".45"/></pattern><linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#30363D"/><stop offset="1" stop-color="#1F2429"/></linearGradient></defs>
+<rect width="1200" height="420" rx="24" fill="#F4F0E8"/><rect width="1200" height="420" rx="24" fill="url(#grid)" opacity=".75"/>
+<path d="M0 0h14v420H0z" fill="#E17B4A"/><text x="76" y="80" fill="#E17B4A" font-size="17" font-family="Arial, sans-serif" font-weight="700" letter-spacing="3">TACTICAL · REALTIME · REPLAY</text>
+<text x="76" y="168" fill="#252A30" font-size="56" font-family="Arial, sans-serif" font-weight="800" letter-spacing="1">MAPLESTRIKE</text>
+<text x="78" y="226" fill="#252A30" font-size="29" font-family="Arial, 'Microsoft YaHei', sans-serif" font-weight="700">战术竞技场 · WebGL 对战</text>
+<text x="78" y="276" fill="#726D66" font-size="19" font-family="Arial, 'Microsoft YaHei', sans-serif">进入一座可玩的战术场景，支持 AI 对战与联机。</text>
+<rect x="76" y="326" width="206" height="38" rx="19" fill="#252A30"/><text x="179" y="351" fill="#F4F0E8" text-anchor="middle" font-size="13" font-family="Arial, sans-serif" font-weight="700" letter-spacing="1.5">WEBGL ARENA</text>
+<rect x="748" y="52" width="390" height="316" rx="22" fill="url(#panel)"/><path d="M768 74h350" stroke="#E9E2D8" opacity=".14"/>
+<circle cx="934" cy="214" r="120" fill="none" stroke="#E9E2D8" stroke-width="2" opacity=".45"/><circle cx="934" cy="214" r="82" fill="none" stroke="#E9E2D8" stroke-width="2" opacity=".55"/><circle cx="934" cy="214" r="42" fill="none" stroke="#E9E2D8" stroke-width="2" opacity=".65"/><path d="M814 214h240M934 94v240M850 130l168 168M1018 130 850 298" stroke="#E9E2D8" stroke-width="1.5" opacity=".3"/><path d="M934 214 1038 143" stroke="#E17B4A" stroke-width="7" stroke-linecap="round"/><path d="M1038 143l-4 25-17-18z" fill="#E17B4A"/><path d="M878 183l24-14 24 14v28l-24 14-24-14z" fill="#B74735"/><path d="M980 250l19-11 19 11v22l-19 11-19-11z" fill="#E17B4A"/><circle cx="934" cy="214" r="8" fill="#F4F0E8"/>
+<text x="1110" y="392" fill="#726D66" text-anchor="end" font-size="12" font-family="Arial, sans-serif" letter-spacing="2">HONGMAPLE / ONLINE WORKS</text>
+</svg>
