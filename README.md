@@ -18,6 +18,13 @@
 
 ---
 
+<p align="center">
+  <a href="#代表作品">代表作品</a> &nbsp; / &nbsp;
+  <a href="#在线作品">在线体验</a> &nbsp; / &nbsp;
+  <a href="#开发记录">开发记录</a> &nbsp; / &nbsp;
+  <a href="#联系与交流">联系与交流</a>
+</p>
+
 ## 关于
 
 我主要做两类事情：一类是把 AI Agent 接入真实的软件开发流程，处理工作流、质量门禁、记忆和工具协作；另一类是独立设计并开发可以直接使用的 Web 与桌面产品。
@@ -35,6 +42,7 @@
 <table>
   <tr>
     <td width="50%" valign="top">
+      <a href="https://scale-engine.hongmaple.top/"><img src="./assets/projects/scale-engine.svg" alt="SCALE Engine — engineering governance" width="100%" /></a>
       <h3><a href="https://github.com/hongmaple0820/scale-engine">SCALE Engine</a></h3>
       <p><strong>AI 编码工程治理</strong></p>
       <p>面向 Claude Code、Codex、Cursor、OpenCode 等编码代理的工程治理引擎。通过 G1–G22 质量门禁、工作流状态机、规则注入与运行时证据，让编码过程可检查、可追溯。</p>
@@ -42,31 +50,35 @@
       <p><a href="https://scale-engine.hongmaple.top/">项目官网</a> · <a href="https://github.com/hongmaple0820/scale-engine">源代码</a></p>
     </td>
     <td width="50%" valign="top">
+      <a href="https://memloom.hongmaple.top/"><img src="./assets/projects/memloom.svg" alt="Memloom — layered memory and knowledge" width="100%" /></a>
       <h3><a href="https://github.com/hongmaple0820/memloom">Memloom</a></h3>
       <p><strong>分层记忆与知识工作台</strong></p>
       <p>以纯文件记忆库组织陈述式、情景式与程序式记忆，提供 BM25、中文二元组、本地向量与链接扩散混合召回，并支持多 Agent 接入、技能台账和团队包同步。</p>
-      <p><code>12 个 Agent 接入</code> <code>8 个插件包</code> <code>Zero-SQLite</code></p>
+      <p><code>13 个 Agent 接入</code> <code>8 个插件包</code> <code>Zero-SQLite</code></p>
       <p><a href="https://memloom.hongmaple.top/">项目官网</a> · <a href="https://github.com/hongmaple0820/memloom">源代码</a></p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
+      <a href="https://hongmaple0820.github.io/skills/"><img src="./assets/projects/maple-skills.svg" alt="Maple Skills — engineering toolkit" width="100%" /></a>
       <h3><a href="https://github.com/hongmaple0820/skills">Maple Skills</a></h3>
       <p><strong>工程技能与工作流工具集</strong></p>
       <p>遵循 Agent Skills 规范，提供开发防线、端到端测试、前后端架构审计、多模型路由等技能；配套确定性脚本与 YAML 工作流引擎。</p>
-      <p><code>10 项核心技能</code> <code>零运行时依赖</code></p>
+      <p><code>11 项核心技能</code> <code>零运行时依赖</code></p>
       <p><a href="https://skills.hongmaple.top/">项目官网</a> · <a href="https://github.com/hongmaple0820/skills">源代码</a></p>
     </td>
     <td width="50%" valign="top">
+      <a href="https://hongmaple0820.github.io/maple-os/"><img src="./assets/projects/maple-os.svg" alt="MapleOS — local-first agent workstation" width="100%" /></a>
       <h3><a href="https://github.com/hongmaple0820/maple-os">MapleOS</a></h3>
       <p><strong>本地优先的多 Agent 工作站</strong></p>
       <p>围绕桌面端的 Agent 管理、协作会话、工具接入和工作流组织展开，目标是把分散的 Agent 与开发工具放进一个可管理的工作环境。</p>
-      <p><code>Rust</code> <code>Tauri</code> <code>React</code> <code>Flutter</code></p>
+      <p><code>15 Rust Crates</code> <code>108+ Agent 注册</code></p>
       <p><a href="https://hongmaple0820.github.io/maple-os/">项目主页</a> · <a href="https://github.com/hongmaple0820/maple-os">源代码</a></p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
+      <a href="https://magpie-plugin-pack.hongmaple.top/"><img src="./assets/projects/magpie.svg" alt="Magpie Plugin Pack — AI channels and desktop HUD" width="100%" /></a>
       <h3><a href="https://github.com/hongmaple0820/magpie-plugin-pack">Magpie Plugin Pack</a></h3>
       <p><strong>AI 渠道插件与桌面 HUD</strong></p>
       <p>由 Magpie Nest 与 Magpie HUD 组成，覆盖 Web / IDE AI 渠道接入、本地代理状态观察、配额与燃烧率显示、故障转移及 MCP 工具。</p>
@@ -74,10 +86,11 @@
       <p><a href="https://magpie-plugin-pack.hongmaple.top/">项目官网</a> · <a href="https://github.com/hongmaple0820/magpie-plugin-pack">源代码</a></p>
     </td>
     <td width="50%" valign="top">
+      <a href="https://dsh.hongmaple.top/"><img src="./assets/projects/dsh.svg" alt="DSH Plugin Pack — desktop workflow plugins" width="100%" /></a>
       <h3><a href="https://github.com/hongmaple0820/dsh-plugin-pack">DSH Plugin Pack</a></h3>
       <p><strong>面向桌面工作流的原生插件集</strong></p>
       <p>包含公众号雷达、SSH 远程运维、本地 CI/CD、AI 热点追踪等插件，提供代理工具、HTTP 路由和可视化工作流。</p>
-      <p><code>6 个原生插件</code> <code>81 个代理工具</code> <code>零额外依赖</code></p>
+      <p><code>6 个原生插件</code> <code>多类代理工具</code> <code>零额外依赖</code></p>
       <p><a href="https://dsh.hongmaple.top/">项目官网</a> · <a href="https://github.com/hongmaple0820/dsh-plugin-pack">源代码</a></p>
     </td>
   </tr>
