@@ -1,0 +1,41 @@
+name: Website visual readiness audit
+on:
+  schedule:
+    - cron: "41 19 * * *"
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - "assets/online/sites.json"
+      - "scripts/capture-audit.mjs"
+      - "scripts/capture-audit.test.mjs"
+      - ".github/workflows/website-audit.yml"
+permissions:
+  contents: read
+concurrency:
+  group: website-visual-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned browser automation
+        run: |
+          npm install --no-save playwright@1.58.2
+          npx playwright install --with-deps chromium
+      - name: Test audit manifest and validators
+        run: node --test scripts/capture-audit.test.mjs
+      - name: Audit real website readiness and capture evidence
+        run: node scripts/capture-audit.mjs
+      - name: Upload audit report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-visual-audit
+          path: artifacts/website-audit/
+          if-no-files-found: warn
+          retention-days: 14
