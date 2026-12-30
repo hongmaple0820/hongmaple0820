@@ -19,14 +19,31 @@ function parts(date) {
  const a=new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"numeric",day:"numeric"}).formatToParts(date);
  return Object.fromEntries(a.filter(x=>x.type!=="literal").map(x=>[x.type,Number(x.value)]));
 }
-export function lunarParts(date) {
- const gregorian=parts(date);
- // ICU's Chinese calendar places the 2027 conjunction at the next civil day;
- // the Hong Kong Observatory calendar assigns lunar day 1 to 6 Feb 2027.
- if(gregorian.year===2027&&gregorian.month===2&&gregorian.day===6)return {month:1,day:1,leap:false};
+function rawLunarParts(date) {
  const a=new Intl.DateTimeFormat("en-u-ca-chinese",{timeZone:TZ,month:"numeric",day:"numeric"}).formatToParts(date);
  const raw=a.find(x=>x.type==="month")?.value||"", m=raw.match(/^(\d+)/);
  return {month:m?Number(m[1]):0,day:Number(a.find(x=>x.type==="day")?.value||0),leap:/bis/i.test(raw)};
+}
+// Hong Kong Observatory's published lunar-new-year civil dates. ICU can place
+// a conjunction near midnight on an adjacent civil day; calibrate each lunar
+// year against the official day-one boundary, then apply that offset all year.
+const LUNAR_YEAR_STARTS = [
+ "2025-01-29","2026-02-17","2027-02-06","2028-01-26","2029-02-13",
+ "2030-02-03","2031-01-23","2032-02-11","2033-01-31","2034-02-19"
+];
+export function lunarParts(date) {
+ const p=parts(date), key=p.year+"-"+String(p.month).padStart(2,"0")+"-"+String(p.day).padStart(2,"0");
+ let start=null;
+ for(const value of LUNAR_YEAR_STARTS)if(value<=key)start=value;
+ if(!start)return rawLunarParts(date);
+ const [y,m,d]=start.split("-").map(Number);
+ const boundary=new Date(Date.UTC(y,m-1,d,4)-8*3600000);
+ let offset=0;
+ for(const candidate of [0,1,-1]) {
+   const probe=rawLunarParts(new Date(boundary.getTime()+candidate*86400000));
+   if(probe.month===1&&probe.day===1&&!probe.leap){offset=candidate;break;}
+ }
+ return rawLunarParts(new Date(date.getTime()+offset*86400000));
 }
 const utc=p=>Date.UTC(p.year,p.month-1,p.day);
 const diff=(a,b)=>Math.round((utc(b)-utc(a))/86400000);
