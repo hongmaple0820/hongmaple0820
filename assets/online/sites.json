@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "sites": [
+    {
+      "id": "model-atlas",
+      "url": "https://atlas.hongmaple.top/",
+      "minTextLength": 120,
+      "requiresCanvas": false
+    },
+    {
+      "id": "maplesky",
+      "url": "https://weather.hongmaple.top/",
+      "minTextLength": 120,
+      "requiresCanvas": true
+    },
+    {
+      "id": "chessverse",
+      "url": "https://chessverse-bl8p.zai.site/",
+      "minTextLength": 120,
+      "requiresCanvas": false
+    },
+    {
+      "id": "ai-game-vault",
+      "url": "https://ai-game-vault.hongmaple.top/",
+      "minTextLength": 120,
+      "requiresCanvas": false
+    }
+  ]
+}
