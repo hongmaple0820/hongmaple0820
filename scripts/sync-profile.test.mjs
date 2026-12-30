@@ -55,3 +55,48 @@ test("rejects emoji and missing marker pairs", () => {
   }
   assert.throws(() => replaceManagedBlock("# no markers", "WORKS:FEATURED", "x"), /marker pair/);
 });
+
+test("escapes every rendered field and keeps untrusted text out of HTML", () => {
+  const item = work("safe");
+  item.name = '<img src=x onerror="alert(1)">';
+  item.tagline = "<script>alert(1)</script>";
+  item.screenshotAlt = '" onerror="alert(1)';
+  item.tags = ["<b>unsafe</b>"];
+  const html = renderWorkTable([item]);
+  assert.match(html, /&lt;img src=x onerror=&quot;alert(1)&quot;&gt;/);
+  assert.match(html, /&lt;script&gt;alert(1)&lt;\/script&gt;/);
+  assert.match(html, /&quot; onerror=&quot;alert(1)/);
+  assert.doesNotMatch(html, /<script>|<img src=x onerror=/);
+});
+
+test("rejects empty catalogs, incomplete groups and malformed marker layouts", () => {
+  assert.throws(() => validateWorksPayload(payload([])), /empty/);
+  const incomplete = payload([work("one"), work("two"), work("three")]);
+  assert.throws(() => renderProfileReadme(template, incomplete), /catalog is incomplete/);
+  assert.throws(() => replaceManagedBlock("<!-- X:START -->a<!-- X:END --><!-- X:START -->b", "X", "x"), /exactly one marker pair/);
+  assert.throws(() => replaceManagedBlock("<!-- X:END --><!-- X:START -->", "X", "x"), /order is invalid/);
+});
+
+test("preserves all content outside the two generated portfolio blocks", () => {
+  const source = "# Intro\nkeep this\n" + template + "\n# Footer\nkeep that";
+  const data = payload([
+    work("scale-engine"), work("memloom"), work("maple-os"), work("maple-skills"),
+    work("online-a", "online"), work("online-b", "online"), work("online-c", "online")
+  ]);
+  const result = renderProfileReadme(source, data);
+  assert.ok(result.startsWith("# Intro\nkeep this\n"));
+  assert.ok(result.endsWith("\n# Footer\nkeep that"));
+});
+
+test("rejects non-HTTPS screenshots and malformed tag/stat entries", () => {
+  const badScreenshot = work("bad-shot");
+  badScreenshot.screenshotUrl = "http://example.com/preview.webp";
+  assert.throws(() => validateWorksPayload(payload([badScreenshot])), /must use HTTPS/);
+  const badTag = work("bad-tag");
+  badTag.tags = [" "];
+  assert.throws(() => validateWorksPayload(payload([badTag])), /invalid tag/);
+  const badStat = work("bad-stat");
+  badStat.stats = [{ value: 3, label: "features" }];
+  assert.throws(() => validateWorksPayload(payload([badStat])), /invalid stat/);
+});
+
