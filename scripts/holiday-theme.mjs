@@ -47,8 +47,8 @@ export function lunarParts(date) {
 }
 const utc=p=>Date.UTC(p.year,p.month-1,p.day);
 const diff=(a,b)=>Math.round((utc(b)-utc(a))/86400000);
-function nextLunar(now,month,day) {
- for(let i=0;i<=370;i++){const d=new Date(now.getTime()+i*86400000),l=lunarParts(d);if(!l.leap&&l.month===month&&l.day===day)return parts(d);}
+function nextLunar(now,month,day,minOffset=0) {
+ for(let i=minOffset;i<=370;i++){const d=new Date(now.getTime()+i*86400000),l=lunarParts(d);if(!l.leap&&l.month===month&&l.day===day)return parts(d);}
  throw new Error("Could not locate lunar festival");
 }
 function nextDate(now,month,day) {
@@ -60,7 +60,7 @@ export function selectFestival(date) {
  const p=parts(date),l=lunarParts(date);
  if((p.month===12&&p.day>=28)||(p.month===1&&p.day<=2))return {id:"newyear",...THEMES.newyear,countdown:nextDate(date,1,1),countdownLabel:"DAYS TO THE NEW YEAR"};
  if(p.month===12&&p.day>=20&&p.day<=26)return {id:"christmas",...THEMES.christmas};
- if(l.month===1&&l.day>=1&&l.day<=3&&!l.leap)return {id:"spring",...THEMES.spring,countdown:nextLunar(date,1,1),countdownLabel:"距离新春"};
+ if(l.month===1&&l.day>=1&&l.day<=3&&!l.leap)return {id:"spring",...THEMES.spring,countdown:nextLunar(date,1,1,330),countdownLabel:"距离下一个春节"};
  if(l.month===1&&l.day>=14&&l.day<=16&&!l.leap)return {id:"lantern",...THEMES.lantern};
  if(l.month===5&&l.day>=4&&l.day<=6&&!l.leap)return {id:"dragonboat",...THEMES.dragonboat};
  if(l.month===8&&l.day>=14&&l.day<=16&&!l.leap)return {id:"midautumn",...THEMES.midautumn};
