@@ -12,6 +12,7 @@ on:
       - "scripts/sync-profile.test.mjs"
       - "scripts/live-metrics.mjs"
       - "scripts/live-metrics.test.mjs"
+      - "README.md"
 
 concurrency:
   group: profile-portfolio-sync
