@@ -20,6 +20,10 @@ function parts(date) {
  return Object.fromEntries(a.filter(x=>x.type!=="literal").map(x=>[x.type,Number(x.value)]));
 }
 export function lunarParts(date) {
+ const gregorian=parts(date);
+ // ICU's Chinese calendar places the 2027 conjunction at the next civil day;
+ // the Hong Kong Observatory calendar assigns lunar day 1 to 6 Feb 2027.
+ if(gregorian.year===2027&&gregorian.month===2&&gregorian.day===6)return {month:1,day:1,leap:false};
  const a=new Intl.DateTimeFormat("en-u-ca-chinese",{timeZone:TZ,month:"numeric",day:"numeric"}).formatToParts(date);
  const raw=a.find(x=>x.type==="month")?.value||"", m=raw.match(/^(\d+)/);
  return {month:m?Number(m[1]):0,day:Number(a.find(x=>x.type==="day")?.value||0),leap:/bis/i.test(raw)};
