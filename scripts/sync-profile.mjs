@@ -134,7 +134,15 @@ async function main() {
   if (!response.ok) throw new Error("Works API returned HTTP " + response.status);
   const type = response.headers.get("content-type") || "";
   if (!type.toLowerCase().includes("application/json")) throw new Error("Works API did not return JSON");
-  const payload = validateWorksPayload(await response.json());
+  let payload = validateWorksPayload(await response.json());
+  const gamePage = await fetch(GAME_VAULT_URL, {
+    headers: { Accept: "text/html", "Cache-Control": "no-cache" },
+    signal: AbortSignal.timeout(20000)
+  });
+  if (!gamePage.ok) throw new Error("AI Game Vault returned HTTP " + gamePage.status);
+  const gameCount = extractGameCountFromHtml(await gamePage.text());
+  payload = applyLiveGameCount(payload, gameCount);
+  console.log("Verified AI Game Vault count from live page title: " + gameCount);
   const readme = await readFile(README_PATH, "utf8");
   const next = renderProfileReadme(readme, payload);
   if (next === readme) {
