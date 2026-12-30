@@ -35,14 +35,14 @@ function selectTheme(now=new Date()){
 function nextCountdown(kind,now=new Date()){
  const current=now.getUTCFullYear();
  if(kind==="year"){const t=dateAt(current+1,1,1);return {label:"DAYS TO THE NEW YEAR",days:daysBetween(now,t)}}
- const max=kind==="spring"?8:1;
- for(let i=0;i<400;i++){const d=new Date(now.getTime()+i*86400000);const l=lunarParts(d);if(l.month===1&&l.day===max&&i>0)return {label:"DAYS TO LUNAR NEW YEAR",days:i}}
+ const targetDay=1;
+ for(let i=0;i<400;i++){const d=new Date(now.getTime()+i*86400000);const l=lunarParts(d);if(l.month===1&&l.day===targetDay&&i>0)return {label:"DAYS TO LUNAR NEW YEAR",days:i}}
  return null;
 }
 let scene,renderer,camera,root,clock,raf=0,paused=false,active="maple",auto=true,particles,particleVel,targets=[],pointer=new THREE.Vector2(),mouseTarget=new THREE.Vector2(),lastFrame=0;
 const material=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 function mesh(geo,mat,x,y,z,group=root){const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);group.add(o);return o}
-function addLights(t){scene.background=new THREE.Color(t.bg);scene.fog=new THREE.FogExp2(t.fog,.018);scene.add(new THREE.HemisphereLight(0xc7d9e7,0x17151b,1.5));const key=new THREE.DirectionalLight(t.accent,3.2);key.position.set(-5,9,7);scene.add(key);const rim=new THREE.PointLight(t.leaf,24,22);rim.position.set(5,3,-2);scene.add(rim)}
+function addLights(t){scene.background=new THREE.Color(t.bg);scene.fog=new THREE.FogExp2(t.fog,.018);root.add(new THREE.HemisphereLight(0xc7d9e7,0x17151b,1.5));const key=new THREE.DirectionalLight(t.accent,3.2);key.position.set(-5,9,7);root.add(key);const rim=new THREE.PointLight(t.leaf,24,22);rim.position.set(5,3,-2);root.add(rim)}
 function makeGround(t){mesh(new THREE.PlaneGeometry(80,80),material(t.ground,1),0,-1.45,0).rotation.x=-Math.PI/2;for(let i=0;i<8;i++){const ridge=mesh(new THREE.SphereGeometry(1,24,12),material(i%2?t.fog:t.ground),-13+i*4.3,-1.1,-10-i*.8);ridge.scale.set(5,.7,2.8)}}
 function makeParticles(t,kind){const count=kind==="fireworks"?220:kind==="snow"?180:kind==="water"?100:130;const pos=new Float32Array(count*3);particleVel=new Float32Array(count*3);for(let i=0;i<count;i++){pos[i*3]=(Math.random()-.5)*26;pos[i*3+1]=Math.random()*12-2;pos[i*3+2]=(Math.random()-.5)*16-3;particleVel[i*3]=(Math.random()-.5)*.25;particleVel[i*3+1]=kind==="snow"?-(.3+Math.random()*.7):.08+Math.random()*.28;particleVel[i*3+2]=(Math.random()-.5)*.2}const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(pos,3));const m=new THREE.PointsMaterial({color:t.accent,size:kind==="fireworks"?.075:.055,transparent:true,opacity:.82,depthWrite:false});particles=new THREE.Points(g,m);root.add(particles)}
 function addMaple(t){const trunk=mesh(new THREE.CylinderGeometry(.16,.34,5,12),material(0x594034),0,1,0);trunk.rotation.z=-.12;for(let i=0;i<7;i++){const y=2.5+i*.42;const branch=mesh(new THREE.CylinderGeometry(.035,.1,2.3-i*.12,7),material(0x644534),Math.sin(i*2)*.7,y,0);branch.rotation.z=(i%2?-.9:.9)}for(let i=0;i<100;i++){const a=Math.random()*Math.PI*2,r=2+Math.random()*4,y=2+Math.random()*4;const leaf=mesh(new THREE.SphereGeometry(.16+Math.random()*.13,7,6),material(Math.random()>.45?t.leaf:t.leaf2,.6),Math.cos(a)*r,y,Math.sin(a)*r-1);leaf.scale.set(1.2,.55,.75);leaf.rotation.z=Math.random()*2;targets.push({obj:leaf,phase:Math.random()*6,amp:.08+Math.random()*.18})}}
