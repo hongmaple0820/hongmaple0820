@@ -8,7 +8,7 @@ const README_PATH = resolve(ROOT, "README.md");
 const GROUPS = new Set(["flagship", "opensource", "online"]);
 const FEATURED_ORDER = ["scale-engine", "memloom", "maple-os", "maple-skills", "magpie-plugin-pack", "dsh-plugin-pack", "maple-strike"];
 const ONLINE_ORDER = ["model-atlas", "maplesky", "chessverse", "ai-game-vault", "beacon-of-ash", "holiday-engine", "ai-news"];
-const EMOJI = /[\p{Extended_Pictographic}\p{Regional_Indicator}]/u;
+const EMOJI = /(?:\p{Emoji_Presentation}|\p{Regional_Indicator}|[\u{2300}-\u{23FF}\u{2600}-\u{27BF}\u{00A9}\u{00AE}\u{2122}]\uFE0F|[#*0-9]\uFE0F?\u20E3)/u;
 const MARKERS = { featured: "WORKS:FEATURED", online: "WORKS:ONLINE" };
 
 export function escapeHtml(value) {
