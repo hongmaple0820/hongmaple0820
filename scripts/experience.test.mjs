@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+const html=await readFile(new URL("../experience/index.html",import.meta.url),"utf8");
+const js=await readFile(new URL("../experience/scene.js",import.meta.url),"utf8");
+const css=await readFile(new URL("../experience/styles.css",import.meta.url),"utf8");
+test("experience ships a real Three.js module and accessible canvas",()=>{assert.match(html,/three\.module\.js/);assert.match(html,/<canvas id="world"/);assert.match(html,/aria-label=/);});
+test("all nine worlds have separate scene definitions",()=>{for(const key of ["maple","newyear","christmas","spring","lantern","mayday","dragonboat","midautumn","national"])assert.match(js,new RegExp(key+":\\{"));assert.match(js,/function setScene/);});
+test("experience includes manual selection, auto mode and reduced-motion fallback",()=>{assert.match(js,/auto-theme/);assert.match(js,/prefers-reduced-motion/);assert.match(js,/fallback/);});
+test("renderer has bounded pixel ratio and disposes scene resources",()=>{assert.match(js,/Math\.min\(devicePixelRatio\|\|1/);assert.match(js,/geometry\.dispose\(\)/);assert.match(js,/material\.dispose\(\)/);});
+test("mobile layout and keyboard focus are styled",()=>{assert.match(css,/@media\(max-width:700px\)/);assert.match(css,/focus-visible/);});
