@@ -78,7 +78,7 @@ export function renderScene(theme,now=new Date()){
  '<path d="M0 268 Q160 185 330 248 T690 235 T1200 245 V360 H0Z" fill="#101C29" opacity=".48"/><path d="M0 295 Q210 230 430 290 T860 275 T1200 280 V360 H0Z" fill="#0B151F" opacity=".62"/><rect y="270" width="1200" height="90" fill="url(#floor)"/>'+countdown+
  '<g transform="translate(58 58)"><text fill="#F4EDE2" font-family="Arial,sans-serif" font-size="12" letter-spacing="4" opacity=".76">HONGMAPLE / SEASONAL EDITION</text><text y="58" fill="#FFF7E9" font-family="Arial,sans-serif" font-size="'+titleSize+'" font-weight="700" letter-spacing="1">'+esc(theme.title)+'</text><text y="88" fill="#E9DCC8" font-family="Arial,sans-serif" font-size="14" opacity=".9">'+esc(theme.subtitle)+'</text></g>'+
  '<g transform="translate(1140 320)"><circle r="16" fill="'+accent+'" fill-opacity=".18" stroke="'+accent+'" stroke-opacity=".7"/><path d="M-5 0 L0 -8 L5 0 L0 8 Z" fill="'+accent+'"/></g>'+
- '<a href="https://hongmaple.top/" target="_blank"><rect x="2" y="2" width="1196" height="356" rx="18" fill="none" stroke="#FFFFFF" stroke-opacity=".12"/></a></svg>';
+ '<a class="scene-link" href="https://hongmaple.top/" target="_blank"><rect class="frame" x="2" y="2" width="1196" height="356" rx="18" fill="#FFFFFF" fill-opacity=".001" stroke="#FFFFFF" stroke-opacity=".12"/></a></svg>';
 }
 async function main(){const theme=selectFestival(new Date());await writeFile(OUTPUT,renderScene(theme),"utf8");console.log("Rendered "+theme.id+" seasonal profile scene for "+TZ+".");}
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)main().catch(e=>{console.error(e);process.exitCode=1;});
