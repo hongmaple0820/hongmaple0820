@@ -163,10 +163,10 @@
     <td width="50%" valign="top">
       <a href="https://ai-game-vault.hongmaple.top/"><img src="https://scale-os.hongmaple.top/images/works/ai-game-vault.webp" alt="AI Game Vault 官网首页预览截图" width="100%" /></a>
       <h3><a href="https://ai-game-vault.hongmaple.top/">AI Game Vault</a></h3>
-      <p><strong>AI Game Collection · 276+ Games</strong></p>
-      <p>在线 AI 游戏盒子 —— 276 款 AI 创意网页游戏集中收纳，独立域名直达即玩，无需下载安装。</p>
-      <p><code>Online</code> <code>276 AI 游戏</code> <code>0 下载安装</code> <code>1 链接直达</code></p>
-      <p><sub>在线应用 · AI 游戏 · 276+ Games</sub></p>
+      <p><strong>AI Game Collection · Live Game Index</strong></p>
+      <p>在线 AI 游戏盒子 —— 持续收录 AI 创意网页游戏，独立域名直达即玩，无需下载安装。</p>
+      <p><code>Online</code> <code>持续更新</code> <code>0 下载安装</code> <code>1 链接直达</code></p>
+      <p><sub>在线应用 · AI 游戏 · 动态目录</sub></p>
       <p><a href="https://ai-game-vault.hongmaple.top/">在线体验</a></p>
     </td>
   </tr>
