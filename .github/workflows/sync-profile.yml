@@ -10,6 +10,8 @@ on:
       - ".github/workflows/sync-profile.yml"
       - "scripts/sync-profile.mjs"
       - "scripts/sync-profile.test.mjs"
+      - "scripts/live-metrics.mjs"
+      - "scripts/live-metrics.test.mjs"
 
 concurrency:
   group: profile-portfolio-sync
@@ -29,7 +31,7 @@ jobs:
         with:
           node-version: 22
       - name: Verify generator
-        run: node --test scripts/sync-profile.test.mjs
+        run: node --test scripts/sync-profile.test.mjs scripts/live-metrics.test.mjs
       - name: Sync canonical works
         run: node scripts/sync-profile.mjs
       - name: Commit generated README when changed
