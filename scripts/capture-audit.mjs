@@ -1,13 +1,11 @@
 import { chromium } from "playwright";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
-import { createHash } from "node:crypto";
+import { validateManifest, sha256 } from "./capture-audit-core.mjs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const manifest=JSON.parse(await readFile(resolve(root,"assets/online/sites.json"),"utf8"));
 const out=resolve(root,"artifacts/website-audit");
-export function validateManifest(m){if(m?.schemaVersion!==1||!Array.isArray(m.sites)||!m.sites.length)throw new TypeError("Invalid screenshot manifest");const ids=new Set();for(const s of m.sites){if(!s.id||ids.has(s.id))throw new TypeError("Missing or duplicate site id");ids.add(s.id);const u=new URL(s.url);if(u.protocol!=="https:")throw new TypeError("Only HTTPS screenshot targets are allowed");if(!Number.isInteger(s.minTextLength)||s.minTextLength<40)throw new TypeError("minTextLength must be at least 40")}return m}
-export function sha256(buffer){return createHash("sha256").update(buffer).digest("hex")}
 validateManifest(manifest);
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true});
