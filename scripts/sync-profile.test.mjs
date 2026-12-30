@@ -49,7 +49,9 @@ test("replaces only managed sections and sorts curated featured works", () => {
   assert.doesNotMatch(result, /old featured block|old online block/);
 });
 test("rejects emoji and missing marker pairs", () => {
-  const bad = work("bad"); bad.tagline = "Bad copy 🚀";
-  assert.throws(() => validateWorksPayload(payload([bad])), /emoji/);
+  for (const glyph of ["🚀", "👩‍💻", "🇸🇬", "©️"]) {
+    const bad = work("bad"); bad.tagline = "Bad copy " + glyph;
+    assert.throws(() => validateWorksPayload(payload([bad])), /emoji/);
+  }
   assert.throws(() => replaceManagedBlock("# no markers", "WORKS:FEATURED", "x"), /marker pair/);
 });
