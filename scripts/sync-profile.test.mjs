@@ -64,7 +64,7 @@ test("escapes every rendered field and keeps untrusted text out of HTML", () => 
   item.tags = ["<b>unsafe</b>"];
   const html = renderWorkTable([item]);
   assert.ok(html.includes('&lt;img src=x onerror=&quot;alert(1)&quot;&gt;'));
-  assert.match(html, /&lt;script&gt;alert(1)&lt;\/script&gt;/);
+  assert.ok(html.includes("&lt;script&gt;alert(1)&lt;/script&gt;"));
   assert.ok(html.includes('&quot; onerror=&quot;alert(1)'));
   assert.doesNotMatch(html, /<script>|<img src=x onerror=/);
 });
