@@ -1,0 +1,3 @@
+import {createHash} from "node:crypto";
+export function validateManifest(m){if(m?.schemaVersion!==1||!Array.isArray(m.sites)||!m.sites.length)throw new TypeError("Invalid screenshot manifest");const ids=new Set();for(const s of m.sites){if(!s.id||ids.has(s.id))throw new TypeError("Missing or duplicate site id");ids.add(s.id);const u=new URL(s.url);if(u.protocol!=="https:")throw new TypeError("Only HTTPS screenshot targets are allowed");if(!Number.isInteger(s.minTextLength)||s.minTextLength<40)throw new TypeError("minTextLength must be at least 40")}return m}
+export function sha256(buffer){return createHash("sha256").update(buffer).digest("hex")}
