@@ -1,6 +1,6 @@
 <!-- HongMaple | Personal profile | https://scale-os.hongmaple.top -->
 <div align="center">
-  <img src="./assets/hongmaple-banner.svg" alt="HongMaple — Open source and independent software projects" width="100%" />
+  <a href="https://hongmaple.top/"><img src="./assets/holiday-scene.svg" alt="HongMaple seasonal 3D-inspired interactive festival scene — automatically updated" width="100%" /></a>
 </div>
 
 <div align="center">
