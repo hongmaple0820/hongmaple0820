@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10151d">
+  <meta name="description" content="HongMaple — an interactive 3D seasonal world.">
+  <title>HongMaple · Seasonal Worlds</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}
+  </script>
+  <script type="module" src="./scene.js"></script>
+</head>
+<body>
+  <main class="experience" id="experience">
+    <canvas id="world" aria-label="Interactive three-dimensional seasonal scene"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+    <header class="topbar">
+      <a class="wordmark" href="https://hongmaple.top/" aria-label="HongMaple homepage"><span class="mark">H</span><span>HONGMAPLE <i> / DIGITAL WORLDS</i></span></a>
+      <span class="live"><span></span> LIVE SCENE</span>
+    </header>
+    <section class="hero-copy" aria-live="polite">
+      <p class="eyebrow" id="eyebrow">MAPLE SEASON · 2026</p>
+      <h1 id="headline">A world in<br><em>quiet motion.</em></h1>
+      <p class="description" id="description">A living landscape shaped by light, motion and the changing seasons.</p>
+      <div class="countdown" id="countdown" hidden><span id="count-label">COUNTDOWN</span><strong id="count-value">—</strong></div>
+      <div class="actions"><a class="primary" href="https://hongmaple.top/">EXPLORE HONGMAPLE <span>↗</span></a><button id="motion-toggle" type="button" aria-pressed="false">PAUSE MOTION</button></div>
+    </section>
+    <nav class="theme-dock" aria-label="Choose a seasonal world">
+      <span class="dock-label">WORLDS</span>
+      <div id="theme-list" class="theme-list"></div>
+      <button id="auto-theme" class="auto-theme" type="button" aria-pressed="true">AUTO</button>
+    </nav>
+    <footer class="footnote"><span id="scene-status">WEBGL SCENE · INTERACTIVE</span><span>MOVE TO EXPLORE · SELECT A WORLD</span></footer>
+    <div class="fallback" id="fallback" hidden>
+      <div class="fallback-panel"><p class="eyebrow">HONGMAPLE / SEASONAL WORLDS</p><h1>A world in <em>quiet motion.</em></h1><p>Your browser could not start the 3D renderer. The seasonal experience is available in a reduced visual mode.</p><a href="https://hongmaple.top/">VISIT HONGMAPLE ↗</a></div>
+    </div>
+  </main>
+</body>
+</html>
