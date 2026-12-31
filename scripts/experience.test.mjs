@@ -97,3 +97,14 @@ test("National Day small stars rotate toward the large star",()=>{
  assert.match(js,/Math\.atan2\(\.42-y,-1\.0-x\)\+Math\.PI\/2/);
  assert.match(js,/color:0xffd34f/);
 });
+
+test("Maple canopy and falling leaves are composed for narrow screens",()=>{
+ assert.match(js,/canopy\.position\.set\(mobile\?3\.2:6\.5,0,-1\.2\)/);
+ assert.match(js,/canopy\.scale\.setScalar\(mobile\?\.48:\.82\)/);
+ assert.match(js,/count=mobile\?7:14/);
+ assert.match(js,/obj\.position\.x=leaf\.nextX\(\)/);
+});
+test("Dragon Boat moves to the right and scales down on mobile",()=>{
+ assert.match(js,/baseX=innerWidth<700\?4\.0:3\.05/);
+ assert.match(js,/boat\.scale\.setScalar\(innerWidth<700\?\.55:1\.16\)/);
+});
