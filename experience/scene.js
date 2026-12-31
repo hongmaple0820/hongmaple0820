@@ -64,13 +64,13 @@ function initFireworks(){
  const sparkGeometry=new THREE.BufferGeometry(),sparkPositions=new Float32Array(capacity*3),sparkColors=new Float32Array(capacity*3);
  sparkGeometry.setAttribute("position",new THREE.BufferAttribute(sparkPositions,3));
  sparkGeometry.setAttribute("color",new THREE.BufferAttribute(sparkColors,3));
- const sparkPoints=new THREE.Points(sparkGeometry,new THREE.PointsMaterial({size:.105,vertexColors:true,transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true}));sparkPoints.frustumCulled=false;root.add(sparkPoints);
+ const sparkPoints=new THREE.Points(sparkGeometry,new THREE.PointsMaterial({size:.16,vertexColors:true,transparent:true,opacity:.98,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true}));sparkPoints.frustumCulled=false;root.add(sparkPoints);
  const rocketCount=5,trailSteps=9,rocketPositions=new Float32Array(rocketCount*3);
  const rocketGeometry=new THREE.BufferGeometry();rocketGeometry.setAttribute("position",new THREE.BufferAttribute(rocketPositions,3));
- const rocketPoints=new THREE.Points(rocketGeometry,new THREE.PointsMaterial({color:0xfff0c4,size:.16,transparent:true,opacity:1,depthWrite:false,blending:THREE.AdditiveBlending}));rocketPoints.frustumCulled=false;root.add(rocketPoints);
+ const rocketPoints=new THREE.Points(rocketGeometry,new THREE.PointsMaterial({color:0xfff0c4,size:.22,transparent:true,opacity:1,depthWrite:false,blending:THREE.AdditiveBlending}));rocketPoints.frustumCulled=false;root.add(rocketPoints);
  const trailPositions=new Float32Array(rocketCount*trailSteps*3),trailColors=new Float32Array(rocketCount*trailSteps*3);
  const trailGeometry=new THREE.BufferGeometry();trailGeometry.setAttribute("position",new THREE.BufferAttribute(trailPositions,3));trailGeometry.setAttribute("color",new THREE.BufferAttribute(trailColors,3));
- const trailPoints=new THREE.Points(trailGeometry,new THREE.PointsMaterial({size:.07,vertexColors:true,transparent:true,opacity:.78,depthWrite:false,blending:THREE.AdditiveBlending}));trailPoints.frustumCulled=false;root.add(trailPoints);
+ const trailPoints=new THREE.Points(trailGeometry,new THREE.PointsMaterial({size:.1,vertexColors:true,transparent:true,opacity:.82,depthWrite:false,blending:THREE.AdditiveBlending}));trailPoints.frustumCulled=false;root.add(trailPoints);
  document.body.dataset.fireworkBursts="0";fireworksSystem={pool,sparkGeometry,rocketGeometry,trailGeometry,bursts:0,rockets:Array.from({length:rocketCount},()=>({active:false,x:0,y:0,z:0,vx:0,vy:0,vz:0})),trailSteps,palette:[0xffe7a1,0xffb55e,0xff684e,0xffe8df,0x9fd8ff].map(c=>new THREE.Color(c)),spawnIn:.18};
 }
 function launchFirework(system){
@@ -107,16 +107,34 @@ function updateFireworks(dt){
 function addMaple(t){const trunk=mesh(new THREE.CylinderGeometry(.16,.34,5,12),material(0x594034),0,1,0);trunk.rotation.z=-.12;for(let i=0;i<7;i++){const y=2.5+i*.42;const branch=mesh(new THREE.CylinderGeometry(.035,.1,2.3-i*.12,7),material(0x644534),Math.sin(i*2)*.7,y,0);branch.rotation.z=(i%2?-.9:.9)}for(let i=0;i<100;i++){const a=Math.random()*Math.PI*2,r=2+Math.random()*4,y=2+Math.random()*4;const leaf=mesh(new THREE.SphereGeometry(.16+Math.random()*.13,7,6),material(Math.random()>.45?t.leaf:t.leaf2,.6),Math.cos(a)*r,y,Math.sin(a)*r-1);leaf.scale.set(1.2,.55,.75);leaf.rotation.z=Math.random()*2;targets.push({obj:leaf,phase:Math.random()*6,amp:.08+Math.random()*.18})}}
 function addFallingMapleLeaves(t){
  const shape=new THREE.Shape();
- shape.moveTo(0,0);shape.lineTo(-.08,.24);shape.lineTo(-.3,.36);shape.lineTo(-.22,.12);
- shape.lineTo(-.43,.14);shape.lineTo(-.28,-.02);shape.lineTo(-.4,-.23);shape.lineTo(-.12,-.16);
- shape.lineTo(0,-.44);shape.lineTo(.12,-.16);shape.lineTo(.4,-.23);shape.lineTo(.28,-.02);
- shape.lineTo(.43,.14);shape.lineTo(.22,.12);shape.lineTo(.3,.36);shape.lineTo(.08,.24);shape.closePath();
- const geometry=new THREE.ShapeGeometry(shape,2);
- const mats=[material(t.leaf,.55),material(t.leaf2,.55)];
- for(let i=0;i<18;i++){
-  const obj=mesh(geometry,mats[i%2],(Math.random()-.5)*22,-1+Math.random()*9,1+Math.random()*3);
-  obj.scale.setScalar(.55+Math.random()*.75);obj.rotation.set(Math.random()*.8,Math.random()*.8,Math.random()*Math.PI);
-  fallingLeaves.push({obj,speed:.35+Math.random()*.55,drift:.2+Math.random()*.7,phase:Math.random()*Math.PI*2,spin:(Math.random()-.5)*1.2});
+ shape.moveTo(0,-.48);
+ shape.bezierCurveTo(-.05,-.3,-.22,-.25,-.34,-.34);
+ shape.bezierCurveTo(-.28,-.18,-.28,-.08,-.49,-.13);
+ shape.bezierCurveTo(-.42,.03,-.31,.1,-.37,.29);
+ shape.bezierCurveTo(-.18,.25,-.08,.34,0,.49);
+ shape.bezierCurveTo(.08,.34,.18,.25,.37,.29);
+ shape.bezierCurveTo(.31,.1,.42,.03,.49,-.13);
+ shape.bezierCurveTo(.28,-.08,.28,-.18,.34,-.34);
+ shape.bezierCurveTo(.22,-.25,.05,-.3,0,-.48);
+ shape.closePath();
+ const geometry=new THREE.ShapeGeometry(shape,8);
+ const mats=[
+  new THREE.MeshStandardMaterial({color:t.leaf,roughness:.62,side:THREE.DoubleSide,emissive:0x24100b,emissiveIntensity:.16}),
+  new THREE.MeshStandardMaterial({color:t.leaf2,roughness:.62,side:THREE.DoubleSide,emissive:0x28190b,emissiveIntensity:.14})
+ ];
+ const stemGeometry=new THREE.CylinderGeometry(.009,.012,.22,5);
+ const stemMat=new THREE.MeshStandardMaterial({color:0x76513a,roughness:1});
+ for(let i=0;i<14;i++){
+  const group=new THREE.Group();
+  const obj=mesh(geometry,mats[i%2],0,0,0,group);
+  obj.rotation.z=Math.random()*.5-.25;
+  const stem=mesh(stemGeometry,stemMat,0,-.57,.012,group);
+  stem.rotation.z=(Math.random()-.5)*.12;
+  group.position.set((Math.random()-.5)*22,-1+Math.random()*9,-2.2-Math.random()*2.8);
+  group.scale.setScalar(.34+Math.random()*.28);
+  group.rotation.set((Math.random()-.5)*.45,(Math.random()-.5)*.5,Math.random()*Math.PI);
+  root.add(group);
+  fallingLeaves.push({obj:group,speed:.28+Math.random()*.38,drift:.2+Math.random()*.55,phase:Math.random()*Math.PI*2,spin:(Math.random()-.5)*.8});
  }
 }
 function addChristmas(t){const trunk=mesh(new THREE.CylinderGeometry(.22,.35,2.8,10),material(0x70482f),0,-.1,0);for(let i=0;i<5;i++){const y=-.2+i*.68,r=2.7-i*.43;const cone=mesh(new THREE.ConeGeometry(r,2.2,9),material(i%2?0x285647:0x1d493f),0,y+i*.18,0);cone.rotation.y=i*.35}const gold=material(t.accent,.3,.45);for(let i=0;i<70;i++){const y=-.8+Math.random()*4.4,r=(2.4-(y+.8)*.42)*(.8+Math.random()*.18),a=Math.random()*Math.PI*2;const bulb=mesh(new THREE.SphereGeometry(.055,8,8),gold,Math.cos(a)*r,y,Math.sin(a)*r);targets.push({obj:bulb,phase:Math.random()*7,amp:.2})}const star=mesh(new THREE.OctahedronGeometry(.42),gold,0,2.9,0);targets.push({obj:star,phase:0,amp:.12})}
@@ -179,8 +197,8 @@ function addMoon(t){
 }
 function addBoat(t){
  const boat=new THREE.Group();boat.position.set(0,-.14,-.3);root.add(boat);
- const hull=mesh(new THREE.CapsuleGeometry(.55,5.6,6,16),material(0x8e4936,.34,.12),0,0,0,boat);hull.scale.set(.7,.45,1);hull.rotation.z=Math.PI/2;
- const keel=mesh(new THREE.CapsuleGeometry(.15,4.8,4,10),material(0x57362d,.55),0,-.22,.05,boat);keel.rotation.z=Math.PI/2;keel.scale.set(.55,.28,1);
+ const hull=mesh(new THREE.CapsuleGeometry(.55,5.6,6,16),material(0x8e4936,.34,.12),0,0,0,boat);hull.scale.set(.7,1.1,.85);hull.rotation.z=Math.PI/2;
+ const keel=mesh(new THREE.CapsuleGeometry(.15,4.8,4,10),material(0x57362d,.55),0,-.22,.05,boat);keel.rotation.z=Math.PI/2;keel.scale.set(.55,.4,.85);
  for(let i=0;i<7;i++){
   const x=-2.4+i*.8;
   mesh(new THREE.BoxGeometry(.72,.09,.62),material(0xb38b60,.55),x,.27,0,boat);
@@ -191,9 +209,10 @@ function addBoat(t){
   const blade=mesh(new THREE.BoxGeometry(.18,.68,.08),material(0xcaa574),1.35,-.62,.55,rower);blade.rotation.z=.7;
   driftTargets.push({obj:rower,speed:.55+i*.02,axis:"rotationZ",range:.16,phase:i*.55});
  }
- const head=mesh(new THREE.SphereGeometry(.45,16,12),material(t.leaf2,.35),0,.22,-3.15,boat);head.scale.set(1.1,.8,1.25);
- const horn1=mesh(new THREE.ConeGeometry(.12,.55,8),material(0xe0bd79),-.24,.55,-3.25,boat);horn1.rotation.z=-.55;
- const horn2=mesh(new THREE.ConeGeometry(.12,.55,8),material(0xe0bd79),.24,.55,-3.25,boat);horn2.rotation.z=.55;
+ const head=mesh(new THREE.SphereGeometry(.48,18,14),material(t.leaf2,.35),-3.55,.28,0,boat);head.scale.set(1.1,.82,1.2);const muzzle=mesh(new THREE.SphereGeometry(.3,14,10),material(0xb46a43,.4),-3.92,.12,0,boat);muzzle.scale.set(1.2,.68,.88);
+ const horn1=mesh(new THREE.ConeGeometry(.12,.55,8),material(0xe0bd79),-3.72,.68,-.26,boat);horn1.rotation.z=-.55;
+ const horn2=mesh(new THREE.ConeGeometry(.12,.55,8),material(0xe0bd79),-3.72,.68,.26,boat);horn2.rotation.z=-.55;
+ const eyeMat=new THREE.MeshBasicMaterial({color:0xffe4a8});mesh(new THREE.SphereGeometry(.055,8,8),eyeMat,-3.75,.38,-.39,boat);mesh(new THREE.SphereGeometry(.055,8,8),eyeMat,-3.75,.38,.39,boat);
  const waveGeo=new THREE.PlaneGeometry(42,19,64,28),position=waveGeo.attributes.position,base=new Float32Array(position.array);
  position.setUsage(THREE.DynamicDrawUsage);
  mesh(waveGeo,new THREE.MeshStandardMaterial({color:0x28515a,roughness:.2,metalness:.38,wireframe:true,transparent:true,opacity:.22}),0,-.9,-1).rotation.x=-Math.PI/2;
@@ -243,7 +262,7 @@ function animate(ms){if(paused){raf=0;return;}raf=requestAnimationFrame(animate)
   else if(drift.wrap){obj.position.x+=drift.speed*dt;if(obj.position.x>drift.range)obj.position.x=-drift.range;}
   else obj.position[axis]=(drift.base??0)+Math.sin(phase*drift.speed)*drift.range;
  }
- camera.position.x+=(mouseTarget.x*.8-camera.position.x)*.02;camera.position.y+=(3+mouseTarget.y*.35-camera.position.y)*.02;camera.lookAt(0,.7,-1);renderer.render(scene,camera);if(document.body.dataset.sceneReady!=="true")document.body.dataset.sceneReady="true";document.body.dataset.drawCalls=String(renderer.info.render.calls);}
+ camera.position.x+=(mouseTarget.x*.8-camera.position.x)*.02;camera.position.y+=(3+mouseTarget.y*.35-camera.position.y)*.02;camera.lookAt(0,.7,-1);renderer.render(scene,camera);$("scene-status").textContent="WEBGL SCENE · "+THEMES[active].label+" · "+renderer.info.render.calls+" DRAWS";if(document.body.dataset.sceneReady!=="true")document.body.dataset.sceneReady="true";document.body.dataset.drawCalls=String(renderer.info.render.calls);}
 function resize(){if(!renderer)return;const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);renderer.setPixelRatio(Math.min(devicePixelRatio||1,w<700?1.25:1.65));camera.aspect=w/h;camera.updateProjectionMatrix()}
 function boot(){try{const canvas=$("world");renderer=new THREE.WebGLRenderer({canvas,antialias:innerWidth>700,alpha:false,powerPreference:"low-power"});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,100);camera.position.set(0,3,15);clock=new THREE.Clock();buildDock();const requested=new URLSearchParams(location.search).get("theme");setScene(ORDER.includes(requested)?requested:selectTheme(new Date()));if(!matchMedia("(prefers-reduced-motion: reduce)").matches)animate(0);else{$("motion-toggle").textContent="MOTION REDUCED";renderer.render(scene,camera);document.body.dataset.sceneReady="true"}addEventListener("resize",resize,{passive:true});addEventListener("pointermove",e=>{mouseTarget.x=clamp(e.clientX/innerWidth*2-1,-1,1);mouseTarget.y=clamp(1-e.clientY/innerHeight*2,-1,1)},{passive:true});$("motion-toggle").addEventListener("click",()=>{paused=!paused;$("motion-toggle").textContent=paused?"RESUME MOTION":"PAUSE MOTION";$("motion-toggle").setAttribute("aria-pressed",String(paused));if(paused){cancelAnimationFrame(raf);raf=0;clock.stop()}else{clock.start();lastFrame=0;if(!raf)animate(0)}});setInterval(()=>{if(auto){const id=selectTheme(new Date());if(id!==active)setScene(id);else if(THEMES[id].countdown)updateCopy(THEMES[id])}},60000);document.addEventListener("visibilitychange",()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;clock.stop()}else if(!paused&&!matchMedia("(prefers-reduced-motion: reduce)").matches){clock.start();lastFrame=0;animate(0)}});if(matchMedia("(prefers-reduced-motion: reduce)").matches){$("motion-toggle").textContent="MOTION REDUCED";$("motion-toggle").disabled=true}}catch(error){console.error("3D scene failed:",error);$("fallback").hidden=false;$("world").hidden=true;$("scene-status").textContent="REDUCED VISUAL MODE";document.body.dataset.sceneReady="fallback"}}
 boot();
