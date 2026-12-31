@@ -12,6 +12,7 @@ on:
     paths:
       - "experience/**"
       - "scripts/experience.test.mjs"
+      - "scripts/fireworks.test.mjs"
       - ".github/workflows/experience-check.yml"
   workflow_dispatch:
 permissions:
