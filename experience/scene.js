@@ -40,7 +40,7 @@ function nextCountdown(kind,now=new Date()){
  for(let i=0;i<400;i++){const d=new Date(now.getTime()+i*86400000);const l=lunarParts(d);if(l.month===1&&l.day===targetDay&&i>0)return {label:"DAYS TO LUNAR NEW YEAR",days:i}}
  return null;
 }
-let scene,renderer,camera,root,clock,raf=0,paused=false,active="maple",auto=true,particles,particleVel,fireworksSystem=null,waterSystem=null,flagSystem=null,driftTargets=[],targets=[],pointer=new THREE.Vector2(),mouseTarget=new THREE.Vector2(),lastFrame=0;
+let scene,renderer,camera,root,clock,raf=0,paused=false,active="maple",auto=true,particles,particleVel,fireworksSystem=null,waterSystem=null,flagSystem=null,driftTargets=[],spinTargets=[],fallingLeaves=[],targets=[],pointer=new THREE.Vector2(),mouseTarget=new THREE.Vector2(),lastFrame=0;
 const material=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 function mesh(geo,mat,x,y,z,group=root){const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);group.add(o);return o}
 function addLights(t){scene.background=new THREE.Color(t.bg);scene.fog=new THREE.FogExp2(t.fog,.018);root.add(new THREE.HemisphereLight(0xc7d9e7,0x17151b,1.5));const key=new THREE.DirectionalLight(t.accent,3.2);key.position.set(-5,9,7);root.add(key);const rim=new THREE.PointLight(t.leaf,24,22);rim.position.set(5,3,-2);root.add(rim)}
@@ -105,6 +105,20 @@ function updateFireworks(dt){
  pos.needsUpdate=true;col.needsUpdate=true;
 }
 function addMaple(t){const trunk=mesh(new THREE.CylinderGeometry(.16,.34,5,12),material(0x594034),0,1,0);trunk.rotation.z=-.12;for(let i=0;i<7;i++){const y=2.5+i*.42;const branch=mesh(new THREE.CylinderGeometry(.035,.1,2.3-i*.12,7),material(0x644534),Math.sin(i*2)*.7,y,0);branch.rotation.z=(i%2?-.9:.9)}for(let i=0;i<100;i++){const a=Math.random()*Math.PI*2,r=2+Math.random()*4,y=2+Math.random()*4;const leaf=mesh(new THREE.SphereGeometry(.16+Math.random()*.13,7,6),material(Math.random()>.45?t.leaf:t.leaf2,.6),Math.cos(a)*r,y,Math.sin(a)*r-1);leaf.scale.set(1.2,.55,.75);leaf.rotation.z=Math.random()*2;targets.push({obj:leaf,phase:Math.random()*6,amp:.08+Math.random()*.18})}}
+function addFallingMapleLeaves(t){
+ const shape=new THREE.Shape();
+ shape.moveTo(0,0);shape.lineTo(-.08,.24);shape.lineTo(-.3,.36);shape.lineTo(-.22,.12);
+ shape.lineTo(-.43,.14);shape.lineTo(-.28,-.02);shape.lineTo(-.4,-.23);shape.lineTo(-.12,-.16);
+ shape.lineTo(0,-.44);shape.lineTo(.12,-.16);shape.lineTo(.4,-.23);shape.lineTo(.28,-.02);
+ shape.lineTo(.43,.14);shape.lineTo(.22,.12);shape.lineTo(.3,.36);shape.lineTo(.08,.24);shape.closePath();
+ const geometry=new THREE.ShapeGeometry(shape,2);
+ const mats=[material(t.leaf,.55),material(t.leaf2,.55)];
+ for(let i=0;i<18;i++){
+  const obj=mesh(geometry,mats[i%2],(Math.random()-.5)*22,-1+Math.random()*9,1+Math.random()*3);
+  obj.scale.setScalar(.55+Math.random()*.75);obj.rotation.set(Math.random()*.8,Math.random()*.8,Math.random()*Math.PI);
+  fallingLeaves.push({obj,speed:.35+Math.random()*.55,drift:.2+Math.random()*.7,phase:Math.random()*Math.PI*2,spin:(Math.random()-.5)*1.2});
+ }
+}
 function addChristmas(t){const trunk=mesh(new THREE.CylinderGeometry(.22,.35,2.8,10),material(0x70482f),0,-.1,0);for(let i=0;i<5;i++){const y=-.2+i*.68,r=2.7-i*.43;const cone=mesh(new THREE.ConeGeometry(r,2.2,9),material(i%2?0x285647:0x1d493f),0,y+i*.18,0);cone.rotation.y=i*.35}const gold=material(t.accent,.3,.45);for(let i=0;i<70;i++){const y=-.8+Math.random()*4.4,r=(2.4-(y+.8)*.42)*(.8+Math.random()*.18),a=Math.random()*Math.PI*2;const bulb=mesh(new THREE.SphereGeometry(.055,8,8),gold,Math.cos(a)*r,y,Math.sin(a)*r);targets.push({obj:bulb,phase:Math.random()*7,amp:.2})}const star=mesh(new THREE.OctahedronGeometry(.42),gold,0,2.9,0);targets.push({obj:star,phase:0,amp:.12})}
 function addLanterns(t){for(let i=0;i<9;i++){const x=(i%3-1)*3.2+(Math.random()-.5),y=1.5+Math.floor(i/3)*1.7,z=-2-Math.floor(i/3)*2;const g=new THREE.Group();g.position.set(x,y,z);root.add(g);const body=mesh(new THREE.SphereGeometry(.52,18,14),material(i%2?t.leaf:t.leaf2,.35),0,0,0,g);body.scale.set(.78,1.1,.78);const cap=mesh(new THREE.CylinderGeometry(.23,.23,.12,12),material(0xd9b56f,.4,.3),0,.57,0,g);const tassel=mesh(new THREE.CylinderGeometry(.018,.018,.55,6),material(t.accent),0,-.78,0,g);targets.push({obj:g,phase:i*.7,amp:.13})}}
 function addSpringScene(t){
@@ -187,7 +201,7 @@ function addBoat(t){
  waterSystem={geometry:waveGeo,base,boat};
  driftTargets.push({obj:boat,speed:.18,axis:"rotationZ",range:.035,phase:.2});
 }
-function addGears(t){for(let i=0;i<5;i++){const g=new THREE.Group();g.position.set((i-2)*2.4,1.4+(i%2)*1.3,-2);root.add(g);const tor=mesh(new THREE.TorusGeometry(.8+i*.08,.13,8,32),material(i%2?t.leaf:t.leaf2,.35,.72),0,0,0,g);for(let k=0;k<12;k++){const tooth=mesh(new THREE.BoxGeometry(.22,.28,.2),material(t.accent,.3,.7),Math.cos(k*Math.PI/6)*(.88+i*.08),Math.sin(k*Math.PI/6)*(.88+i*.08),0,g);tooth.rotation.z=k*Math.PI/6}targets.push({obj:g,phase:i*.5,amp:.5})}}
+function addGears(t){for(let i=0;i<5;i++){const g=new THREE.Group();g.position.set((i-2)*2.4,1.4+(i%2)*1.3,-2);root.add(g);spinTargets.push({obj:g,speed:(i%2?-1:1)*(.22+i*.035)});const tor=mesh(new THREE.TorusGeometry(.8+i*.08,.13,8,32),material(i%2?t.leaf:t.leaf2,.35,.72),0,0,0,g);for(let k=0;k<12;k++){const tooth=mesh(new THREE.BoxGeometry(.22,.28,.2),material(t.accent,.3,.7),Math.cos(k*Math.PI/6)*(.88+i*.08),Math.sin(k*Math.PI/6)*(.88+i*.08),0,g);tooth.rotation.z=k*Math.PI/6}targets.push({obj:g,phase:i*.5,amp:.5})}}
 function addFlag(t){
  mesh(new THREE.CylinderGeometry(.045,.06,7,8),material(0xb5a18a),-2,2,0);
  const flagGeo=new THREE.PlaneGeometry(3.8,2.3,32,18),position=flagGeo.attributes.position,base=new Float32Array(position.array);
@@ -198,8 +212,8 @@ function addFlag(t){
  for(const [x,y,r] of starPositions)stars.push({obj:mesh(new THREE.OctahedronGeometry(r,0),material(t.accent,.35,.28),x,4.2+y,.06),x,y});
  flagSystem={geometry:flagGeo,base,stars};
 }
-function clearScene(){if(root){scene.remove(root);root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}})}root=new THREE.Group();scene.add(root);targets=[];particles=null;particleVel=null;fireworksSystem=null;waterSystem=null;flagSystem=null;driftTargets=[]}
-function setScene(id){if(!THEMES[id])return;active=id;const t=THEMES[id];clearScene();addLights(t);makeGround(t);if(t.kind==="maple")addMaple(t);if(t.kind==="christmas")addChristmas(t);if(t.kind==="spring")addSpringScene(t);if(t.kind==="lantern")addLanternFestival(t);if(t.kind==="moon")addMoon(t);if(t.kind==="boat")addBoat(t);if(t.kind==="gears")addGears(t);if(t.kind==="flag")addFlag(t);if(t.kind==="fireworks"){addFireworksTown(t);initFireworks();}if(t.kind!=="boat")makeParticles(t,t.kind==="christmas"?"snow":t.kind==="fireworks"?"fireworks":"dust");updateCopy(t);document.body.dataset.theme=id;document.querySelectorAll(".theme-button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.theme===id)));$("scene-status").textContent="WEBGL SCENE · "+t.label+" · "+renderer.info.render.calls+" DRAWS"}
+function clearScene(){if(root){scene.remove(root);root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}})}root=new THREE.Group();scene.add(root);targets=[];particles=null;particleVel=null;fireworksSystem=null;waterSystem=null;flagSystem=null;driftTargets=[];spinTargets=[];fallingLeaves=[]}
+function setScene(id){if(!THEMES[id])return;active=id;const t=THEMES[id];clearScene();addLights(t);makeGround(t);if(t.kind==="maple"){addMaple(t);addFallingMapleLeaves(t);}if(t.kind==="christmas")addChristmas(t);if(t.kind==="spring")addSpringScene(t);if(t.kind==="lantern")addLanternFestival(t);if(t.kind==="moon")addMoon(t);if(t.kind==="boat")addBoat(t);if(t.kind==="gears")addGears(t);if(t.kind==="flag")addFlag(t);if(t.kind==="fireworks"){addFireworksTown(t);initFireworks();}if(t.kind!=="boat")makeParticles(t,t.kind==="christmas"?"snow":t.kind==="fireworks"?"fireworks":"dust");updateCopy(t);document.body.dataset.theme=id;document.querySelectorAll(".theme-button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.theme===id)));$("scene-status").textContent="WEBGL SCENE · "+t.label+" · "+renderer.info.render.calls+" DRAWS"}
 function updateCopy(t){$("eyebrow").textContent=t.eyebrow;$("headline").innerHTML=t.title[0]+"<br><em>"+t.title[1]+"</em>";$("description").textContent=t.description;const c=t.countdown?nextCountdown(t.countdown):null;$("countdown").hidden=!c;if(c){$("count-label").textContent=c.label;$("count-value").textContent=String(c.days).padStart(3,"0")+" DAYS"}}
 function buildDock(){const list=$("theme-list");for(const id of ORDER){const b=document.createElement("button");b.type="button";b.className="theme-button";b.dataset.theme=id;b.textContent=THEMES[id].label;b.setAttribute("aria-pressed","false");b.addEventListener("click",()=>{auto=false;$("auto-theme").setAttribute("aria-pressed","false");setScene(id)});list.append(b)}$("auto-theme").addEventListener("click",()=>{auto=true;$("auto-theme").setAttribute("aria-pressed","true");setScene(selectTheme(new Date()))})}
 function animate(ms){if(paused){raf=0;return;}raf=requestAnimationFrame(animate);if(ms-lastFrame<30)return;lastFrame=ms;const dt=Math.min(clock.getDelta(),.05),time=clock.elapsedTime;root.rotation.y+=(mouseTarget.x*.12-root.rotation.y)*.025;root.rotation.x+=(mouseTarget.y*.05-root.rotation.x)*.025;for(const x of targets){x.obj.position.y+=Math.sin(time+x.phase)*x.amp*dt; if(x.obj.rotation)x.obj.rotation.y+=dt*.08}if(particles){const a=particles.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)+particleVel[i*3+1]*dt;let x=a.getX(i)+particleVel[i*3]*dt;if(y>10)y=-2;if(y< -2)y=10;if(x>14)x=-14;if(x< -14)x=14;a.setXYZ(i,x,y,a.getZ(i)+particleVel[i*3+2]*dt)}a.needsUpdate=true}if(fireworksSystem)updateFireworks(dt);
@@ -215,6 +229,14 @@ function animate(ms){if(paused){raf=0;return;}raf=requestAnimationFrame(animate)
   for(const star of flagSystem.stars){const weight=Math.max(0,(star.x+1.9)/3.8);star.obj.position.z=.06+Math.sin(time*2.1-star.x*1.55+star.y*.52)*.2*weight;}
  }
  if(driftTargets.length)document.body.dataset.driftTicks=String(Number(document.body.dataset.driftTicks||0)+1);
+ for(const spin of spinTargets)spin.obj.rotation.z+=spin.speed*dt;
+ if(spinTargets.length)document.body.dataset.gearTicks=String(Number(document.body.dataset.gearTicks||0)+1);
+ for(const leaf of fallingLeaves){
+  const obj=leaf.obj;obj.position.y-=leaf.speed*dt;obj.position.x+=(Math.sin(time+leaf.phase)*leaf.drift+mouseTarget.x*.12)*dt;
+  obj.rotation.z+=leaf.spin*dt;obj.rotation.x+=Math.sin(time+leaf.phase)*.08*dt;
+  if(obj.position.y< -2.2){obj.position.y=5.8+Math.random()*2;obj.position.x=(Math.random()-.5)*20;obj.position.z=1+Math.random()*3;}
+ }
+ if(fallingLeaves.length)document.body.dataset.mapleLeafTicks=String(Number(document.body.dataset.mapleLeafTicks||0)+1);
  for(const drift of driftTargets){
   const obj=drift.obj,phase=time+(drift.phase||0),axis=drift.axis||"x";
   if(axis==="rotationZ")obj.rotation.z=Math.sin(phase*drift.speed)*drift.range;
