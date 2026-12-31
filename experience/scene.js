@@ -115,7 +115,27 @@ function updateFireworks(dt){
  }
  pos.needsUpdate=true;col.needsUpdate=true;
 }
-function addMaple(t){const trunk=mesh(new THREE.CylinderGeometry(.16,.34,5,12),material(0x594034),0,1,0);trunk.rotation.z=-.12;for(let i=0;i<7;i++){const y=2.5+i*.42;const branch=mesh(new THREE.CylinderGeometry(.035,.1,2.3-i*.12,7),material(0x644534),Math.sin(i*2)*.7,y,0);branch.rotation.z=(i%2?-.9:.9)}for(let i=0;i<100;i++){const a=Math.random()*Math.PI*2,r=2+Math.random()*4,y=2+Math.random()*4;const leaf=mesh(new THREE.SphereGeometry(.16+Math.random()*.13,7,6),material(Math.random()>.45?t.leaf:t.leaf2,.6),Math.cos(a)*r,y,Math.sin(a)*r-1);leaf.scale.set(1.2,.55,.75);leaf.rotation.z=Math.random()*2;targets.push({obj:leaf,phase:Math.random()*6,amp:.08+Math.random()*.18})}}
+function addMaple(t){
+ const mobile=innerWidth<700,canopy=new THREE.Group();
+ canopy.position.set(mobile?3.2:6.5,0,-1.2);
+ canopy.scale.setScalar(mobile?.48:.82);
+ root.add(canopy);
+ const trunk=mesh(new THREE.CylinderGeometry(.16,.34,5,12),material(0x594034),0,1,0,canopy);
+ trunk.rotation.z=-.12;
+ for(let i=0;i<7;i++){
+  const y=2.5+i*.42;
+  const branch=mesh(new THREE.CylinderGeometry(.035,.1,2.3-i*.12,7),material(0x644534),Math.sin(i*2)*.7,y,0,canopy);
+  branch.rotation.z=(i%2?-.9:.9);
+ }
+ const canopyLeaves=mobile?56:100;
+ for(let i=0;i<canopyLeaves;i++){
+  const a=Math.random()*Math.PI*2,r=2+Math.random()*4,y=2+Math.random()*4;
+  const leaf=mesh(new THREE.SphereGeometry(.16+Math.random()*.13,7,6),material(Math.random()>.45?t.leaf:t.leaf2,.6),Math.cos(a)*r,y,Math.sin(a)*r-1,canopy);
+  leaf.scale.set(1.2,.55,.75);leaf.rotation.z=Math.random()*2;
+  targets.push({obj:leaf,phase:Math.random()*6,amp:.08+Math.random()*.18});
+ }
+}
+
 function addFallingMapleLeaves(t){
  const shape=new THREE.Shape();
  shape.moveTo(0,-.48);
@@ -135,17 +155,19 @@ function addFallingMapleLeaves(t){
  ];
  const stemGeometry=new THREE.CylinderGeometry(.009,.012,.22,5);
  const stemMat=new THREE.MeshStandardMaterial({color:0x76513a,roughness:1});
- for(let i=0;i<14;i++){
+ const mobile=innerWidth<700,count=mobile?7:14;
+ const nextX=()=>mobile?3.4+Math.random()*2.2:2.5+Math.random()*9;
+ for(let i=0;i<count;i++){
   const group=new THREE.Group();
   const obj=mesh(geometry,mats[i%2],0,0,0,group);
   obj.rotation.z=Math.random()*.5-.25;
   const stem=mesh(stemGeometry,stemMat,0,-.57,.012,group);
   stem.rotation.z=(Math.random()-.5)*.12;
-  group.position.set((Math.random()-.5)*22,-1+Math.random()*9,-2.2-Math.random()*2.8);
-  group.scale.setScalar(.34+Math.random()*.28);
+  group.position.set(nextX(),-1+Math.random()*9,-2.2-Math.random()*2.8);
+  group.scale.setScalar(mobile?.24+Math.random()*.12:.34+Math.random()*.28);
   group.rotation.set((Math.random()-.5)*.45,(Math.random()-.5)*.5,Math.random()*Math.PI);
   root.add(group);
-  fallingLeaves.push({obj:group,speed:.28+Math.random()*.38,drift:.2+Math.random()*.55,phase:Math.random()*Math.PI*2,spin:(Math.random()-.5)*.8});
+  fallingLeaves.push({obj:group,speed:.28+Math.random()*.38,drift:.2+Math.random()*.55,phase:Math.random()*Math.PI*2,spin:(Math.random()-.5)*.8,nextX});
  }
 }
 function addChristmas(t){const trunk=mesh(new THREE.CylinderGeometry(.22,.35,2.8,10),material(0x70482f),0,-.1,0);for(let i=0;i<5;i++){const y=-.2+i*.68,r=2.7-i*.43;const cone=mesh(new THREE.ConeGeometry(r,2.2,9),material(i%2?0x285647:0x1d493f),0,y+i*.18,0);cone.rotation.y=i*.35}const gold=material(t.accent,.3,.45);for(let i=0;i<70;i++){const y=-.8+Math.random()*4.4,r=(2.4-(y+.8)*.42)*(.8+Math.random()*.18),a=Math.random()*Math.PI*2;const bulb=mesh(new THREE.SphereGeometry(.055,8,8),gold,Math.cos(a)*r,y,Math.sin(a)*r);targets.push({obj:bulb,phase:Math.random()*7,amp:.2})}const star=mesh(new THREE.OctahedronGeometry(.42),gold,0,2.9,0);targets.push({obj:star,phase:0,amp:.12})}
@@ -207,7 +229,7 @@ function addMoon(t){
  }
 }
 function addBoat(t){
- const boat=new THREE.Group(),baseX=innerWidth<700?1.15:3.05;boat.position.set(baseX,-.14,-.3);boat.scale.setScalar(innerWidth<700?.82:1.16);root.add(boat);
+ const boat=new THREE.Group(),baseX=innerWidth<700?4.0:3.05;boat.position.set(baseX,-.14,-.3);boat.scale.setScalar(innerWidth<700?.55:1.16);root.add(boat);
  const hull=mesh(new THREE.CapsuleGeometry(.55,5.6,6,16),material(0x8e4936,.34,.12),0,0,0,boat);hull.scale.set(.7,1.1,.85);hull.rotation.z=Math.PI/2;
  const keel=mesh(new THREE.CapsuleGeometry(.15,4.8,4,10),material(0x57362d,.55),0,-.22,.05,boat);keel.rotation.z=Math.PI/2;keel.scale.set(.55,.4,.85);
  for(let i=0;i<7;i++){
@@ -270,7 +292,7 @@ function animate(ms){if(paused){raf=0;return;}raf=requestAnimationFrame(animate)
  for(const leaf of fallingLeaves){
   const obj=leaf.obj;obj.position.y-=leaf.speed*dt;obj.position.x+=(Math.sin(time+leaf.phase)*leaf.drift+mouseTarget.x*.12)*dt;
   obj.rotation.z+=leaf.spin*dt;obj.rotation.x+=Math.sin(time+leaf.phase)*.08*dt;
-  if(obj.position.y< -2.2){obj.position.y=5.8+Math.random()*2;obj.position.x=(Math.random()-.5)*20;obj.position.z=1+Math.random()*3;}
+  if(obj.position.y< -2.2){obj.position.y=5.8+Math.random()*2;obj.position.x=leaf.nextX();obj.position.z=1+Math.random()*3;}
  }
  if(fallingLeaves.length)document.body.dataset.mapleLeafTicks=String(Number(document.body.dataset.mapleLeafTicks||0)+1);
  for(const drift of driftTargets){
