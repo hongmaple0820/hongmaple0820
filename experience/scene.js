@@ -226,9 +226,15 @@ function addFlag(t){
  const flagGeo=new THREE.PlaneGeometry(3.8,2.3,32,18),position=flagGeo.attributes.position,base=new Float32Array(position.array);
  position.setUsage(THREE.DynamicDrawUsage);
  mesh(flagGeo,new THREE.MeshStandardMaterial({color:t.leaf,side:THREE.DoubleSide,roughness:.72,metalness:.06}),0,4.2,0);
+ const starMaterial=new THREE.MeshStandardMaterial({color:0xffdf82,emissive:0x8b5b18,emissiveIntensity:.55,roughness:.42,metalness:.12,side:THREE.DoubleSide});
+ const makeStar=(outer)=>{
+  const shape=new THREE.Shape();
+  for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?outer*.43:outer,x=Math.cos(a)*r,y=Math.sin(a)*r;if(i===0)shape.moveTo(x,y);else shape.lineTo(x,y);}
+  shape.closePath();return new THREE.ShapeGeometry(shape);
+ };
  const stars=[];
- const starPositions=[[-.9,.42,.13],[-.42,.72,.075],[-.28,.35,.075],[-.3,.02,.075],[-.48,-.24,.075]];
- for(const [x,y,r] of starPositions)stars.push({obj:mesh(new THREE.OctahedronGeometry(r,0),material(t.accent,.35,.28),x,4.2+y,.06),x,y});
+ const starPositions=[[-.98,.43,.24],[-.52,.72,.135],[-.46,.31,.135],[-.5,-.04,.135],[-.68,-.31,.135]];
+ for(const [x,y,r] of starPositions){const geometry=makeStar(r);stars.push({obj:mesh(geometry,starMaterial,x,4.2+y,.08),x,y});}
  flagSystem={geometry:flagGeo,base,stars};
 }
 function clearScene(){if(root){scene.remove(root);root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}})}root=new THREE.Group();scene.add(root);targets=[];particles=null;particleVel=null;fireworksSystem=null;waterSystem=null;flagSystem=null;driftTargets=[];spinTargets=[];fallingLeaves=[]}
@@ -243,9 +249,9 @@ function animate(ms){if(paused){raf=0;return;}raf=requestAnimationFrame(animate)
  }
  if(flagSystem){
   const attr=flagSystem.geometry.attributes.position,base=flagSystem.base;
-  for(let i=0;i<attr.count;i++){const p=i*3,x=base[p],y=base[p+1],weight=Math.max(0,(x+1.9)/3.8);attr.setZ(i,Math.sin(time*2.1-x*1.55+y*.52)*.2*weight+Math.sin(time*1.15-x*.65)*.07*weight);}
+  for(let i=0;i<attr.count;i++){const p=i*3,x=base[p],y=base[p+1],weight=Math.max(0,(x+1.9)/3.8);attr.setZ(i,Math.sin(time*2.1-x*1.55+y*.52)*.26*weight+Math.sin(time*1.15-x*.65)*.09*weight);}
   attr.needsUpdate=true;flagSystem.geometry.computeVertexNormals();document.body.dataset.flagTicks=String(Number(document.body.dataset.flagTicks||0)+1);
-  for(const star of flagSystem.stars){const weight=Math.max(0,(star.x+1.9)/3.8);star.obj.position.z=.06+Math.sin(time*2.1-star.x*1.55+star.y*.52)*.2*weight;}
+  for(const star of flagSystem.stars){const weight=Math.max(0,(star.x+1.9)/3.8);star.obj.position.z=.06+Math.sin(time*2.1-star.x*1.55+star.y*.52)*.26*weight;}
  }
  if(driftTargets.length)document.body.dataset.driftTicks=String(Number(document.body.dataset.driftTicks||0)+1);
  for(const spin of spinTargets)spin.obj.rotation.z+=spin.speed*dt;
