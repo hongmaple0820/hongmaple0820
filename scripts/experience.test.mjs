@@ -79,7 +79,7 @@ test("firework sparks use a reusable radial alpha texture and additive GPU point
 });
 test("National Day flag uses five-point gold stars",()=>{
  assert.match(js,/const makeStar=\(outer\)/);
- assert.match(js,/color:0xffdf82/);
+ assert.match(js,/color:0xffd34f/);
  assert.match(js,/starPositions=\[\[-\.98,\.43,\.24\]/);
 });
 
