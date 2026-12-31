@@ -118,3 +118,15 @@ test("Christmas world includes grounded gift boxes with contrasting ribbons",()=
  assert.match(js,/giftColors=\[0x9c3e38,0xd3ad6b,0x315b50\]/);
  assert.match(js,/new THREE\.TorusGeometry\(size\*\.14,\.035,6,14\)/);
 });
+
+test("seasonal lantern scenes are composed to protect the mobile hero copy",()=>{
+ assert.match(js,/mobile\?1\.7:2\.5/);
+ assert.match(js,/mobile\?\.64:\.88/);
+ assert.match(js,/mobile\?1\.05:-3\.2/);
+ assert.match(js,/reflection\.rotation\.x=-Math\.PI\/2/);
+});
+test("Mid-autumn moon scales down and moves inward on mobile",()=>{
+ assert.match(js,/moonX=mobile\?1\.35:4/);
+ assert.match(js,/moonScale=mobile\?\.78:1/);
+ assert.match(js,/halo\.scale\.setScalar\(moonScale\)/);
+});
