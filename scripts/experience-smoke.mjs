@@ -33,6 +33,8 @@ try{
    if(theme==="dragonboat")await page.waitForFunction(()=>Number(document.body.dataset.waterTicks||0)>3,null,{timeout:10000});
    if(theme==="national")await page.waitForFunction(()=>Number(document.body.dataset.flagTicks||0)>3,null,{timeout:10000});
    if(theme==="midautumn")await page.waitForFunction(()=>Number(document.body.dataset.driftTicks||0)>3,null,{timeout:10000});
+   if(theme==="maple")await page.waitForFunction(()=>Number(document.body.dataset.mapleLeafTicks||0)>3,null,{timeout:10000});
+   if(theme==="mayday")await page.waitForFunction(()=>Number(document.body.dataset.gearTicks||0)>3,null,{timeout:10000});
    const state=await page.evaluate(()=>{
     const canvas=document.querySelector("#world");
     const gl=canvas?.getContext("webgl2");
