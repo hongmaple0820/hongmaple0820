@@ -17,7 +17,7 @@ test("step advances particles and applies downward gravity",()=>{
  assert.ok(pool.positions[1]>y);assert.ok(pool.velocities[1]<vy);assert.equal(pool.activeCount,4);
 });
 test("expired particles fade out and release active slots",()=>{
- const pool=createSparkPool(4);spawnBurst(pool,[0,0,0],4,()=>.5);assert.ok(sparkFade(pool,0)>0);
+ const pool=createSparkPool(4);spawnBurst(pool,[0,0,0],4,()=>.5);stepSparkPool(pool,.05);assert.ok(sparkFade(pool,0)>0);
  for(let i=0;i<30;i++)stepSparkPool(pool,.1);
  assert.equal(pool.activeCount,0);assert.equal(sparkFade(pool,0),0);
 });
