@@ -211,16 +211,32 @@ function addChristmas(t){
   const bow=mesh(new THREE.TorusGeometry(size*.14,.035,6,14),ribbonMaterial,0,size*.84,0,g);bow.rotation.x=Math.PI/2;
  }
 }
+function createFestivalLantern(color,accent,scale=1){
+ const g=new THREE.Group();g.scale.setScalar(scale);
+ const shellMat=new THREE.MeshStandardMaterial({color,roughness:.38,metalness:.08,emissive:color,emissiveIntensity:.32});
+ const trimMat=new THREE.MeshStandardMaterial({color:accent,roughness:.32,metalness:.58});
+ const profile=[new THREE.Vector2(0,-.43),new THREE.Vector2(.13,-.4),new THREE.Vector2(.27,-.27),new THREE.Vector2(.34,-.08),new THREE.Vector2(.34,.08),new THREE.Vector2(.27,.27),new THREE.Vector2(.13,.4),new THREE.Vector2(0,.43)];
+ mesh(new THREE.LatheGeometry(profile,24),shellMat,0,0,0,g);
+ mesh(new THREE.TorusGeometry(.27,.035,8,24),trimMat,0,.39,0,g);
+ mesh(new THREE.TorusGeometry(.27,.035,8,24),trimMat,0,-.39,0,g);
+ mesh(new THREE.CylinderGeometry(.13,.13,.09,12),trimMat,0,.47,0,g);
+ mesh(new THREE.CylinderGeometry(.018,.018,.11,7),trimMat,0,.56,0,g);
+ for(let rib=0;rib<8;rib++){
+  const a=rib*Math.PI/4,x=Math.cos(a)*.335,z=Math.sin(a)*.335;
+  const rod=mesh(new THREE.CylinderGeometry(.012,.012,.68,5),trimMat,x,0,z,g);
+  rod.rotation.z=Math.sin(a)*.08;rod.rotation.x=-Math.cos(a)*.08;
+ }
+ mesh(new THREE.CylinderGeometry(.018,.018,.28,6),trimMat,0,-.58,0,g);
+ mesh(new THREE.SphereGeometry(.045,8,8),trimMat,0,-.75,0,g);
+ return g;
+}
 function addLanterns(t){
  const mobile=innerWidth<700;
  for(let i=0;i<9;i++){
   const x=(i%3-1)*(mobile?1.8:2.25)+2.5+(Math.random()-.5)*.28;
   const y=1.35+Math.floor(i/3)*1.55,z=-2-Math.floor(i/3)*2;
-  const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(mobile?.76:.92);root.add(g);
-  const body=mesh(new THREE.SphereGeometry(.52,24,18),material(i%2?t.leaf:t.leaf2,.35),0,0,0,g);body.scale.set(.78,1.1,.78);
-  mesh(new THREE.CylinderGeometry(.23,.23,.12,16),material(0xd9b56f,.4,.3),0,.57,0,g);
-  mesh(new THREE.CylinderGeometry(.018,.018,.55,8),material(t.accent),0,-.78,0,g);
-  const glow=new THREE.PointLight(t.accent,mobile?1.1:1.5,3.4);glow.position.set(0,-.08,.15);g.add(glow);
+  const g=createFestivalLantern(i%2?t.leaf:t.leaf2,t.accent,mobile?.76:.92);
+  g.position.set(x,y,z);root.add(g);
   targets.push({obj:g,phase:i*.7,amp:.13});
  }
 }
@@ -257,16 +273,14 @@ function addLanternFestival(t){
  for(let i=0;i<9;i++){
   const x=(mobile?1.05:-3.2)+i*(mobile?.78:1.42),y=1.05+(i%3)*.82,z=-4.5-(i%3)*.65;
   const group=new THREE.Group();group.position.set(x,y,z);group.scale.setScalar(mobile?.86:1);root.add(group);
-  const glow=new THREE.MeshStandardMaterial({color:i%2?0xf5c77b:0xe47b55,emissive:i%2?0xb36b28:0x8f321c,emissiveIntensity:1.6,roughness:.32});
-  const body=mesh(new THREE.SphereGeometry(.36,18,14),glow,0,0,0,group);body.scale.set(.74,1.18,.74);
-  mesh(new THREE.CylinderGeometry(.17,.17,.09,12),material(0xd8b47a,.4,.35),0,.42,0,group);
-  mesh(new THREE.CylinderGeometry(.012,.012,.3,6),material(0xd8b47a),0,-.52,0,group);
+  const lantern=createFestivalLantern(i%2?0xf5c77b:0xe47b55,0xd8b47a,.82);
+  group.add(lantern);
   targets.push({obj:group,phase:i*.55,amp:.2});
   const reflection=mesh(new THREE.PlaneGeometry(.34,1.3),new THREE.MeshBasicMaterial({color:i%2?0xeab86c:0xd76c4a,transparent:true,opacity:.2,side:THREE.DoubleSide,depthWrite:false}),x,-1.18,z+.25);reflection.rotation.x=-Math.PI/2;reflection.rotation.z=(Math.random()-.5)*.12;
  }
  for(let i=0;i<5;i++){
   const group=new THREE.Group();group.position.set(mobile?1.2+i*.9:-4.5+i*3.7,4.7+(i%2)*.35,-5.5);group.scale.setScalar(mobile?.78:1);root.add(group);
-  const body=mesh(new THREE.SphereGeometry(.28,14,12),new THREE.MeshStandardMaterial({color:0xd74f42,emissive:0x6d1c16,emissiveIntensity:1.3}),0,0,0,group);body.scale.y=1.25;
+  group.add(createFestivalLantern(0xd74f42,0xe7bd7b,.68));
   targets.push({obj:group,phase:i*.9,amp:.1});
  }
 }
