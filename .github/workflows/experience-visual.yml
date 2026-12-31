@@ -1,0 +1,41 @@
+name: Seasonal worlds visual smoke
+on:
+  pull_request:
+    paths:
+      - "experience/**"
+      - "scripts/experience-smoke.mjs"
+      - ".github/workflows/experience-visual.yml"
+  push:
+    branches: ["main"]
+    paths:
+      - "experience/**"
+      - "scripts/experience-smoke.mjs"
+      - ".github/workflows/experience-visual.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: experience-visual-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1.58.2
+          npx playwright install --with-deps chromium
+      - name: Run all nine worlds at desktop and mobile sizes
+        run: node scripts/experience-smoke.mjs
+      - name: Upload rendered evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: seasonal-worlds-webgl-smoke
+          path: artifacts/experience-smoke/
+          if-no-files-found: warn
+          retention-days: 14
