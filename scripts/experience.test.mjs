@@ -105,6 +105,6 @@ test("Maple canopy and falling leaves are composed for narrow screens",()=>{
  assert.match(js,/obj\.position\.x=leaf\.nextX\(\)/);
 });
 test("Dragon Boat moves to the right and scales down on mobile",()=>{
- assert.match(js,/baseX=innerWidth<700\?4\.0:3\.05/);
+ assert.match(js,/baseX=innerWidth<700\?2\.65:3\.05/);
  assert.match(js,/boat\.scale\.setScalar\(innerWidth<700\?\.55:1\.16\)/);
 });
