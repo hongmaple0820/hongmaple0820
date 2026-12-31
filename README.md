@@ -65,7 +65,7 @@
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://hongmaple0820.github.io/maple-os/"><img src="https://raw.githubusercontent.com/hongmaple0820/hongmaple0820/main/assets/projects/maple-os.svg" alt="MapleOS 项目视觉封面（非产品界面截图）" width="100%" /></a>
+      <a href="https://hongmaple0820.github.io/maple-os/"><img src="https://scale-os.hongmaple.top/images/works/maple-os.webp" alt="MapleOS 官方主页预览截图" width="100%" /></a>
       <h3><a href="https://github.com/hongmaple0820/maple-os">MapleOS</a></h3>
       <p><strong>Local-first Cross-platform AI Agent Workstation</strong></p>
       <p><a href="https://github.com/hongmaple0820/maple-os/stargazers"><img src="https://img.shields.io/github/stars/hongmaple0820/maple-os?style=flat-square&color=B74735&label=stars" alt="hongmaple0820/maple-os GitHub stars" /></a> <img src="https://img.shields.io/github/last-commit/hongmaple0820/maple-os?style=flat-square&color=E17B4A&label=updated" alt="hongmaple0820/maple-os latest commit" /></p>
@@ -136,7 +136,7 @@
       <h3><a href="https://atlas.hongmaple.top/">ModelAtlas · AI 作品盒子</a></h3>
       <p><strong>AI Works Index · Demos &amp; Prompts</strong></p>
       <p>发现 AI 作品，直接体验，带走原版提示词 —— 收录站内可玩静态 Demo、在线网站、B站/抖音/X/YouTube 演示案例，配套作者、源码与原版提示词。</p>
-      <p><code>Online</code> <code>Live 站内可玩</code> <code>Prompt 原版提示词</code> <code>Multi 多平台案例</code></p>
+      <p><code>Online</code> <code>354 收录作品</code> <code>Prompt 原版提示词</code> <code>Multi 多平台案例</code></p>
       <p><sub>在线应用 · AI 作品 · 原版提示词</sub></p>
       <p><a href="https://atlas.hongmaple.top/">在线体验</a></p>
     </td>
@@ -163,10 +163,10 @@
     <td width="50%" valign="top">
       <a href="https://ai-game-vault.hongmaple.top/"><img src="https://scale-os.hongmaple.top/images/works/ai-game-vault.webp" alt="AI Game Vault 官网首页预览截图" width="100%" /></a>
       <h3><a href="https://ai-game-vault.hongmaple.top/">AI Game Vault</a></h3>
-      <p><strong>AI Game Collection · 478 Games</strong></p>
-      <p>在线 AI 游戏盒子 —— 478 款 AI 创意网页游戏集中收录，独立域名直达即玩，无需下载安装。</p>
-      <p><code>Online</code> <code>478 款游戏</code> <code>0 下载安装</code> <code>1 链接直达</code></p>
-      <p><sub>在线应用 · AI 游戏 · 478 款</sub></p>
+      <p><strong>AI Game Collection · 503+ Games</strong></p>
+      <p>在线 AI 游戏盒子 —— 503 款 AI 创意网页游戏集中收纳，独立域名直达即玩，无需下载安装。</p>
+      <p><code>Online</code> <code>503 款游戏</code> <code>0 下载安装</code> <code>1 链接直达</code></p>
+      <p><sub>在线应用 · AI 游戏 · 503+ Games</sub></p>
       <p><a href="https://ai-game-vault.hongmaple.top/">在线体验</a></p>
     </td>
   </tr>
