@@ -69,3 +69,15 @@ test("Dragon boat has a horizontal elongated hull and visible dragon face detail
  assert.match(js,/const muzzle=mesh/);
  assert.match(js,/const eyeMat=new THREE\.MeshBasicMaterial/);
 });
+
+test("firework sparks render as circular additive glow sprites",()=>{
+ assert.match(js,/function createSparkMaterial/);
+ assert.match(js,/gl_PointCoord/);
+ assert.match(js,/smoothstep\(0\.08,0\.5,r\)/);
+ assert.match(js,/root\.add\(sparkPoints\)/);
+});
+test("National Day flag uses five-point gold stars",()=>{
+ assert.match(js,/const makeStar=\(outer\)/);
+ assert.match(js,/color:0xffdf82/);
+ assert.match(js,/starPositions=\[\[-\.98,\.43,\.24\]/);
+});
