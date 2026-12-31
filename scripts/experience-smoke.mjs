@@ -29,7 +29,7 @@ try{
    const url="http://127.0.0.1:4178/?theme="+theme;
    await page.goto(url,{waitUntil:"domcontentloaded",timeout:30000});
    await page.waitForFunction(()=>document.body.dataset.sceneReady==="true"||document.body.dataset.sceneReady==="fallback");
-   if(theme==="newyear")await page.waitForFunction(()=>Number(document.body.dataset.fireworkBursts||0)>0,{timeout:10000});
+   if(theme==="newyear")await page.waitForFunction(()=>Number(document.body.dataset.fireworkBursts||0)>0,null,{timeout:10000});
    const state=await page.evaluate(()=>{
     const canvas=document.querySelector("#world");
     const gl=canvas?.getContext("webgl2");
