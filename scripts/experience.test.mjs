@@ -22,3 +22,7 @@ test("New Year uses a bounded rocket and burst system, not substitute lanterns",
  assert.match(js,/sparkPoints\.frustumCulled=false/);
  assert.doesNotMatch(js,/addLanterns\(\.\.\.t,leaf:0xf5b85c/);
 });
+
+test("hidden interface overlays are forcibly removed from layout",()=>{
+ assert.match(css, /\[hidden\]\{display:none!important\}/);
+});
