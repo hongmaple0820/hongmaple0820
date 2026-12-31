@@ -130,3 +130,11 @@ test("Mid-autumn moon scales down and moves inward on mobile",()=>{
  assert.match(js,/moonScale=mobile\?\.78:1/);
  assert.match(js,/halo\.scale\.setScalar\(moonScale\)/);
 });
+
+test("Festival lanterns use shaped shells, metal rims and structural ribs",()=>{
+ assert.match(js,/function createFestivalLantern/);
+ assert.match(js,/new THREE\.LatheGeometry\(profile,24\)/);
+ assert.match(js,/new THREE\.TorusGeometry\(\.27,\.035,8,24\)/);
+ assert.match(js,/for\(let rib=0;rib<8;rib\+\+\)/);
+ assert.match(js,/group\.add\(createFestivalLantern/);
+});
