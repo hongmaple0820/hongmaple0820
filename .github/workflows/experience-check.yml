@@ -5,6 +5,7 @@ on:
       - "experience/**"
       - "scripts/experience.test.mjs"
       - "scripts/live-metrics.test.mjs"
+      - "scripts/fireworks.test.mjs"
       - ".github/workflows/experience-check.yml"
   push:
     branches: ["main"]
@@ -27,7 +28,9 @@ jobs:
         with:
           node-version: 22
       - name: Run experience contract tests
-        run: node --test scripts/experience.test.mjs scripts/holiday-theme.test.mjs scripts/sync-profile.test.mjs scripts/capture-audit.test.mjs scripts/live-metrics.test.mjs
+        run: node --test scripts/experience.test.mjs scripts/fireworks.test.mjs scripts/holiday-theme.test.mjs scripts/sync-profile.test.mjs scripts/capture-audit.test.mjs scripts/live-metrics.test.mjs
       - name: Validate HTML and JavaScript syntax
-        run: node --check experience/scene.js
+        run: |
+          node --check experience/scene.js
+          node --check experience/fireworks-core.mjs
           node --check scripts/capture-audit.mjs
