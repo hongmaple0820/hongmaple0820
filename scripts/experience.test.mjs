@@ -82,3 +82,18 @@ test("National Day flag uses five-point gold stars",()=>{
  assert.match(js,/color:0xffdf82/);
  assert.match(js,/starPositions=\[\[-\.98,\.43,\.24\]/);
 });
+
+test("New Year radial spark points remain bright at readable pixel size",()=>{
+ assert.match(js,/size:\.36,map:fireworksTexture/);
+ assert.match(js,/toneMapped:false/);
+});
+test("Dragon boat is composed to the right of hero copy on desktop and compact on mobile",()=>{
+ assert.match(js,/baseX=innerWidth<700\?1\.15:3\.05/);
+ assert.match(js,/boat\.scale\.setScalar\(innerWidth<700\?\.82:1\.16\)/);
+ assert.match(js,/waterSystem\.baseX\+Math\.sin/);
+});
+test("National Day small stars rotate toward the large star",()=>{
+ assert.match(js,/starPositions=\[\[-1\.0,\.42,\.24\]/);
+ assert.match(js,/Math\.atan2\(\.42-y,-1\.0-x\)\+Math\.PI\/2/);
+ assert.match(js,/color:0xffd34f/);
+});
