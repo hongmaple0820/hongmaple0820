@@ -80,7 +80,7 @@ test("firework sparks use a reusable radial alpha texture and additive GPU point
 test("National Day flag uses five-point gold stars",()=>{
  assert.match(js,/const makeStar=\(outer\)/);
  assert.match(js,/color:0xffd34f/);
- assert.match(js,/starPositions=\[\[-\.98,\.43,\.24\]/);
+ assert.match(js,/starPositions=\[\[-1\.0,\.42,\.24\]/);
 });
 
 test("New Year radial spark points remain bright at readable pixel size",()=>{
@@ -88,8 +88,8 @@ test("New Year radial spark points remain bright at readable pixel size",()=>{
  assert.match(js,/toneMapped:false/);
 });
 test("Dragon boat is composed to the right of hero copy on desktop and compact on mobile",()=>{
- assert.match(js,/baseX=innerWidth<700\?1\.15:3\.05/);
- assert.match(js,/boat\.scale\.setScalar\(innerWidth<700\?\.82:1\.16\)/);
+ assert.match(js,/baseX=innerWidth<700\?4\.0:3\.05/);
+ assert.match(js,/boat\.scale\.setScalar\(innerWidth<700\?\.55:1\.16\)/);
  assert.match(js,/waterSystem\.baseX\+Math\.sin/);
 });
 test("National Day small stars rotate toward the large star",()=>{
