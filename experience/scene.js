@@ -229,7 +229,7 @@ function addMoon(t){
  }
 }
 function addBoat(t){
- const boat=new THREE.Group(),baseX=innerWidth<700?4.0:3.05;boat.position.set(baseX,-.14,-.3);boat.scale.setScalar(innerWidth<700?.55:1.16);root.add(boat);
+ const boat=new THREE.Group(),baseX=innerWidth<700?2.65:3.05;boat.position.set(baseX,-.14,-.3);boat.scale.setScalar(innerWidth<700?.55:1.16);root.add(boat);
  const hull=mesh(new THREE.CapsuleGeometry(.55,5.6,6,16),material(0x8e4936,.34,.12),0,0,0,boat);hull.scale.set(.7,1.1,.85);hull.rotation.z=Math.PI/2;
  const keel=mesh(new THREE.CapsuleGeometry(.15,4.8,4,10),material(0x57362d,.55),0,-.22,.05,boat);keel.rotation.z=Math.PI/2;keel.scale.set(.55,.4,.85);
  for(let i=0;i<7;i++){
