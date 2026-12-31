@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { GAME_VAULT_URL, extractGameCountFromHtml, applyLiveGameCount } from "./live-metrics.mjs";
 
 export const SOURCE_URL = "https://scale-os.hongmaple.top/api/works?group=all";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
