@@ -59,12 +59,38 @@ function addFireworksTown(t){
   }
  }
 }
+function createSparkMaterial(){
+ return new THREE.ShaderMaterial({
+  transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexColors:true,toneMapped:false,
+  vertexShader:`
+   attribute vec3 color;
+   varying vec3 vColor;
+   void main(){
+    vColor=color;
+    vec4 mvPosition=modelViewMatrix*vec4(position,1.0);
+    gl_PointSize=clamp(3.8*(38.0/max(1.0,-mvPosition.z)),2.0,12.0);
+    gl_Position=projectionMatrix*mvPosition;
+   }
+  `,
+  fragmentShader:`
+   varying vec3 vColor;
+   void main(){
+    vec2 p=gl_PointCoord-vec2(0.5);
+    float r=length(p);
+    if(r>0.5)discard;
+    float glow=1.0-smoothstep(0.08,0.5,r);
+    vec3 col=mix(vColor,vec3(1.0),1.0-smoothstep(0.0,0.2,r));
+    gl_FragColor=vec4(col,glow);
+   }
+  `
+ });
+}
 function initFireworks(){
  const capacity=640,pool=createSparkPool(capacity);
  const sparkGeometry=new THREE.BufferGeometry(),sparkPositions=new Float32Array(capacity*3),sparkColors=new Float32Array(capacity*3);
  sparkGeometry.setAttribute("position",new THREE.BufferAttribute(sparkPositions,3));
  sparkGeometry.setAttribute("color",new THREE.BufferAttribute(sparkColors,3));
- const sparkPoints=new THREE.Points(sparkGeometry,new THREE.PointsMaterial({size:.16,vertexColors:true,transparent:true,opacity:.98,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true}));sparkPoints.frustumCulled=false;root.add(sparkPoints);
+ const sparkPoints=new THREE.Points(sparkGeometry,createSparkMaterial());sparkPoints.frustumCulled=false;root.add(sparkPoints);
  const rocketCount=5,trailSteps=9,rocketPositions=new Float32Array(rocketCount*3);
  const rocketGeometry=new THREE.BufferGeometry();rocketGeometry.setAttribute("position",new THREE.BufferAttribute(rocketPositions,3));
  const rocketPoints=new THREE.Points(rocketGeometry,new THREE.PointsMaterial({color:0xfff0c4,size:.22,transparent:true,opacity:1,depthWrite:false,blending:THREE.AdditiveBlending}));rocketPoints.frustumCulled=false;root.add(rocketPoints);
