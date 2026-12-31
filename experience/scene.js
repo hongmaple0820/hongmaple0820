@@ -40,7 +40,7 @@ function nextCountdown(kind,now=new Date()){
  for(let i=0;i<400;i++){const d=new Date(now.getTime()+i*86400000);const l=lunarParts(d);if(l.month===1&&l.day===targetDay&&i>0)return {label:"DAYS TO LUNAR NEW YEAR",days:i}}
  return null;
 }
-let scene,renderer,camera,root,clock,raf=0,paused=false,active="maple",auto=true,particles,particleVel,fireworksSystem=null,waterSystem=null,flagSystem=null,driftTargets=[],spinTargets=[],fallingLeaves=[],targets=[],pointer=new THREE.Vector2(),mouseTarget=new THREE.Vector2(),lastFrame=0;
+let scene,renderer,camera,root,clock,raf=0,paused=false,active="maple",auto=true,particles,particleVel,fireworksSystem=null,fireworksTexture=null,waterSystem=null,flagSystem=null,driftTargets=[],spinTargets=[],fallingLeaves=[],targets=[],pointer=new THREE.Vector2(),mouseTarget=new THREE.Vector2(),lastFrame=0;
 const material=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 function mesh(geo,mat,x,y,z,group=root){const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);group.add(o);return o}
 function addLights(t){scene.background=new THREE.Color(t.bg);scene.fog=new THREE.FogExp2(t.fog,.018);root.add(new THREE.HemisphereLight(0xc7d9e7,0x17151b,1.5));const key=new THREE.DirectionalLight(t.accent,3.2);key.position.set(-5,9,7);root.add(key);const rim=new THREE.PointLight(t.leaf,24,22);rim.position.set(5,3,-2);root.add(rim)}
@@ -59,38 +59,23 @@ function addFireworksTown(t){
   }
  }
 }
-function createSparkMaterial(){
- return new THREE.ShaderMaterial({
-  transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexColors:true,toneMapped:false,
-  vertexShader:`
-   attribute vec3 color;
-   varying vec3 vColor;
-   void main(){
-    vColor=color;
-    vec4 mvPosition=modelViewMatrix*vec4(position,1.0);
-    gl_PointSize=clamp(3.8*(38.0/max(1.0,-mvPosition.z)),2.0,12.0);
-    gl_Position=projectionMatrix*mvPosition;
-   }
-  `,
-  fragmentShader:`
-   varying vec3 vColor;
-   void main(){
-    vec2 p=gl_PointCoord-vec2(0.5);
-    float r=length(p);
-    if(r>0.5)discard;
-    float glow=1.0-smoothstep(0.08,0.5,r);
-    vec3 col=mix(vColor,vec3(1.0),1.0-smoothstep(0.0,0.2,r));
-    gl_FragColor=vec4(col,glow);
-   }
-  `
- });
+function createSparkTexture(){
+ const size=32,data=new Uint8Array(size*size*4);
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const dx=(x+.5-size/2)/(size/2),dy=(y+.5-size/2)/(size/2),distance=Math.sqrt(dx*dx+dy*dy);
+  const p=(y*size+x)*4,alpha=distance>=1?0:Math.round(255*Math.pow(1-distance,2.1));
+  data[p]=255;data[p+1]=255;data[p+2]=255;data[p+3]=alpha;
+ }
+ const texture=new THREE.DataTexture(data,size,size,THREE.RGBAFormat);
+ texture.needsUpdate=true;texture.generateMipmaps=false;texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearFilter;
+ return texture;
 }
 function initFireworks(){
- const capacity=640,pool=createSparkPool(capacity);
+ const capacity=640,pool=createSparkPool(capacity);fireworksTexture=createSparkTexture();
  const sparkGeometry=new THREE.BufferGeometry(),sparkPositions=new Float32Array(capacity*3),sparkColors=new Float32Array(capacity*3);
  sparkGeometry.setAttribute("position",new THREE.BufferAttribute(sparkPositions,3));
  sparkGeometry.setAttribute("color",new THREE.BufferAttribute(sparkColors,3));
- const sparkPoints=new THREE.Points(sparkGeometry,createSparkMaterial());sparkPoints.frustumCulled=false;root.add(sparkPoints);
+ const sparkPoints=new THREE.Points(sparkGeometry,new THREE.PointsMaterial({color:0xffffff,size:.22,map:fireworksTexture,vertexColors:true,transparent:true,opacity:1,alphaTest:.008,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true}));sparkPoints.frustumCulled=false;root.add(sparkPoints);
  const rocketCount=5,trailSteps=9,rocketPositions=new Float32Array(rocketCount*3);
  const rocketGeometry=new THREE.BufferGeometry();rocketGeometry.setAttribute("position",new THREE.BufferAttribute(rocketPositions,3));
  const rocketPoints=new THREE.Points(rocketGeometry,new THREE.PointsMaterial({color:0xfff0c4,size:.22,transparent:true,opacity:1,depthWrite:false,blending:THREE.AdditiveBlending}));rocketPoints.frustumCulled=false;root.add(rocketPoints);
@@ -263,7 +248,7 @@ function addFlag(t){
  for(const [x,y,r] of starPositions){const geometry=makeStar(r);stars.push({obj:mesh(geometry,starMaterial,x,4.2+y,.08),x,y});}
  flagSystem={geometry:flagGeo,base,stars};
 }
-function clearScene(){if(root){scene.remove(root);root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}})}root=new THREE.Group();scene.add(root);targets=[];particles=null;particleVel=null;fireworksSystem=null;waterSystem=null;flagSystem=null;driftTargets=[];spinTargets=[];fallingLeaves=[]}
+function clearScene(){if(root){scene.remove(root);root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}})}if(fireworksTexture)fireworksTexture.dispose();fireworksTexture=null;root=new THREE.Group();scene.add(root);targets=[];particles=null;particleVel=null;fireworksSystem=null;waterSystem=null;flagSystem=null;driftTargets=[];spinTargets=[];fallingLeaves=[]}
 function setScene(id){if(!THEMES[id])return;active=id;const t=THEMES[id];clearScene();addLights(t);makeGround(t);if(t.kind==="maple"){addMaple(t);addFallingMapleLeaves(t);}if(t.kind==="christmas")addChristmas(t);if(t.kind==="spring")addSpringScene(t);if(t.kind==="lantern")addLanternFestival(t);if(t.kind==="moon")addMoon(t);if(t.kind==="boat")addBoat(t);if(t.kind==="gears")addGears(t);if(t.kind==="flag")addFlag(t);if(t.kind==="fireworks"){addFireworksTown(t);initFireworks();}if(t.kind!=="boat")makeParticles(t,t.kind==="christmas"?"snow":t.kind==="fireworks"?"fireworks":"dust");updateCopy(t);document.body.dataset.theme=id;document.querySelectorAll(".theme-button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.theme===id)));$("scene-status").textContent="WEBGL SCENE · "+t.label+" · "+renderer.info.render.calls+" DRAWS"}
 function updateCopy(t){$("eyebrow").textContent=t.eyebrow;$("headline").innerHTML=t.title[0]+"<br><em>"+t.title[1]+"</em>";$("description").textContent=t.description;const c=t.countdown?nextCountdown(t.countdown):null;$("countdown").hidden=!c;if(c){$("count-label").textContent=c.label;$("count-value").textContent=String(c.days).padStart(3,"0")+" DAYS"}}
 function buildDock(){const list=$("theme-list");for(const id of ORDER){const b=document.createElement("button");b.type="button";b.className="theme-button";b.dataset.theme=id;b.textContent=THEMES[id].label;b.setAttribute("aria-pressed","false");b.addEventListener("click",()=>{auto=false;$("auto-theme").setAttribute("aria-pressed","false");setScene(id)});list.append(b)}$("auto-theme").addEventListener("click",()=>{auto=true;$("auto-theme").setAttribute("aria-pressed","true");setScene(selectTheme(new Date()))})}
