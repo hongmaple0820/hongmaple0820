@@ -9,3 +9,16 @@ test("all nine worlds have separate scene definitions",()=>{for(const key of ["m
 test("experience includes manual selection, auto mode and reduced-motion fallback",()=>{assert.match(js,/auto-theme/);assert.match(js,/prefers-reduced-motion/);assert.match(js,/fallback/);});
 test("renderer has bounded pixel ratio and disposes scene resources",()=>{assert.match(js,/Math\.min\(devicePixelRatio\|\|1/);assert.match(js,/geometry\.dispose\(\)/);assert.match(js,/material\.dispose\(\)/);});
 test("mobile layout and keyboard focus are styled",()=>{assert.match(css,/@media\(max-width:700px\)/);assert.match(css,/focus-visible/);});
+
+test("themes can be selected by URL and expose rendered-scene readiness",()=>{
+ assert.match(js,/new URLSearchParams\(location\.search\)/);
+ assert.match(js,/document\.body\.dataset\.sceneReady/);
+ assert.match(js,/document\.body\.dataset\.drawCalls/);
+});
+test("New Year uses a bounded rocket and burst system, not substitute lanterns",()=>{
+ assert.match(js,/createSparkPool/);
+ assert.match(js,/spawnBurst\(s\.pool/);
+ assert.match(js,/function updateFireworks/);
+ assert.match(js,/sparkPoints\.frustumCulled=false/);
+ assert.doesNotMatch(js,/addLanterns\(\.\.\.t,leaf:0xf5b85c/);
+});
