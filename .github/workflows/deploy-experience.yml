@@ -22,10 +22,10 @@ jobs:
     steps:
       - name: Check out profile repository
         uses: actions/checkout@v4
+      # Enable Pages once in Settings > Pages > Source > GitHub Actions.
+      # Do not create/enable the site through the workflow token.
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - name: Upload interactive experience
         uses: actions/upload-pages-artifact@v3
         with:
