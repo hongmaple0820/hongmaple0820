@@ -47,7 +47,7 @@ try{
    if(state.fallbackDisplay!=="none")throw new Error(viewport.name+"/"+theme+" hidden fallback is intercepting the scene: "+JSON.stringify(state));
    if(theme==="maple"&&(!state.countdownHidden||state.countdownDisplay!=="none"))throw new Error(viewport.name+" hidden countdown is visible: "+JSON.stringify(state));
    if(!state.headline.trim())throw new Error(viewport.name+"/"+theme+" headline missing");
-   if(!state.footer.includes("DRAWS")||state.footer.includes("0 DRAWS"))throw new Error(viewport.name+"/"+theme+" renderer footer is stale: "+state.footer);
+   if(!state.footer.includes("DRAWS")||/\b0 DRAWS\b/.test(state.footer))throw new Error(viewport.name+"/"+theme+" renderer footer is stale: "+state.footer);
    await page.screenshot({path:resolve(out,viewport.name+"-"+theme+".png"),animations:"disabled"});
    if(theme==="maple"){
     await page.locator('[data-theme="newyear"].theme-button').click();
