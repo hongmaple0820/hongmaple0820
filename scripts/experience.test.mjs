@@ -49,7 +49,7 @@ test("Dragon boat water and national flag have real vertex animation",()=>{
 test("Mid-autumn clouds drift and scene transitions clear dynamic state",()=>{
  assert.match(js,/driftTargets\.push/);
  assert.match(js,/dataset\.driftTicks/);
- assert.match(js,/waterSystem=null;flagSystem=null;driftTargets=\\[\\];spinTargets=\\[\\];fallingLeaves=\\[\\]/);
+ assert.ok(js.includes("waterSystem=null;flagSystem=null;driftTargets=[];spinTargets=[];fallingLeaves=[]"));
 });
 
 test("Maple signature world has falling leaves and May Day gears continuously spin",()=>{
