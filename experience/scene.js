@@ -75,7 +75,7 @@ function initFireworks(){
  const sparkGeometry=new THREE.BufferGeometry(),sparkPositions=new Float32Array(capacity*3),sparkColors=new Float32Array(capacity*3);
  sparkGeometry.setAttribute("position",new THREE.BufferAttribute(sparkPositions,3));
  sparkGeometry.setAttribute("color",new THREE.BufferAttribute(sparkColors,3));
- const sparkPoints=new THREE.Points(sparkGeometry,new THREE.PointsMaterial({color:0xffffff,size:.22,map:fireworksTexture,vertexColors:true,transparent:true,opacity:1,alphaTest:.008,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true}));sparkPoints.frustumCulled=false;root.add(sparkPoints);
+ const sparkPoints=new THREE.Points(sparkGeometry,new THREE.PointsMaterial({color:0xffffff,size:.36,map:fireworksTexture,vertexColors:true,transparent:true,opacity:1,alphaTest:.003,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true,toneMapped:false}));sparkPoints.frustumCulled=false;root.add(sparkPoints);
  const rocketCount=5,trailSteps=9,rocketPositions=new Float32Array(rocketCount*3);
  const rocketGeometry=new THREE.BufferGeometry();rocketGeometry.setAttribute("position",new THREE.BufferAttribute(rocketPositions,3));
  const rocketPoints=new THREE.Points(rocketGeometry,new THREE.PointsMaterial({color:0xfff0c4,size:.22,transparent:true,opacity:1,depthWrite:false,blending:THREE.AdditiveBlending}));rocketPoints.frustumCulled=false;root.add(rocketPoints);
@@ -207,7 +207,7 @@ function addMoon(t){
  }
 }
 function addBoat(t){
- const boat=new THREE.Group();boat.position.set(0,-.14,-.3);root.add(boat);
+ const boat=new THREE.Group(),baseX=innerWidth<700?1.15:3.05;boat.position.set(baseX,-.14,-.3);boat.scale.setScalar(innerWidth<700?.82:1.16);root.add(boat);
  const hull=mesh(new THREE.CapsuleGeometry(.55,5.6,6,16),material(0x8e4936,.34,.12),0,0,0,boat);hull.scale.set(.7,1.1,.85);hull.rotation.z=Math.PI/2;
  const keel=mesh(new THREE.CapsuleGeometry(.15,4.8,4,10),material(0x57362d,.55),0,-.22,.05,boat);keel.rotation.z=Math.PI/2;keel.scale.set(.55,.4,.85);
  for(let i=0;i<7;i++){
@@ -228,7 +228,7 @@ function addBoat(t){
  position.setUsage(THREE.DynamicDrawUsage);
  mesh(waveGeo,new THREE.MeshStandardMaterial({color:0x28515a,roughness:.2,metalness:.38,wireframe:true,transparent:true,opacity:.22}),0,-.9,-1).rotation.x=-Math.PI/2;
  mesh(new THREE.PlaneGeometry(15,1.8),new THREE.MeshBasicMaterial({color:0x7dbfc0,transparent:true,opacity:.1,side:THREE.DoubleSide}),0,-.86,-1.1).rotation.x=-Math.PI/2;
- waterSystem={geometry:waveGeo,base,boat};
+ waterSystem={geometry:waveGeo,base,boat,baseX};
  driftTargets.push({obj:boat,speed:.18,axis:"rotationZ",range:.035,phase:.2});
 }
 function addGears(t){for(let i=0;i<5;i++){const g=new THREE.Group();g.position.set((i-2)*2.4,1.4+(i%2)*1.3,-2);root.add(g);spinTargets.push({obj:g,speed:(i%2?-1:1)*(.22+i*.035)});const tor=mesh(new THREE.TorusGeometry(.8+i*.08,.13,8,32),material(i%2?t.leaf:t.leaf2,.35,.72),0,0,0,g);for(let k=0;k<12;k++){const tooth=mesh(new THREE.BoxGeometry(.22,.28,.2),material(t.accent,.3,.7),Math.cos(k*Math.PI/6)*(.88+i*.08),Math.sin(k*Math.PI/6)*(.88+i*.08),0,g);tooth.rotation.z=k*Math.PI/6}targets.push({obj:g,phase:i*.5,amp:.5})}}
@@ -237,15 +237,15 @@ function addFlag(t){
  const flagGeo=new THREE.PlaneGeometry(3.8,2.3,32,18),position=flagGeo.attributes.position,base=new Float32Array(position.array);
  position.setUsage(THREE.DynamicDrawUsage);
  mesh(flagGeo,new THREE.MeshStandardMaterial({color:t.leaf,side:THREE.DoubleSide,roughness:.72,metalness:.06}),0,4.2,0);
- const starMaterial=new THREE.MeshStandardMaterial({color:0xffdf82,emissive:0x8b5b18,emissiveIntensity:.55,roughness:.42,metalness:.12,side:THREE.DoubleSide});
+ const starMaterial=new THREE.MeshStandardMaterial({color:0xffd34f,emissive:0xc17a16,emissiveIntensity:1.05,roughness:.38,metalness:.1,side:THREE.DoubleSide});
  const makeStar=(outer)=>{
   const shape=new THREE.Shape();
   for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?outer*.43:outer,x=Math.cos(a)*r,y=Math.sin(a)*r;if(i===0)shape.moveTo(x,y);else shape.lineTo(x,y);}
   shape.closePath();return new THREE.ShapeGeometry(shape);
  };
  const stars=[];
- const starPositions=[[-.98,.43,.24],[-.52,.72,.135],[-.46,.31,.135],[-.5,-.04,.135],[-.68,-.31,.135]];
- for(const [x,y,r] of starPositions){const geometry=makeStar(r);stars.push({obj:mesh(geometry,starMaterial,x,4.2+y,.08),x,y});}
+ const starPositions=[[-1.0,.42,.24],[-.46,.7,.13],[-.2,.48,.13],[-.2,.16,.13],[-.49,-.08,.13]];
+ for(let i=0;i<starPositions.length;i++){const [x,y,r]=starPositions[i],geometry=makeStar(r),obj=mesh(geometry,starMaterial,x,4.2+y,.08);if(i>0)obj.rotation.z=Math.atan2(.42-y,-1.0-x)+Math.PI/2;stars.push({obj,x,y});}
  flagSystem={geometry:flagGeo,base,stars};
 }
 function clearScene(){if(root){scene.remove(root);root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}})}if(fireworksTexture)fireworksTexture.dispose();fireworksTexture=null;root=new THREE.Group();scene.add(root);targets=[];particles=null;particleVel=null;fireworksSystem=null;waterSystem=null;flagSystem=null;driftTargets=[];spinTargets=[];fallingLeaves=[]}
@@ -256,7 +256,7 @@ function animate(ms){if(paused){raf=0;return;}raf=requestAnimationFrame(animate)
  if(waterSystem){
   const attr=waterSystem.geometry.attributes.position,base=waterSystem.base;
   for(let i=0;i<attr.count;i++){const p=i*3,x=base[p],y=base[p+1];const wave=Math.sin(x*.42+time*1.45)*.115+Math.cos(y*.68-time*1.1)*.07+Math.sin((x+y)*.24-time*.7)*.045;attr.setZ(i,wave);}
-  attr.needsUpdate=true;waterSystem.boat.position.x=Math.sin(time*.34)*.42;waterSystem.boat.position.y=-.14+Math.sin(time*1.4)*.055;document.body.dataset.waterTicks=String(Number(document.body.dataset.waterTicks||0)+1);
+  attr.needsUpdate=true;waterSystem.boat.position.x=waterSystem.baseX+Math.sin(time*.34)*.42;waterSystem.boat.position.y=-.14+Math.sin(time*1.4)*.055;document.body.dataset.waterTicks=String(Number(document.body.dataset.waterTicks||0)+1);
  }
  if(flagSystem){
   const attr=flagSystem.geometry.attributes.position,base=flagSystem.base;
