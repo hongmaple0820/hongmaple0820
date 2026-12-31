@@ -170,7 +170,47 @@ function addFallingMapleLeaves(t){
   fallingLeaves.push({obj:group,speed:.28+Math.random()*.38,drift:.2+Math.random()*.55,phase:Math.random()*Math.PI*2,spin:(Math.random()-.5)*.8,nextX});
  }
 }
-function addChristmas(t){const trunk=mesh(new THREE.CylinderGeometry(.22,.35,2.8,10),material(0x70482f),0,-.1,0);for(let i=0;i<5;i++){const y=-.2+i*.68,r=2.7-i*.43;const cone=mesh(new THREE.ConeGeometry(r,2.2,9),material(i%2?0x285647:0x1d493f),0,y+i*.18,0);cone.rotation.y=i*.35}const gold=material(t.accent,.3,.45);for(let i=0;i<70;i++){const y=-.8+Math.random()*4.4,r=(2.4-(y+.8)*.42)*(.8+Math.random()*.18),a=Math.random()*Math.PI*2;const bulb=mesh(new THREE.SphereGeometry(.055,8,8),gold,Math.cos(a)*r,y,Math.sin(a)*r);targets.push({obj:bulb,phase:Math.random()*7,amp:.2})}const star=mesh(new THREE.OctahedronGeometry(.42),gold,0,2.9,0);targets.push({obj:star,phase:0,amp:.12})}
+function addChristmas(t){
+ const trunk=mesh(new THREE.CylinderGeometry(.22,.35,2.8,10),material(0x70482f),0,-.1,0);
+ for(let i=0;i<5;i++){
+  const y=-.2+i*.68,r=2.7-i*.43;
+  const cone=mesh(new THREE.ConeGeometry(r,2.2,9),material(i%2?0x285647:0x1d493f),0,y+i*.18,0);
+  cone.rotation.y=i*.35;
+ }
+ // A continuous warm-gold garland follows the tree's silhouette.
+ const garlandPoints=[];
+ for(let i=0;i<=180;i++){
+  const p=i/180,y=-1.05+p*3.55,turn=p*3.15*Math.PI,r=2.35-p*1.62;
+  garlandPoints.push(new THREE.Vector3(Math.cos(turn)*r,y,Math.sin(turn)*r));
+ }
+ const garlandCurve=new THREE.CatmullRomCurve3(garlandPoints);
+ const garland=mesh(new THREE.TubeGeometry(garlandCurve,220,.035,7,false),
+  new THREE.MeshStandardMaterial({color:0xe3b66f,emissive:0x986022,emissiveIntensity:.7,metalness:.62,roughness:.34}),0,0,0);
+ // Instancing keeps dozens of warm lights to one draw call.
+ const bulbGeometry=new THREE.SphereGeometry(.075,8,8);
+ const bulbMaterial=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:1.8,roughness:.25});
+ const bulbs=new THREE.InstancedMesh(bulbGeometry,bulbMaterial,70),dummy=new THREE.Object3D();
+ for(let i=0;i<70;i++){
+  const y=-.82+Math.random()*3.75,r=(2.35-(y+1.05)*.46)*(.78+Math.random()*.18),a=Math.random()*Math.PI*2;
+  dummy.position.set(Math.cos(a)*r,y,Math.sin(a)*r);dummy.scale.setScalar(.72+Math.random()*.5);dummy.updateMatrix();bulbs.setMatrixAt(i,dummy.matrix);
+  const palette=[0xffd58a,0xe8a16d,0xf4e2bd,0xc85e43];
+  bulbs.setColorAt(i,new THREE.Color(palette[i%palette.length]));
+ }
+ bulbs.instanceMatrix.needsUpdate=true;if(bulbs.instanceColor)bulbs.instanceColor.needsUpdate=true;root.add(bulbs);
+ const gold=material(t.accent,.3,.45),star=mesh(new THREE.OctahedronGeometry(.42),gold,0,2.9,0);
+ targets.push({obj:star,phase:0,amp:.12});
+ // Wrapped gifts add a grounded foreground layer without obscuring the tree.
+ const giftColors=[0x9c3e38,0xd3ad6b,0x315b50];
+ for(let i=0;i<3;i++){
+  const g=new THREE.Group(),x=-1.15+i*1.12,z=.75+(i%2)*.22,size=.66+(i%2)*.12;
+  g.position.set(x,-1.28,z);root.add(g);
+  const boxMaterial=material(giftColors[i],.42,.16),ribbonMaterial=material(i===1?0x8e3d36:0xe8d3a8,.35,.28);
+  mesh(new THREE.BoxGeometry(size,size*.78,size*.72),boxMaterial,0,size*.39,0,g);
+  mesh(new THREE.BoxGeometry(size*.13,size*.8,size*.76),ribbonMaterial,0,size*.39,0,g);
+  mesh(new THREE.BoxGeometry(size,size*.8,size*.12),ribbonMaterial,0,size*.39,0,g);
+  const bow=mesh(new THREE.TorusGeometry(size*.14,.035,6,14),ribbonMaterial,0,size*.84,0,g);bow.rotation.x=Math.PI/2;
+ }
+}
 function addLanterns(t){for(let i=0;i<9;i++){const x=(i%3-1)*3.2+(Math.random()-.5),y=1.5+Math.floor(i/3)*1.7,z=-2-Math.floor(i/3)*2;const g=new THREE.Group();g.position.set(x,y,z);root.add(g);const body=mesh(new THREE.SphereGeometry(.52,18,14),material(i%2?t.leaf:t.leaf2,.35),0,0,0,g);body.scale.set(.78,1.1,.78);const cap=mesh(new THREE.CylinderGeometry(.23,.23,.12,12),material(0xd9b56f,.4,.3),0,.57,0,g);const tassel=mesh(new THREE.CylinderGeometry(.018,.018,.55,6),material(t.accent),0,-.78,0,g);targets.push({obj:g,phase:i*.7,amp:.13})}}
 function addSpringScene(t){
  addLanterns(t);
