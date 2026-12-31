@@ -108,3 +108,13 @@ test("Dragon Boat moves to the right and scales down on mobile",()=>{
  assert.match(js,/baseX=innerWidth<700\?2\.65:3\.05/);
  assert.match(js,/boat\.scale\.setScalar\(innerWidth<700\?\.55:1\.16\)/);
 });
+
+test("Christmas world uses a continuous garland and instanced warm lights",()=>{
+ assert.match(js,/new THREE\.TubeGeometry\(garlandCurve,220/);
+ assert.match(js,/new THREE\.InstancedMesh\(bulbGeometry,bulbMaterial,70\)/);
+ assert.match(js,/bulbs\.setColorAt\(i,new THREE\.Color\(palette\[i%palette\.length\]\)\)/);
+});
+test("Christmas world includes grounded gift boxes with contrasting ribbons",()=>{
+ assert.match(js,/giftColors=\[0x9c3e38,0xd3ad6b,0x315b50\]/);
+ assert.match(js,/new THREE\.TorusGeometry\(size\*\.14,\.035,6,14\)/);
+});
