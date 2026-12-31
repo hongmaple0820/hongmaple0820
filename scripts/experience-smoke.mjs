@@ -30,6 +30,7 @@ try{
    await page.goto(url,{waitUntil:"domcontentloaded",timeout:30000});
    await page.waitForFunction(()=>document.body.dataset.sceneReady==="true"||document.body.dataset.sceneReady==="fallback");
    if(theme==="newyear")await page.waitForFunction(()=>Number(document.body.dataset.fireworkBursts||0)>0,null,{timeout:10000});
+   if(theme==="newyear")await page.waitForTimeout(1400);
    if(theme==="dragonboat")await page.waitForFunction(()=>Number(document.body.dataset.waterTicks||0)>3,null,{timeout:10000});
    if(theme==="national")await page.waitForFunction(()=>Number(document.body.dataset.flagTicks||0)>3,null,{timeout:10000});
    if(theme==="midautumn")await page.waitForFunction(()=>Number(document.body.dataset.driftTicks||0)>3,null,{timeout:10000});
