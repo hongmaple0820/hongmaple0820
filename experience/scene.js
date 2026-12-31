@@ -71,7 +71,7 @@ function initFireworks(){
  const trailPositions=new Float32Array(rocketCount*trailSteps*3),trailColors=new Float32Array(rocketCount*trailSteps*3);
  const trailGeometry=new THREE.BufferGeometry();trailGeometry.setAttribute("position",new THREE.BufferAttribute(trailPositions,3));trailGeometry.setAttribute("color",new THREE.BufferAttribute(trailColors,3));
  const trailPoints=new THREE.Points(trailGeometry,new THREE.PointsMaterial({size:.07,vertexColors:true,transparent:true,opacity:.78,depthWrite:false,blending:THREE.AdditiveBlending}));trailPoints.frustumCulled=false;root.add(trailPoints);
- fireworksSystem={pool,sparkGeometry,rocketGeometry,trailGeometry,rockets:Array.from({length:rocketCount},()=>({active:false,x:0,y:0,z:0,vx:0,vy:0,vz:0})),trailSteps,palette:[0xffe7a1,0xffb55e,0xff684e,0xffe8df,0x9fd8ff].map(c=>new THREE.Color(c)),spawnIn:.18};
+ document.body.dataset.fireworkBursts="0";fireworksSystem={pool,sparkGeometry,rocketGeometry,trailGeometry,bursts:0,rockets:Array.from({length:rocketCount},()=>({active:false,x:0,y:0,z:0,vx:0,vy:0,vz:0})),trailSteps,palette:[0xffe7a1,0xffb55e,0xff684e,0xffe8df,0x9fd8ff].map(c=>new THREE.Color(c)),spawnIn:.18};
 }
 function launchFirework(system){
  const r=system.rockets.find(item=>!item.active);if(!r)return;
@@ -85,7 +85,7 @@ function updateFireworks(dt){
  const steps=s.trailSteps;
  for(let i=0;i<s.rockets.length;i++){
   const r=s.rockets[i];
-  if(r.active){r.x+=r.vx*dt;r.y+=r.vy*dt;r.z+=r.vz*dt;r.vy-=gravity*dt;if(r.vy<=0){spawnBurst(s.pool,[r.x,r.y,r.z],132+Math.floor(Math.random()*48));r.active=false;}}
+  if(r.active){r.x+=r.vx*dt;r.y+=r.vy*dt;r.z+=r.vz*dt;r.vy-=gravity*dt;if(r.vy<=0){spawnBurst(s.pool,[r.x,r.y,r.z],132+Math.floor(Math.random()*48));s.bursts+=1;document.body.dataset.fireworkBursts=String(s.bursts);r.active=false;}}
   if(r.active){
    rocketAttr.setXYZ(i,r.x,r.y,r.z);
    for(let k=0;k<steps;k++){const age=k*.045,fade=1-k/steps,index=i*steps+k;trailPos.setXYZ(index,r.x-r.vx*age,r.y-r.vy*age+.5*gravity*age*age,r.z-r.vz*age);trailCol.setXYZ(index,fade,fade*.72,fade*.35);}
