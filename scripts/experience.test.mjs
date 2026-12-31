@@ -58,3 +58,14 @@ test("Maple signature world has falling leaves and May Day gears continuously sp
  assert.match(js,/spinTargets\.push/);
  assert.match(js,/dataset\.gearTicks/);
 });
+
+test("Maple leaf sprites stay behind the hero copy and renderer footer updates after draw",()=>{
+ assert.match(js,/new THREE\.ShapeGeometry\(shape,8\)/);
+ assert.match(js,/-2\.2-Math\.random\(\)\*2\.8/);
+ assert.match(js,/renderer\.render\(scene,camera\);\$\("scene-status"\)\.textContent/);
+});
+test("Dragon boat has a horizontal elongated hull and visible dragon face details",()=>{
+ assert.match(js,/hull\.scale\.set\(\.7,1\.1,\.85\)/);
+ assert.match(js,/const muzzle=mesh/);
+ assert.match(js,/const eyeMat=new THREE\.MeshBasicMaterial/);
+});
