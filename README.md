@@ -181,13 +181,13 @@
       <p><a href="https://beacon-of-ash.pages.dev/">在线体验</a> · <a href="https://gitee.com/hongmaple/beacon-of-ash">源代码</a></p>
     </td>
     <td width="50%" valign="top">
-      <a href="https://pinjia.scale-os.hongmaple.top/"><img src="https://scale-os.hongmaple.top/images/works/holiday-engine.webp" alt="2027 拼假计算器 Holiday Engine 首页预览截图" width="100%" /></a>
-      <h3><a href="https://pinjia.scale-os.hongmaple.top/">2027 拼假计算器 · Holiday Engine</a></h3>
+      <a href="https://pinjia.hongmaple.top/"><img src="https://scale-os.hongmaple.top/images/works/holiday-engine.webp" alt="2027 拼假计算器 Holiday Engine 首页预览截图" width="100%" /></a>
+      <h3><a href="https://pinjia.hongmaple.top/">2027 拼假计算器 · Holiday Engine</a></h3>
       <p><strong>2027 Holiday Planner · 3D Festival Stage &amp; Travel Guide</strong></p>
       <p>依据官方 2027 放假安排打造的拼假与旅行决策应用 —— 年假动态规划最优解（春节请 4 休 13、国庆请 1 休 8）、六种语气请假话术、9 套 3D 节日主题舞台与明信片导出。</p>
       <p><code>2027 拼假</code> <code>29 天 2027 法定假</code> <code>9 套 3D 节日舞台</code> <code>请4休13 春节最优解</code></p>
       <p><sub>在线应用 · 2027 拼假 · 3D 节日舞台 · 旅行规划</sub></p>
-      <p><a href="https://pinjia.scale-os.hongmaple.top/">在线体验</a></p>
+      <p><a href="https://pinjia.hongmaple.top/">在线体验</a></p>
     </td>
   </tr>
   <tr>
