@@ -88,7 +88,7 @@ test("New Year radial spark points remain bright at readable pixel size",()=>{
  assert.match(js,/toneMapped:false/);
 });
 test("Dragon boat is composed to the right of hero copy on desktop and compact on mobile",()=>{
- assert.match(js,/baseX=innerWidth<700\?4\.0:3\.05/);
+ assert.match(js,/baseX=innerWidth<700\?2\.65:3\.05/);
  assert.match(js,/boat\.scale\.setScalar\(innerWidth<700\?\.55:1\.16\)/);
  assert.match(js,/waterSystem\.baseX\+Math\.sin/);
 });
