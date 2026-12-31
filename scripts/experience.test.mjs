@@ -26,3 +26,8 @@ test("New Year uses a bounded rocket and burst system, not substitute lanterns",
 test("hidden interface overlays are forcibly removed from layout",()=>{
  assert.match(css, /\[hidden\]\{display:none!important\}/);
 });
+
+test("New Year exposes a runtime counter for real rocket bursts",()=>{
+ assert.match(js,/document\.body\.dataset\.fireworkBursts="0"/);
+ assert.match(js,/s\.bursts\+=1/);
+});
