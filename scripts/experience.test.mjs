@@ -31,3 +31,23 @@ test("New Year exposes a runtime counter for real rocket bursts",()=>{
  assert.match(js,/document\.body\.dataset\.fireworkBursts="0"/);
  assert.match(js,/s\.bursts\+=1/);
 });
+
+test("Spring Festival and Lantern Festival use separate world builders",()=>{
+ assert.match(js,/kind:"spring",countdown:"spring"/);
+ assert.match(js,/function addSpringScene/);
+ assert.match(js,/function addLanternFestival/);
+ assert.match(js,/t\.kind==="spring"/);
+ assert.match(js,/t\.kind==="lantern"/);
+});
+test("Dragon boat water and national flag have real vertex animation",()=>{
+ assert.match(js,/position\.setUsage\(THREE\.DynamicDrawUsage\)/);
+ assert.match(js,/waterSystem\.geometry\.attributes\.position/);
+ assert.match(js,/flagSystem\.geometry\.attributes\.position/);
+ assert.match(js,/dataset\.waterTicks/);
+ assert.match(js,/dataset\.flagTicks/);
+});
+test("Mid-autumn clouds drift and scene transitions clear dynamic state",()=>{
+ assert.match(js,/driftTargets\.push/);
+ assert.match(js,/dataset\.driftTicks/);
+ assert.match(js,/waterSystem=null;flagSystem=null;driftTargets=\[\]/);
+});
