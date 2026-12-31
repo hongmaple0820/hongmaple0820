@@ -32,11 +32,13 @@ try{
    const state=await page.evaluate(()=>{
     const canvas=document.querySelector("#world");
     const gl=canvas?.getContext("webgl2");
-    return {theme:document.body.dataset.theme,ready:document.body.dataset.sceneReady,drawCalls:Number(document.body.dataset.drawCalls||0),width:canvas?.width||0,height:canvas?.height||0,webgl:!!gl,headline:document.querySelector("#headline")?.innerText||""};
+    return {theme:document.body.dataset.theme,ready:document.body.dataset.sceneReady,drawCalls:Number(document.body.dataset.drawCalls||0),width:canvas?.width||0,height:canvas?.height||0,webgl:!!gl,fallbackDisplay:getComputedStyle(document.querySelector("#fallback")).display,countdownHidden:document.querySelector("#countdown").hidden,countdownDisplay:getComputedStyle(document.querySelector("#countdown")).display,headline:document.querySelector("#headline")?.innerText||""};
    });
    if(state.ready!=="true")throw new Error(viewport.name+"/"+theme+" did not start WebGL scene: "+JSON.stringify(state));
    if(state.theme!==theme)throw new Error(viewport.name+"/"+theme+" theme mismatch: "+JSON.stringify(state));
    if(!state.webgl||state.width<100||state.height<100||state.drawCalls<1)throw new Error(viewport.name+"/"+theme+" renderer did not draw: "+JSON.stringify(state));
+   if(state.fallbackDisplay!=="none")throw new Error(viewport.name+"/"+theme+" hidden fallback is intercepting the scene: "+JSON.stringify(state));
+   if(theme==="maple"&&(!state.countdownHidden||state.countdownDisplay!=="none"))throw new Error(viewport.name+" hidden countdown is visible: "+JSON.stringify(state));
    if(!state.headline.trim())throw new Error(viewport.name+"/"+theme+" headline missing");
    await page.screenshot({path:resolve(out,viewport.name+"-"+theme+".png"),animations:"disabled"});
    if(theme==="maple"){
