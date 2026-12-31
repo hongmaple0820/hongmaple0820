@@ -1,6 +1,6 @@
 <!-- HongMaple | Personal profile | https://scale-os.hongmaple.top -->
 <div align="center">
-  <a href="https://github.com/hongmaple0820/hongmaple0820/tree/main/experience"><img src="./assets/holiday-scene.svg" alt="HongMaple seasonal 3D-inspired interactive festival scene — automatically updated" width="100%" /></a>
+  <a href="https://hongmaple0820.github.io/hongmaple0820/"><img src="./assets/holiday-scene.svg" alt="HongMaple seasonal 3D-inspired interactive festival scene — automatically updated" width="100%" /></a>
 </div>
 
 <div align="center">
