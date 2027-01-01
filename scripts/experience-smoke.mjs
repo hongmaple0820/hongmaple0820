@@ -6,7 +6,7 @@ import { mkdir } from "node:fs/promises";
 
 const root=resolve("experience");
 const out=resolve("artifacts/experience-smoke");
-const themes=["maple","newyear","christmas","spring","lantern","mayday","dragonboat","midautumn","national"];
+const themes=["maple","newyear","christmas","spring","lantern","mayday","dragonboat","midautumn","national","works"];
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".mjs":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8"};
 const server=createServer(async(req,res)=>{
  try{
@@ -18,13 +18,16 @@ const server=createServer(async(req,res)=>{
 });
 await mkdir(out,{recursive:true});
 await new Promise(resolveListen=>server.listen(4178,"127.0.0.1",resolveListen));
-const browser=await chromium.launch({headless:true,args:["--enable-webgl","--ignore-gpu-blocklist","--use-gl=angle","--use-angle=swiftshader"]});
+const launchOptions={headless:true,args:["--enable-webgl","--ignore-gpu-blocklist","--use-gl=angle","--use-angle=swiftshader"]};
+if(process.env.PW_CHANNEL)launchOptions.channel=process.env.PW_CHANNEL;
+const browser=await chromium.launch(launchOptions);
 const failures=[];
 try{
  for(const viewport of [{name:"desktop",width:1440,height:900},{name:"mobile",width:390,height:844}]){
   const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:1});
   page.setDefaultTimeout(25000);
   page.on("pageerror",error=>failures.push(viewport.name+" pageerror: "+error.message));
+  page.on("console",message=>{if(message.type()==="error")failures.push(viewport.name+" console: "+message.text());});
   for(const theme of themes){
    const url="http://127.0.0.1:4178/?theme="+theme;
    await page.goto(url,{waitUntil:"domcontentloaded",timeout:30000});
@@ -49,6 +52,43 @@ try{
    if(!state.headline.trim())throw new Error(viewport.name+"/"+theme+" headline missing");
    if(!state.footer.includes("DRAWS")||/\b0 DRAWS\b/.test(state.footer))throw new Error(viewport.name+"/"+theme+" renderer footer is stale: "+state.footer);
    await page.screenshot({path:resolve(out,viewport.name+"-"+theme+".png"),animations:"disabled"});
+
+   if(viewport.name==="desktop"&&theme==="newyear"){
+    const before=await page.evaluate(()=>({yaw:Number(document.body.dataset.camYaw),dist:Number(document.body.dataset.camDist)}));
+    await page.mouse.move(980,520);await page.mouse.down();await page.mouse.move(1130,540,{steps:10});await page.mouse.up();
+    await page.waitForTimeout(520);
+    const afterDrag=await page.evaluate(()=>({yaw:Number(document.body.dataset.camYaw),dist:Number(document.body.dataset.camDist)}));
+    if(Math.abs(afterDrag.yaw-before.yaw)<.08)throw new Error("drag did not orbit the world: "+JSON.stringify({before,afterDrag}));
+    await page.mouse.move(980,420);await page.mouse.wheel(0,-500);await page.waitForTimeout(600);
+    const afterZoom=await page.evaluate(()=>Number(document.body.dataset.camDist));
+    if(!(afterZoom<afterDrag.dist-.4))throw new Error("wheel did not zoom the camera: "+JSON.stringify({afterDrag,afterZoom}));
+    const burstsBefore=Number(await page.evaluate(()=>document.body.dataset.fireworkBursts||0));
+    await page.mouse.click(1040,300);await page.waitForTimeout(600);
+    const poke=await page.evaluate(()=>({pokes:Number(document.body.dataset.userPokes||0),userBursts:Number(document.body.dataset.userBursts||0),bursts:Number(document.body.dataset.fireworkBursts||0)}));
+    if(poke.pokes<1||poke.userBursts<1||poke.bursts<=burstsBefore)throw new Error("clicking the sky did not launch a firework: "+JSON.stringify({burstsBefore,poke}));
+   }
+   if(viewport.name==="desktop"&&theme==="maple"){
+    const target=await page.evaluate(()=>window.__hm&&window.__hm.project("tree"));
+    if(!target)throw new Error("maple tree projection missing");
+    await page.mouse.click(target.x,target.y);await page.waitForTimeout(600);
+    const burst=await page.evaluate(()=>({leafBursts:Number(document.body.dataset.leafBursts||0),pokes:Number(document.body.dataset.userPokes||0)}));
+    if(burst.leafBursts<1||burst.pokes<1)throw new Error("clicking the maple tree did not shake its leaves: "+JSON.stringify({target,burst}));
+   }
+   if(theme==="works"){
+    if(viewport.name==="desktop"){
+     const node=await page.evaluate(()=>window.__hm&&window.__hm.project("scale-engine"));
+     if(!node)throw new Error("works star projection missing");
+     await page.mouse.move(node.x,node.y);await page.waitForTimeout(450);
+     const hover=await page.evaluate(()=>({hovered:window.__hm.state().hovered,tipHidden:document.querySelector("#work-tip").hidden,tipText:document.querySelector("#work-tip").textContent}));
+     if(hover.hovered!=="scale-engine"||hover.tipHidden||!hover.tipText.includes("SCALE Engine"))throw new Error("hovering a works star did not reveal its label: "+JSON.stringify({node,hover}));
+     await page.mouse.click(node.x,node.y);await page.waitForTimeout(500);
+     const card=await page.evaluate(()=>({hidden:document.querySelector("#work-card-backdrop").hidden,title:document.querySelector("#work-card-title").textContent,active:document.body.dataset.activeWork||""}));
+     if(card.hidden||card.title!=="SCALE Engine"||card.active!=="scale-engine")throw new Error("clicking a works star did not open its card: "+JSON.stringify(card));
+     await page.keyboard.press("Escape");await page.waitForTimeout(350);
+     const closed=await page.evaluate(()=>({hidden:document.querySelector("#work-card-backdrop").hidden,active:document.body.dataset.activeWork||""}));
+     if(!closed.hidden||closed.active)throw new Error("Escape did not close the project card: "+JSON.stringify(closed));
+    }
+   }
    if(theme==="maple"){
     await page.locator('[data-theme="newyear"].theme-button').click();
     await page.waitForFunction(()=>document.body.dataset.theme==="newyear");
@@ -63,4 +103,4 @@ try{
  await new Promise(resolveClose=>server.close(resolveClose));
 }
 if(failures.length)throw new Error(failures.join("\n"));
-console.log(JSON.stringify({status:"passed",themes:themes.length,viewports:["desktop","mobile"],screenshots:themes.length*2,output:"artifacts/experience-smoke"},null,2));
+console.log(JSON.stringify({status:"passed",themes:themes.length,viewports:["desktop","mobile"],screenshots:themes.length*2,interactions:["orbit-drag","wheel-zoom","click-firework","shake-maple","hover-works-star","open-project-card","close-card-escape"],output:"artifacts/experience-smoke"},null,2));

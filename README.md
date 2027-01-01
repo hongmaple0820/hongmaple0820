@@ -1,6 +1,7 @@
 <!-- HongMaple | Personal profile | https://scale-os.hongmaple.top -->
 <div align="center">
   <a href="https://hongmaple0820.github.io/hongmaple0820/"><img src="./assets/holiday-scene.svg" alt="HongMaple seasonal 3D-inspired interactive festival scene — automatically updated" width="100%" /></a>
+  <p><sub><a href="https://hongmaple0820.github.io/hongmaple0820/"><strong>▶ 进入可交互的四季 3D 世界</strong></a> — 拖拽旋转 · 滚轮缩放 · 点击场景有彩蛋 · 右上角 <code>✦ WORKS</code> 点开作品星图</sub></p>
 </div>
 
 <div align="center">
