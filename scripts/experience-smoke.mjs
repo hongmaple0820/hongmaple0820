@@ -25,13 +25,16 @@ const failures=[];
 try{
  for(const viewport of [{name:"desktop",width:1440,height:900},{name:"mobile",width:390,height:844}]){
   const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:1});
+  const requests=[];
   page.setDefaultTimeout(25000);
   page.on("pageerror",error=>failures.push(viewport.name+" pageerror: "+error.message));
   page.on("console",message=>{if(message.type()==="error")failures.push(viewport.name+" console: "+message.text());});
+  page.on("request",request=>requests.push(request.url()));
   for(const theme of themes){
    const url="http://127.0.0.1:4178/?theme="+theme;
    await page.goto(url,{waitUntil:"domcontentloaded",timeout:30000});
    await page.waitForFunction(()=>document.body.dataset.sceneReady==="true"||document.body.dataset.sceneReady==="fallback");
+   await page.waitForFunction(()=>document.querySelector("#boot").hidden===true,null,{timeout:5000});
    if(theme==="newyear")await page.waitForFunction(()=>Number(document.body.dataset.fireworkBursts||0)>0,null,{timeout:10000});
    if(theme==="newyear")await page.waitForTimeout(1400);
    if(theme==="dragonboat")await page.waitForFunction(()=>Number(document.body.dataset.waterTicks||0)>3,null,{timeout:10000});
@@ -42,7 +45,7 @@ try{
    const state=await page.evaluate(()=>{
     const canvas=document.querySelector("#world");
     const gl=canvas?.getContext("webgl2");
-    return {theme:document.body.dataset.theme,ready:document.body.dataset.sceneReady,drawCalls:Number(document.body.dataset.drawCalls||0),width:canvas?.width||0,height:canvas?.height||0,webgl:!!gl,fallbackDisplay:getComputedStyle(document.querySelector("#fallback")).display,countdownHidden:document.querySelector("#countdown").hidden,countdownDisplay:getComputedStyle(document.querySelector("#countdown")).display,headline:document.querySelector("#headline")?.innerText||"",footer:document.querySelector("#scene-status")?.innerText||""};
+    return {theme:document.body.dataset.theme,ready:document.body.dataset.sceneReady,drawCalls:Number(document.body.dataset.drawCalls||0),width:canvas?.width||0,height:canvas?.height||0,webgl:!!gl,fallbackDisplay:getComputedStyle(document.querySelector("#fallback")).display,countdownHidden:document.querySelector("#countdown").hidden,countdownDisplay:getComputedStyle(document.querySelector("#countdown")).display,headline:document.querySelector("#headline")?.innerText||"",footer:document.querySelector("#scene-status")?.innerText||"",lang:document.documentElement.lang,langButton:document.querySelector("#lang-toggle")?.textContent.trim()||"",countLabel:document.querySelector("#count-label")?.textContent||"",bootHidden:document.querySelector("#boot").hidden};
    });
    if(state.ready!=="true")throw new Error(viewport.name+"/"+theme+" did not start WebGL scene: "+JSON.stringify(state));
    if(state.theme!==theme)throw new Error(viewport.name+"/"+theme+" theme mismatch: "+JSON.stringify(state));
@@ -50,7 +53,12 @@ try{
    if(state.fallbackDisplay!=="none")throw new Error(viewport.name+"/"+theme+" hidden fallback is intercepting the scene: "+JSON.stringify(state));
    if(theme==="maple"&&(!state.countdownHidden||state.countdownDisplay!=="none"))throw new Error(viewport.name+" hidden countdown is visible: "+JSON.stringify(state));
    if(!state.headline.trim())throw new Error(viewport.name+"/"+theme+" headline missing");
-   if(!state.footer.includes("DRAWS")||/\b0 DRAWS\b/.test(state.footer))throw new Error(viewport.name+"/"+theme+" renderer footer is stale: "+state.footer);
+   if(!(state.footer.includes("DRAWS")||state.footer.includes("次绘制"))||/\b0 DRAWS\b|·\s*0 次绘制/.test(state.footer))throw new Error(viewport.name+"/"+theme+" renderer footer is stale: "+state.footer);
+   if(state.lang!=="zh-CN"||state.langButton!=="EN")throw new Error(viewport.name+"/"+theme+" default language is not Chinese: "+JSON.stringify({lang:state.lang,button:state.langButton}));
+   if(!state.bootHidden)throw new Error(viewport.name+"/"+theme+" boot overlay never dismissed");
+   if(theme==="maple"&&!state.headline.includes("一叶知秋"))throw new Error(viewport.name+" default headline is not Chinese: "+state.headline);
+   if(theme==="newyear"&&(!state.countLabel.includes("新年")||!state.footer.includes("次绘制")))throw new Error(viewport.name+" Chinese countdown/footer missing: "+JSON.stringify({label:state.countLabel,footer:state.footer}));
+   if(requests.some(u=>/jsdelivr|unpkg|cdnjs|fonts\.googleapis/.test(u)))throw new Error("external CDN request leaked: "+requests.filter(u=>/jsdelivr|unpkg|cdnjs|fonts\.googleapis/.test(u)).join(", "));
    await page.screenshot({path:resolve(out,viewport.name+"-"+theme+".png"),animations:"disabled"});
 
    if(viewport.name==="desktop"&&theme==="newyear"){
@@ -119,6 +127,14 @@ try{
      if(!closed.hidden||closed.active)throw new Error("Escape did not close the project card: "+JSON.stringify(closed));
     }
    }
+   if(viewport.name==="desktop"&&theme==="maple"){
+    await page.locator("#lang-toggle").click();await page.waitForTimeout(420);
+    const en=await page.evaluate(()=>({lang:document.documentElement.lang,body:document.body.className,headline:document.querySelector("#headline").innerText,eyebrow:document.querySelector("#eyebrow").innerText,button:document.querySelector("#lang-toggle").textContent.trim(),footer:document.querySelector("#scene-status").innerText,stateLang:window.__hm.state().lang,stored:localStorage.getItem("hm-experience-lang")}));
+    if(en.lang!=="en"||!en.body.includes("lang-en")||en.stateLang!=="en"||en.stored!=="en"||!en.headline.includes("A world in")||en.button!=="中文"||!en.footer.includes("DRAWS"))throw new Error("language toggle did not switch to English: "+JSON.stringify(en));
+    await page.locator("#lang-toggle").click();await page.waitForTimeout(420);
+    const zh=await page.evaluate(()=>({lang:document.documentElement.lang,body:document.body.className,headline:document.querySelector("#headline").innerText,button:document.querySelector("#lang-toggle").textContent.trim(),footer:document.querySelector("#scene-status").innerText,stateLang:window.__hm.state().lang}));
+    if(zh.lang!=="zh-CN"||!zh.body.includes("lang-zh")||zh.stateLang!=="zh"||!zh.headline.includes("一叶知秋")||zh.button!=="EN"||!zh.footer.includes("次绘制"))throw new Error("language toggle did not switch back to Chinese: "+JSON.stringify(zh));
+   }
    if(theme==="maple"){
     await page.locator('[data-theme="newyear"].theme-button').click();
     await page.waitForFunction(()=>document.body.dataset.theme==="newyear");
@@ -127,10 +143,12 @@ try{
    }
   }
   await page.close();
+  if(!requests.some(u=>u.includes("/vendor/three.module.min.js")))throw new Error(viewport.name+" never loaded the self-hosted Three.js module");
+  if(requests.some(u=>/cdn\.jsdelivr|unpkg\.com|cdnjs|fonts\.googleapis/.test(u)))throw new Error(viewport.name+" made external CDN requests: "+requests.filter(u=>/cdn\.jsdelivr|unpkg\.com|cdnjs|fonts\.googleapis/.test(u)).join(", "));
  }
 }finally{
  await browser.close();
  await new Promise(resolveClose=>server.close(resolveClose));
 }
 if(failures.length)throw new Error(failures.join("\n"));
-console.log(JSON.stringify({status:"passed",themes:themes.length,viewports:["desktop","mobile"],screenshots:themes.length*2,interactions:["orbit-drag","wheel-zoom","click-firework","sound-unlock","charge-firework","sound-toggle","shake-maple","pop-gift","hover-works-star","open-project-card","next-project-card","prev-project-arrow","close-card-escape"],output:"artifacts/experience-smoke"},null,2));
+console.log(JSON.stringify({status:"passed",themes:themes.length,viewports:["desktop","mobile"],screenshots:themes.length*2,interactions:["orbit-drag","wheel-zoom","click-firework","sound-unlock","charge-firework","sound-toggle","shake-maple","pop-gift","hover-works-star","open-project-card","next-project-card","prev-project-arrow","close-card-escape","language-toggle-zh-en-zh"],cinema:["local-three-module","boot-overlay-dismiss","three-point-lighting","volumetric-beams","shockwave-ring","burst-point-lights","wind-field"],output:"artifacts/experience-smoke"},null,2));

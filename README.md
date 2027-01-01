@@ -1,7 +1,8 @@
 <!-- HongMaple | Personal profile | https://scale-os.hongmaple.top -->
 <div align="center">
-  <a href="https://hongmaple0820.github.io/hongmaple0820/"><img src="./assets/holiday-scene.svg" alt="HongMaple seasonal 3D-inspired interactive festival scene — automatically updated" width="100%" /></a>
-  <p><sub><a href="https://hongmaple0820.github.io/hongmaple0820/"><strong>▶ 进入可交互的四季 3D 世界</strong></a> — 拖拽旋转 · 滚轮缩放 · 点击场景有彩蛋 · 右上角 <code>✦ WORKS</code> 点开作品星图</sub></p>
+  <a href="https://hongmaple0820.github.io/hongmaple0820/?lang=zh"><img src="./assets/holiday-scene.svg" alt="鸿枫四季 3D 世界 — 随节气自动变换的动画横幅，点击进入可交互体验" width="100%" /></a>
+  <p><a href="https://hongmaple0820.github.io/hongmaple0820/?lang=zh"><strong>▶ 进入可交互的四季 3D 世界</strong></a> &nbsp;·&nbsp; <a href="https://hongmaple0820.github.io/hongmaple0820/?lang=en">English</a></p>
+  <p><sub>中文 / English 双语 · 拖拽旋转 · 滚轮缩放 · 点枫树落叶 · 点夜空放烟花（按住蓄力）· 右上角 <code>✦ 作品</code> 打开作品星图 · 顶栏 <code>EN</code> 一键切换语言</sub></p>
 </div>
 
 <div align="center">
@@ -20,11 +21,36 @@
 ---
 
 <p align="center">
+  <a href="#四季-3d-世界">四季 3D 世界</a> &nbsp; / &nbsp;
   <a href="#代表作品">代表作品</a> &nbsp; / &nbsp;
   <a href="#在线作品">在线体验</a> &nbsp; / &nbsp;
   <a href="#开发记录">开发记录</a> &nbsp; / &nbsp;
   <a href="#联系与交流">联系与交流</a>
 </p>
+
+## 四季 3D 世界
+
+九个可以亲自走进去的季节世界。每一张卡片都是独立生成的动画小场景，点一下就会带着对应主题进入 3D 体验 —— 那里有真实的体积光束、漂浮光斑、烟花冲击波与动态点光，枫树可以摇落叶子，夜空可以放烟花，作品星图可以转动。想用英文体验，进去后点顶栏的 `EN` 即可。
+
+<table>
+  <tr>
+    <td width="33%" align="center"><a href="https://hongmaple0820.github.io/hongmaple0820/?theme=maple&lang=zh"><img src="./assets/portals/maple.svg" alt="枫季 3D 世界：摇一摇枫树，看落叶与风" width="100%" /></a></td>
+    <td width="33%" align="center"><a href="https://hongmaple0820.github.io/hongmaple0820/?theme=newyear&lang=zh"><img src="./assets/portals/newyear.svg" alt="跨年 3D 世界：点夜空放烟花，按住蓄力" width="100%" /></a></td>
+    <td width="33%" align="center"><a href="https://hongmaple0820.github.io/hongmaple0820/?theme=christmas&lang=zh"><img src="./assets/portals/christmas.svg" alt="圣诞 3D 世界：摇树落雪，点开礼盒" width="100%" /></a></td>
+  </tr>
+  <tr>
+    <td width="33%" align="center"><a href="https://hongmaple0820.github.io/hongmaple0820/?theme=spring&lang=zh"><img src="./assets/portals/spring.svg" alt="春节 3D 世界：红灯与烟花" width="100%" /></a></td>
+    <td width="33%" align="center"><a href="https://hongmaple0820.github.io/hongmaple0820/?theme=lantern&lang=zh"><img src="./assets/portals/lantern.svg" alt="元宵 3D 世界：点水面漾开涟漪" width="100%" /></a></td>
+    <td width="33%" align="center"><a href="https://hongmaple0820.github.io/hongmaple0820/?theme=mayday&lang=zh"><img src="./assets/portals/mayday.svg" alt="五一 3D 世界：点齿轮加速转动" width="100%" /></a></td>
+  </tr>
+  <tr>
+    <td width="33%" align="center"><a href="https://hongmaple0820.github.io/hongmaple0820/?theme=dragonboat&lang=zh"><img src="./assets/portals/dragonboat.svg" alt="端午 3D 世界：龙舟破浪" width="100%" /></a></td>
+    <td width="33%" align="center"><a href="https://hongmaple0820.github.io/hongmaple0820/?theme=midautumn&lang=zh"><img src="./assets/portals/midautumn.svg" alt="中秋 3D 世界：月光洒落水面" width="100%" /></a></td>
+    <td width="33%" align="center"><a href="https://hongmaple0820.github.io/hongmaple0820/?theme=national&lang=zh"><img src="./assets/portals/national.svg" alt="国庆 3D 世界：迎风舒展的旗帜与烟花" width="100%" /></a></td>
+  </tr>
+</table>
+
+<p align="center"><sub>想直接看作品？<a href="https://hongmaple0820.github.io/hongmaple0820/?theme=works&lang=zh"><strong>点这里进入作品星图 3D 世界</strong></a> — 七颗星，悬停读名字，点击打开项目故事。</sub></p>
 
 ## 关于
 
@@ -216,6 +242,12 @@
 
 ## 开发记录
 
+<p align="center">
+  <a href="https://hongmaple0820.github.io/hongmaple0820/?theme=works&lang=zh"><img src="./assets/contribution-city.svg" alt="由真实 GitHub 提交数据生成的等距 3D 贡献之城 — 每一座塔代表一天，高度来自当天提交次数" width="100%" /></a>
+</p>
+
+<p align="center"><sub>贡献之城 — 每天自动读取真实提交数据生成，每一座塔都是一天。点图进入 3D 作品星图。</sub></p>
+
 <div align="center">
   <a href="https://github.com/hongmaple0820?tab=repositories"><img height="165" src="https://github-readme-stats.vercel.app/api?username=hongmaple0820&show_icons=true&hide_border=true&bg_color=24282D&title_color=E17B4A&text_color=E9E2D8&icon_color=B74735&include_all_commits=true" alt="GitHub profile statistics" /></a>
   <a href="https://github.com/hongmaple0820?tab=repositories"><img height="165" src="https://github-readme-stats.vercel.app/api/top-langs/?username=hongmaple0820&layout=compact&hide_border=true&bg_color=24282D&title_color=E17B4A&text_color=E9E2D8" alt="Most used languages" /></a>
@@ -258,7 +290,7 @@
 </p>
 
 <div align="center">
-  <img src="./assets/hongmaple-footer.svg" alt="HongMaple — Independent projects, open source, and engineering." width="100%" />
+  <a href="https://hongmaple0820.github.io/hongmaple0820/?lang=zh"><img src="./assets/hongmaple-footer.svg" alt="鸿枫 · 开源轨道 — 七个季节世界环绕着「把认真做过的事，留在光里」，点击进入可交互 3D 世界" width="100%" /></a>
   <p><sub>© 2026 HongMaple · 各项目版权与许可遵循对应仓库说明</sub></p>
-  <p><sub><a href="https://scale-os.hongmaple.top/">返回作者官网</a> · <a href="#top">返回顶部</a></sub></p>
+  <p><sub><a href="https://hongmaple0820.github.io/hongmaple0820/?lang=zh">进入 3D 世界</a> · <a href="https://scale-os.hongmaple.top/">返回作者官网</a> · <a href="#top">返回顶部</a></sub></p>
 </div>

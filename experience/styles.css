@@ -1,7 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
 :root{color-scheme:dark;--paper:#f3eee5;--muted:#a6a6a4;--line:rgba(255,255,255,.17);--accent:#d46a4e}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:#10151d;color:var(--paper);font-family:Manrope,Arial,sans-serif}
+html,body{margin:0;min-height:100%;background:#10151d;color:var(--paper);font-family:Manrope,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif}
 body{overflow:hidden}
 .experience{position:relative;min-height:100svh;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 70% 40%,#3a2930 0%,#151c29 52%,#0b1118 100%)}
 #world,.vignette{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -13,7 +12,9 @@ body{overflow:hidden}
 .wordmark{display:flex;gap:12px;align-items:center;color:var(--paper);text-decoration:none;font-size:12px;letter-spacing:2.3px;font-weight:700}
 .wordmark i{font-style:normal;color:#aaa;font-weight:400}
 .mark{display:grid;place-items:center;width:32px;height:32px;border:1px solid rgba(232,128,93,.8);border-radius:50%;color:#e88765;font-family:Georgia,serif;font-size:20px}
-.live,.eyebrow,.dock-label,.auto-theme,.footnote,.actions button,.primary,.theme-button,.works-button,.sound-button,.hint,.work-tip,.work-card{font-family:"DM Mono",monospace;letter-spacing:1.2px}
+.live,.eyebrow,.dock-label,.auto-theme,.footnote,.actions button,.primary,.theme-button,.works-button,.sound-button,.lang-button,.hint,.work-tip,.work-card{font-family:"DM Mono","SFMono-Regular",Consolas,"PingFang SC","Microsoft YaHei",monospace;letter-spacing:1.2px}
+body.lang-zh .footnote,body.lang-zh .eyebrow,body.lang-zh .actions button,body.lang-zh .primary,body.lang-zh .theme-button,body.lang-zh .auto-theme,body.lang-zh .works-button,body.lang-zh .sound-button,body.lang-zh .lang-button,body.lang-zh .hint,body.lang-zh .hint,.lang-button{letter-spacing:.08em}
+body.lang-zh .eyebrow,body.lang-zh .dock-label,body.lang-zh .live,body.lang-zh .work-card-kicker{letter-spacing:.18em}
 .live{font-size:10px;color:#d4d0c9}
 .live span{display:inline-block;width:6px;height:6px;border-radius:50%;background:#89b99b;margin-right:8px;box-shadow:0 0 12px #89b99b}
 .works-button{font-size:10px;color:#f0e7da;background:rgba(15,20,27,.42);border:1px solid rgba(255,255,255,.18);padding:9px 13px;border-radius:999px;cursor:pointer;transition:.2s}
@@ -23,10 +24,31 @@ body{overflow:hidden}
 .sound-button:hover{border-color:rgba(231,151,112,.85)}
 .sound-button[aria-pressed=true]{color:#ffe4c4;border-color:rgba(231,151,112,.6)}
 .sound-button[aria-pressed=false]{color:#8f8a84;border-color:rgba(255,255,255,.1)}
+.lang-button{font-size:9.5px;color:#f0e7da;background:rgba(15,20,27,.42);border:1px solid rgba(255,255,255,.18);padding:9px 12px;border-radius:999px;cursor:pointer;transition:.2s;white-space:nowrap;min-width:44px}
+.lang-button:hover{border-color:rgba(231,151,112,.85);color:#fff}
+.lang-button[aria-pressed=true]{color:#ffe4c4;border-color:rgba(231,151,112,.6)}
+.scene-fade{position:absolute;inset:0;z-index:1;background:#0b1118;opacity:0;pointer-events:none;transition:opacity .38s ease}
+.scene-fade.on{opacity:.55;transition:opacity .06s ease}
+.boot{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 45%,#3a2930 0%,#141b28 55%,#0b1118 100%);opacity:1;transition:opacity .65s ease;pointer-events:none}
+.boot.done{opacity:0}
+.boot-mark{display:grid;place-items:center;width:74px;height:74px;border:1px solid rgba(232,128,93,.85);border-radius:50%;color:#e88765;font-family:Georgia,serif;font-size:40px;box-shadow:0 0 42px rgba(212,106,78,.32),inset 0 0 24px rgba(212,106,78,.16);animation:bootPulse 2.2s ease-in-out infinite}
+.boot-name{margin:0;font:600 12px "DM Mono",monospace;letter-spacing:.42em;color:#f0e7da}
+.boot-sub{margin:0;font-size:11px;letter-spacing:.16em;color:#c8b9a6}
+@keyframes bootPulse{0%,100%{box-shadow:0 0 32px rgba(212,106,78,.26),inset 0 0 20px rgba(212,106,78,.12);transform:scale(1)}50%{box-shadow:0 0 58px rgba(232,150,110,.46),inset 0 0 30px rgba(212,106,78,.22);transform:scale(1.035)}}
 .hero-copy{left:clamp(24px,10vw,150px);top:50%;transform:translateY(-49%);max-width:540px}
 .eyebrow{font-size:10px;letter-spacing:2.6px;color:#e59a78;margin:0 0 22px}
 .hero-copy h1{font-size:clamp(48px,7.5vw,100px);line-height:.99;letter-spacing:-5px;font-weight:500;margin:0 0 24px}
 .hero-copy h1 em{font-family:Georgia,serif;font-weight:400;color:#e9a17d}
+/* Chinese display type: high-contrast Songti for an editorial, cinematic feel (matches hongmaple.top). */
+body.lang-zh .hero-copy{max-width:660px}
+body.lang-zh .hero-copy h1{font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",Georgia,serif;font-weight:600;font-size:clamp(40px,5.9vw,84px);letter-spacing:.01em;line-height:1.12}
+body.lang-zh .hero-copy h1 em{display:inline-block;font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",Georgia,serif;font-style:normal;font-weight:500;color:#eab08c;white-space:nowrap}
+body.lang-zh .description{max-width:440px;line-height:2;letter-spacing:.04em;color:#d6d0c7}
+body.lang-zh .work-card h2{font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",Georgia,serif;font-weight:600;letter-spacing:0}
+body.lang-zh .work-card-tagline{font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",Georgia,serif;font-style:normal;letter-spacing:.04em}
+body.lang-zh .work-card-summary{letter-spacing:.03em;line-height:1.95}
+body.lang-zh .hint{letter-spacing:.1em}
+body.lang-zh .boot-name{letter-spacing:.42em}
 .description{max-width:410px;color:#d0cbc4;font-size:14px;line-height:1.9;margin:0 0 30px}
 .countdown{display:flex;align-items:center;gap:18px;margin:0 0 26px}
 .countdown span{font:10px "DM Mono",monospace;letter-spacing:1.5px;color:#c8b9a6}
@@ -83,11 +105,13 @@ button:focus-visible,a:focus-visible{outline:2px solid #f0b18b;outline-offset:4p
   .top-actions{gap:10px}
   .wordmark{font-size:10px;letter-spacing:1.4px}
   .wordmark i{display:none}
-  .works-button,.sound-button{font-size:8px;padding:7px 9px}
+  .works-button,.sound-button,.lang-button{font-size:8px;padding:7px 9px}
+  .lang-button{min-width:36px;text-align:center}
   .live{display:none}
   .hero-copy{left:20px;right:20px;top:76px;transform:none;max-width:none}
   .eyebrow{font-size:8.5px;letter-spacing:2.1px;margin:0 0 10px}
   .hero-copy h1{font-size:clamp(40px,11.6vw,58px);letter-spacing:-2.6px;line-height:.98;margin:0 0 12px}
+  body.lang-zh .hero-copy h1{font-size:clamp(34px,9.8vw,48px);letter-spacing:.01em;line-height:1.16}
   .description{font-size:11.5px;line-height:1.62;max-width:300px;margin:0 0 12px}
   .countdown{gap:12px;margin:0 0 12px}
   .countdown span{font-size:8px}

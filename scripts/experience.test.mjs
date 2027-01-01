@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { existsSync, statSync } from "node:fs";
 import { WORKS } from "../experience/works-data.mjs";
 
 const html=await readFile(new URL("../experience/index.html",import.meta.url),"utf8");
@@ -8,7 +9,7 @@ const js=await readFile(new URL("../experience/scene.js",import.meta.url),"utf8"
 const css=await readFile(new URL("../experience/styles.css",import.meta.url),"utf8");
 const readme=await readFile(new URL("../README.md",import.meta.url),"utf8");
 
-test("experience ships a real Three.js module and accessible canvas",()=>{assert.match(html,/three\.module\.js/);assert.match(html,/<canvas id="world"/);assert.match(html,/aria-label=/);});
+test("experience ships a real Three.js module and accessible canvas",()=>{assert.match(html,/three\.module(\.min)?\.js/);assert.doesNotMatch(html,/jsdelivr|unpkg|cdnjs/);assert.match(html,/<canvas id="world"/);assert.match(html,/aria-label=/);const vendor=new URL("../experience/vendor/three.module.min.js",import.meta.url);assert.ok(existsSync(vendor),"vendored three.js exists");assert.ok(statSync(vendor).size>200000,"vendored three.js is a full build");});
 test("all nine worlds have separate scene definitions",()=>{for(const key of ["maple","newyear","christmas","spring","lantern","mayday","dragonboat","midautumn","national"])assert.match(js,new RegExp(key+":\\{"));assert.match(js,/function setScene/);});
 test("experience includes manual selection, auto mode and reduced-motion fallback",()=>{assert.match(js,/auto-theme/);assert.match(js,/prefers-reduced-motion/);assert.match(js,/fallback/);});
 test("renderer has bounded pixel ratio and disposes scene resources",()=>{assert.match(js,/Math\.min\(devicePixelRatio\|\|1/);assert.match(js,/geometry\.dispose\(\)/);assert.match(js,/material\.dispose\(\)/);});
@@ -285,4 +286,45 @@ test("the project card can be browsed with prev/next buttons and arrow keys",()=
  assert.match(html,/id="work-card-next"/);
  assert.match(html,/id="work-card-index"/);
  assert.match(css,/\.work-card-nav/);
+});
+
+test("v4 is bilingual with Chinese as the default and a working language switch",()=>{
+ assert.match(js,/const I18N=\{/);
+ assert.match(js,/let lang="zh";/);
+ assert.match(js,/function setLang\(/);
+ assert.match(js,/localStorage\.setItem\("hm-experience-lang",lang\)/);
+ assert.match(js,/params\.get\("lang"\)==="en"\|\|params\.get\("lang"\)==="zh"/);
+ assert.match(js,/document\.documentElement\.lang=lang==="zh"\?"zh-CN":"en"/);
+ assert.match(js,/document\.body\.classList\.toggle\("lang-zh",lang==="zh"\)/);
+ assert.match(js,/const langButton=\$\("lang-toggle"\)/);
+ assert.match(html,/id="lang-toggle"/);
+ assert.match(html,/<html lang="zh-CN">/);
+ assert.match(css,/body\.lang-zh \.hero-copy h1\{/);
+ assert.match(css,/\.lang-button\{/);
+ assert.ok(js.includes("一叶知秋"),"Chinese copy is the default headline");
+ assert.ok(js.includes("DAYS TO THE NEW YEAR"),"English countdown copy is kept for the English mode");
+ assert.ok(js.includes("距新年还有"),"Chinese countdown label exists");
+ for(const w of WORKS){assert.ok(w.taglineZh&&w.taglineZh.length>2,w.id+" has Chinese tagline");assert.ok(w.summaryEn&&w.summaryEn.length>10,w.id+" has English summary");assert.equal(w.chips.length,4);assert.equal(w.chipsEn.length,4);assert.ok(typeof w.tagsEn==="string"&&w.tagsEn.length>=3,w.id+" has English tags");}
+});
+
+test("v4 upgrades the stage to a cinematic three-point lighting rig with volumetric beams",()=>{
+ assert.match(js,/function addLights/);
+ assert.match(js,/function addBeams/);
+ assert.match(js,/function flashBurstLight/);
+ assert.match(js,/function spawnShock/);
+ assert.match(js,/function createBeamTexture/);
+ assert.match(js,/function createRingTexture/);
+ assert.match(js,/function createSheenTexture/);
+ assert.match(js,/beamGroup\.children/);
+ assert.match(js,/sheenMesh/);
+ assert.match(js,/burstLights\.push/);
+ assert.match(js,/toneMappingExposure=1\.14/);
+ assert.match(js,/innerWidth<700\?1\.5:2/);
+ assert.match(js,/spawnShock\(point,color,scale\*\.34\)/);
+ assert.match(js,/wind\.x\*=Math\.exp\(-dt\*3\.4\)/);
+ assert.match(js,/ringTexture=createRingTexture\(\);beamTexture=createBeamTexture\(\);sheenTexture=createSheenTexture\(\);/);
+ assert.match(html,/id="scene-fade"/);
+ assert.match(html,/class="boot" id="boot"/);
+ assert.match(css,/\.boot\.done\{opacity:0\}/);
+ assert.match(css,/\.scene-fade\.on\{/);
 });

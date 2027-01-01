@@ -7,17 +7,27 @@ import { createAudioEngine } from "./audio.mjs";
  * Themes: nine seasonal worlds plus the works constellation.
  * ------------------------------------------------------------------ */
 const THEMES = {
- maple:{label:"MAPLE",eyebrow:"HONGMAPLE · SIGNATURE WORLD",title:["A world in","quiet motion."],description:"A living maple landscape. Drag to orbit, scroll to zoom, and click the tree to shake its leaves loose.",bg:0x101923,fog:0x1c3038,ground:0x14201d,leaf:0xc85e43,leaf2:0xe59a63,accent:0xe9b68a,kind:"maple",hint:"CLICK THE MAPLE TREE TO SHAKE ITS LEAVES · DRAG TO ORBIT · SCROLL TO ZOOM"},
- newyear:{label:"NEW YEAR",eyebrow:"NEW YEAR · A NEW CHAPTER",title:["The next","chapter begins."],description:"A midnight horizon, layered fireworks and a live countdown. Click the sky to launch your own burst — hold to charge it.",bg:0x101a2c,fog:0x263d59,ground:0x101c29,leaf:0xf5b85c,leaf2:0xf4d48b,accent:0xffe8bd,kind:"fireworks",countdown:"year",hint:"CLICK TO LAUNCH · HOLD TO CHARGE · DRAG TO ORBIT · SCROLL TO ZOOM"},
- christmas:{label:"CHRISTMAS",eyebrow:"WINTER LIGHTS · DECEMBER",title:["A little","winter magic."],description:"A sculptural evergreen, warm lights and slow snow. Click the tree for a snow shower.",bg:0x101d27,fog:0x233a43,ground:0x172a31,leaf:0x467a65,leaf2:0xc85e43,accent:0xf5d59b,kind:"christmas",hint:"CLICK THE TREE FOR A SNOW SHOWER · DRAG TO ORBIT"},
- spring:{label:"SPRING FESTIVAL",eyebrow:"LUNAR NEW YEAR · SPRING",title:["A season","of reunion."],description:"Lanterns rise above a distant city as light and celebration fill the night. Click the sky for fireworks — hold to charge.",bg:0x29171c,fog:0x54252a,ground:0x281b20,leaf:0xd84d3e,leaf2:0xf0b75d,accent:0xffd58a,kind:"spring",countdown:"spring",hint:"CLICK SKY FOR FIREWORKS · HOLD TO CHARGE · DRAG TO ORBIT"},
- lantern:{label:"LANTERN",eyebrow:"LANTERN FESTIVAL · GLOW",title:["Light finds","its way home."],description:"A river of reflections, suspended lanterns and soft golden light. Click the water to send out ripples.",bg:0x171d31,fog:0x303750,ground:0x151d2b,leaf:0xe3a44e,leaf2:0xd95c45,accent:0xffd88e,kind:"lantern",hint:"CLICK THE WATER TO SEND RIPPLES · DRAG TO ORBIT"},
- mayday:{label:"MAY DAY",eyebrow:"MAY DAY · MAKE SOMETHING",title:["Built by","many hands."],description:"A kinetic study of craft, structure and the quiet beauty of things made well. Click to spin the gears.",bg:0x18232a,fog:0x31433e,ground:0x1b2a29,leaf:0xd77b4e,leaf2:0xe2b66e,accent:0xb9c7b2,kind:"gears",hint:"CLICK TO SPIN THE GEARS FASTER · DRAG TO ORBIT"},
- dragonboat:{label:"DRAGON BOAT",eyebrow:"DRAGON BOAT · RIVER LIGHT",title:["Move with","the current."],description:"A dragon boat glides across layered water, leaving ripples in the evening light. Click the river to disturb it.",bg:0x10232b,fog:0x234b52,ground:0x102b32,leaf:0xd66c4d,leaf2:0xe9b36b,accent:0x9dd3ca,kind:"boat",hint:"CLICK THE RIVER TO MAKE RIPPLES · DRAG TO ORBIT"},
- midautumn:{label:"MID-AUTUMN",eyebrow:"MID-AUTUMN · UNDER ONE MOON",title:["Under the","same moon."],description:"A luminous moon above distant hills, with clouds moving across a quiet night. Click anywhere to scatter moonlight.",bg:0x151c31,fog:0x303c58,ground:0x172033,leaf:0xe7bd78,leaf2:0xb4c4d8,accent:0xffe6b0,kind:"moon",hint:"CLICK TO SCATTER MOONLIGHT · DRAG TO ORBIT"},
- national:{label:"NATIONAL DAY",eyebrow:"NATIONAL DAY · HORIZON",title:["A wider","horizon."],description:"A city of light, a rising flag and a long view toward the future. Click the sky to celebrate with fireworks — hold to charge.",bg:0x211a25,fog:0x53323a,ground:0x241c27,leaf:0xc94c3f,leaf2:0xe6aa62,accent:0xf2d39c,kind:"flag",hint:"CLICK TO LAUNCH · HOLD TO CHARGE · DRAG TO ORBIT"},
- works:{label:"WORKS",eyebrow:"WORKS · CONSTELLATION",title:["Seven worlds,","one orbit."],description:"Every star is a shipped project. Hover to read its name, click to open its card, drag to orbit the constellation.",bg:0x0c1322,fog:0x1a2740,ground:0x0e1829,leaf:0x9fc4ff,leaf2:0xffc37a,accent:0xdfe9ff,kind:"works",hint:"CLICK A STAR TO OPEN ITS PROJECT · DRAG TO ORBIT · SCROLL TO ZOOM"}
+ maple:{label:"枫季",labelEn:"MAPLE",eyebrow:"枫季 · 数字世界",eyebrowEn:"HONGMAPLE · SIGNATURE WORLD",title:["一叶知秋，","万象由此生长。"],titleEn:["A world in","quiet motion."],description:"一棵会呼吸的枫树，把季节、代码与光揉进同一片暮色。拖动旋转视角，点一点树冠——落叶会替你回答。",descriptionEn:"A living maple landscape. Drag to orbit, scroll to zoom, and click the tree to shake its leaves loose.",hint:"点枫树摇落枫叶 · 拖拽旋转 · 滚轮缩放",hintEn:"CLICK THE MAPLE TREE TO SHAKE ITS LEAVES · DRAG TO ORBIT · SCROLL TO ZOOM",bg:0x101923,fog:0x1c3038,ground:0x14201d,leaf:0xc85e43,leaf2:0xe59a63,accent:0xe9b68a,kind:"maple"},
+ newyear:{label:"跨年",labelEn:"NEW YEAR",eyebrow:"跨年 · 新章将启",eyebrowEn:"NEW YEAR · A NEW CHAPTER",title:["下一章，","从今夜起笔。"],titleEn:["The next","chapter begins."],description:"午夜的天际线、层层绽放的烟花与倒计时。点击夜空放一朵自己的烟花，按住蓄力能放得更盛。",descriptionEn:"A midnight horizon, layered fireworks and a live countdown. Click the sky to launch your own burst — hold to charge it.",hint:"点夜空放烟花 · 按住蓄力 · 拖拽旋转 · 滚轮缩放",hintEn:"CLICK TO LAUNCH · HOLD TO CHARGE · DRAG TO ORBIT · SCROLL TO ZOOM",bg:0x101a2c,fog:0x263d59,ground:0x101c29,leaf:0xf5b85c,leaf2:0xf4d48b,accent:0xffe8bd,kind:"fireworks",countdown:"year"},
+ christmas:{label:"圣诞",labelEn:"CHRISTMAS",eyebrow:"冬日灯火 · 十二月",eyebrowEn:"WINTER LIGHTS · DECEMBER",title:["一点雪，","一整个冬天的魔法。"],titleEn:["A little","winter magic."],description:"一棵挂满暖灯的圣诞树，和慢慢落下的雪。点树会下起雪暴，点树前的礼盒会有惊喜。",descriptionEn:"A sculptural evergreen, warm lights and slow snow. Click the tree for a snow shower, and pop the gifts in front of it.",hint:"点树下雪 · 点礼盒有惊喜 · 拖拽旋转",hintEn:"CLICK THE TREE FOR A SNOW SHOWER · POP THE GIFTS · DRAG TO ORBIT",bg:0x101d27,fog:0x233a43,ground:0x172a31,leaf:0x467a65,leaf2:0xc85e43,accent:0xf5d59b,kind:"christmas"},
+ spring:{label:"春节",labelEn:"SPRING FESTIVAL",eyebrow:"农历新年 · 春",eyebrowEn:"LUNAR NEW YEAR · SPRING",title:["灯火起时，","人间正好团圆。"],titleEn:["A season","of reunion."],description:"红灯高挂、远城如昼，光与烟火把夜色填满。点击夜空放烟花，按住蓄力，把年味放得更盛。",descriptionEn:"Lanterns rise above a distant city as light and celebration fill the night. Click the sky for fireworks — hold to charge.",hint:"点夜空放烟花 · 按住蓄力 · 拖拽旋转",hintEn:"CLICK SKY FOR FIREWORKS · HOLD TO CHARGE · DRAG TO ORBIT",bg:0x29171c,fog:0x54252a,ground:0x281b20,leaf:0xd84d3e,leaf2:0xf0b75d,accent:0xffd58a,kind:"spring",countdown:"spring"},
+ lantern:{label:"元宵",labelEn:"LANTERN",eyebrow:"元宵 · 灯火映月",eyebrowEn:"LANTERN FESTIVAL · GLOW",title:["万盏灯火，","照见人间的圆。"],titleEn:["Light finds","its way home."],description:"一河灯影、半空红灯与温柔的金色光晕。点一点水面，让涟漪把灯火揉碎。",descriptionEn:"A river of reflections, suspended lanterns and soft golden light. Click the water to send out ripples.",hint:"点水面漾开涟漪 · 拖拽旋转",hintEn:"CLICK THE WATER TO SEND RIPPLES · DRAG TO ORBIT",bg:0x171d31,fog:0x303750,ground:0x151d2b,leaf:0xe3a44e,leaf2:0xd95c45,accent:0xffd88e,kind:"lantern"},
+ mayday:{label:"五一",labelEn:"MAY DAY",eyebrow:"五一 · 致敬每一份创造",eyebrowEn:"MAY DAY · MAKE SOMETHING",title:["每一颗齿轮，","都记得被认真转动过。"],titleEn:["Built by","many hands."],description:"结构、咬合与手艺的动静之美。点一下，让齿轮转得更快，看看光落在金属上的样子。",descriptionEn:"A kinetic study of craft, structure and the quiet beauty of things made well. Click to spin the gears.",hint:"点齿轮加速旋转 · 拖拽旋转",hintEn:"CLICK TO SPIN THE GEARS FASTER · DRAG TO ORBIT",bg:0x18232a,fog:0x31433e,ground:0x1b2a29,leaf:0xd77b4e,leaf2:0xe2b66e,accent:0xb9c7b2,kind:"gears"},
+ dragonboat:{label:"端午",labelEn:"DRAGON BOAT",eyebrow:"端午 · 竞渡逐浪",eyebrowEn:"DRAGON BOAT · RIVER LIGHT",title:["鼓声一起，","千帆便争先。"],titleEn:["Move with","the current."],description:"龙舟在层叠的波光里起伏，尾部拖出细碎水纹。点水面漾开涟漪，点龙舟看它破浪一跃。",descriptionEn:"A dragon boat glides across layered water, leaving ripples in the evening light. Click the river to disturb it.",hint:"点水面起涟漪 · 点龙舟破浪 · 拖拽旋转",hintEn:"CLICK THE RIVER TO MAKE RIPPLES · CLICK THE BOAT · DRAG TO ORBIT",bg:0x10232b,fog:0x234b52,ground:0x102b32,leaf:0xd66c4d,leaf2:0xe9b36b,accent:0x9dd3ca,kind:"boat"},
+ midautumn:{label:"中秋",labelEn:"MID-AUTUMN",eyebrow:"中秋 · 月满人间",eyebrowEn:"MID-AUTUMN · UNDER ONE MOON",title:["月到中秋，","格外明。"],titleEn:["Under the","same moon."],description:"一轮明月悬在远山之上，云从夜色里缓缓经过。点一点，让月光洒满水面。",descriptionEn:"A luminous moon above distant hills, with clouds moving across a quiet night. Click anywhere to scatter moonlight.",hint:"点画面洒落月光 · 拖拽旋转",hintEn:"CLICK TO SCATTER MOONLIGHT · DRAG TO ORBIT",bg:0x151c31,fog:0x303c58,ground:0x172033,leaf:0xe7bd78,leaf2:0xb4c4d8,accent:0xffe6b0,kind:"moon"},
+ national:{label:"国庆",labelEn:"NATIONAL DAY",eyebrow:"国庆 · 山河远阔",eyebrowEn:"NATIONAL DAY · HORIZON",title:["山河远阔，","人间烟火生生不息。"],titleEn:["A wider","horizon."],description:"灯火之城、迎风舒展的旗帜，以及望向未来的辽阔视野。点夜空为此刻放一朵烟花。",descriptionEn:"A city of light, a rising flag and a long view toward the future. Click the sky to celebrate with fireworks — hold to charge.",hint:"点夜空放烟花 · 按住蓄力 · 拖拽旋转",hintEn:"CLICK TO LAUNCH · HOLD TO CHARGE · DRAG TO ORBIT",bg:0x211a25,fog:0x53323a,ground:0x241c27,leaf:0xc94c3f,leaf2:0xe6aa62,accent:0xf2d39c,kind:"flag"},
+ works:{label:"作品星图",labelEn:"WORKS",eyebrow:"作品 · 星图",eyebrowEn:"WORKS · CONSTELLATION",title:["七个作品，","同一片星轨。"],titleEn:["Seven worlds,","one orbit."],description:"每一颗星都是一件真实上线的作品。悬停读它的名字，点击打开它的故事，拖动可以转动整片星图。",descriptionEn:"Every star is a shipped project. Hover to read its name, click to open its card, drag to orbit the constellation.",hint:"点星星打开作品 · 拖拽旋转 · 滚轮缩放",hintEn:"CLICK A STAR TO OPEN ITS PROJECT · DRAG TO ORBIT · SCROLL TO ZOOM",bg:0x0c1322,fog:0x1a2740,ground:0x0e1829,leaf:0x9fc4ff,leaf2:0xffc37a,accent:0xdfe9ff,kind:"works"}
 };
+const I18N={
+ zh:{dock:"世界",auto:"自动",works:"✦ 作品",soundOn:"音效 开",soundOff:"音效 关",langSwitch:"EN",pause:"暂停动效",resume:"继续动效",reduced:"动效已减弱",hintFoot:"拖拽 · 滚轮 · 点击",cta:'探索鸿枫官网 <span>↗</span>',prev:"← 上一项",next:"下一项 →",liveDemo:"在线体验",source:"源代码",issues:"反馈与讨论",daysUnit:"天",countYear:"距新年还有",countLunar:"距农历新年还有",status:(label,calls)=>"3D 实时渲染 · "+label+" · "+calls+" 次绘制",title:"鸿枫 HongMaple · 四季 3D 交互世界",bootSub:"正在点亮 3D 世界…",bootFail:"3D 未能启动 · 可查看精简画面",fallback:"当前浏览器未能启动 3D 渲染器（WebGL），已切换到精简画面模式。",closeCard:"关闭作品卡片",prevAria:"上一个作品",nextAria:"下一个作品",motionAria:"暂停或继续动效"},
+ en:{dock:"WORLDS",auto:"AUTO",works:"✦ WORKS",soundOn:"SOUND ON",soundOff:"SOUND OFF",langSwitch:"中文",pause:"PAUSE MOTION",resume:"RESUME MOTION",reduced:"MOTION REDUCED",hintFoot:"DRAG · SCROLL · CLICK",cta:'EXPLORE HONGMAPLE <span>↗</span>',prev:"← PREV",next:"NEXT →",liveDemo:"Live demo",source:"Source code",issues:"Issues & feedback",daysUnit:"DAYS",countYear:"DAYS TO THE NEW YEAR",countLunar:"DAYS TO LUNAR NEW YEAR",status:(label,calls)=>"WEBGL SCENE · "+label+" · "+calls+" DRAWS",title:"HongMaple · Seasonal Worlds",bootSub:"Lighting up the 3D worlds…",bootFail:"WebGL could not start · showing reduced mode",fallback:"Your browser could not start the 3D renderer (WebGL). The seasonal experience is available in a reduced visual mode.",closeCard:"Close project card",prevAria:"Previous project",nextAria:"Next project",motionAria:"Pause or resume motion"}
+};
+let lang="zh";
+const L=()=>I18N[lang];
+function copyOf(t){
+ if(lang==="en")return {label:t.labelEn,eyebrow:t.eyebrowEn,title:t.titleEn,description:t.descriptionEn,hint:t.hintEn};
+ return {label:t.label,eyebrow:t.eyebrow,title:t.title,description:t.description,hint:t.hint};
+}
 const WORLD_ORDER=["maple","newyear","christmas","spring","lantern","mayday","dragonboat","midautumn","national"];
 const ORDER=[...WORLD_ORDER,"works"];
 const $=id=>document.getElementById(id);
@@ -51,8 +61,8 @@ function selectTheme(now=new Date()){
 }
 function nextCountdown(kind,now=new Date()){
  const current=now.getUTCFullYear();
- if(kind==="year"){const t=dateAt(current+1,1,1);return {label:"DAYS TO THE NEW YEAR",days:daysBetween(now,t)};}
- for(let i=0;i<400;i++){const d=new Date(now.getTime()+i*86400000);const l=lunarParts(d);if(l.month===1&&l.day===1&&i>0)return {label:"DAYS TO LUNAR NEW YEAR",days:i};}
+ if(kind==="year"){const t=dateAt(current+1,1,1);return {kind:"year",days:daysBetween(now,t)};}
+ for(let i=0;i<400;i++){const d=new Date(now.getTime()+i*86400000);const l=lunarParts(d);if(l.month===1&&l.day===1&&i>0)return {kind:"lunar",days:i};}
  return null;
 }
 
@@ -60,7 +70,17 @@ function nextCountdown(kind,now=new Date()){
  * Globals & tiny helpers.
  * ------------------------------------------------------------------ */
 let renderer,scene,camera,clock,root,fxLayer,sky,starField,raf=0,paused=false,active="maple",auto=true,lastFrame=0;
-let glowTexture=null,leafTexture=null,fireworksTexture=null;
+let glowTexture=null,leafTexture=null,fireworksTexture=null,ringTexture=null,beamTexture=null,sheenTexture=null;
+let beamGroup=null,sheenMesh=null;
+const burstLights=[],shocks=[];
+const wind={x:0,z:0};
+let lastPointer=null;
+document.documentElement.dataset.cinema="v4";
+function hideBoot(){
+ const bootEl=$("boot");
+ if(bootEl&&!bootEl.classList.contains("done")){bootEl.classList.add("done");setTimeout(()=>{bootEl.hidden=true;},700);}
+ document.body.classList.add("scene-ready");
+}
 const targets=[],spinTargets=[],driftTargets=[],fallingLeaves=[];
 let particles=null,particleVel=null,particleKind="dust";
 let sparkFx=null,fireworksSystem=null,trailFx=null;
@@ -91,6 +111,33 @@ function createGlowTexture(){
  const size=64,c=document.createElement("canvas");c.width=c.height=size;
  const ctx=c.getContext("2d"),g=ctx.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2);
  g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.28,"rgba(255,255,255,.62)");g.addColorStop(.62,"rgba(255,255,255,.14)");g.addColorStop(1,"rgba(255,255,255,0)");
+ ctx.fillStyle=g;ctx.fillRect(0,0,size,size);
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.needsUpdate=true;return tex;
+}
+// Shockwave ring used when a shell detonates: a crisp halo that expands and fades.
+function createRingTexture(){
+ const size=128,c=document.createElement("canvas");c.width=c.height=size;
+ const ctx=c.getContext("2d"),g=ctx.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2);
+ g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(.52,"rgba(255,255,255,.04)");g.addColorStop(.74,"rgba(255,255,255,.85)");g.addColorStop(.82,"rgba(255,255,255,.28)");g.addColorStop(1,"rgba(255,255,255,0)");
+ ctx.fillStyle=g;ctx.fillRect(0,0,size,size);
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.needsUpdate=true;return tex;
+}
+// Volumetric light curtain: soft vertical beam that fades at both ends, like stage god-rays.
+function createBeamTexture(){
+ const w=64,h=256,c=document.createElement("canvas");c.width=w;c.height=h;
+ const ctx=c.getContext("2d"),g=ctx.createLinearGradient(0,h,0,0);
+ g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(.12,"rgba(255,255,255,.62)");g.addColorStop(.55,"rgba(255,255,255,.2)");g.addColorStop(1,"rgba(255,255,255,0)");
+ ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ const side=ctx.createLinearGradient(0,0,w,0);
+ side.addColorStop(0,"rgba(0,0,0,1)");side.addColorStop(.5,"rgba(0,0,0,0)");side.addColorStop(1,"rgba(0,0,0,1)");
+ ctx.globalCompositeOperation="destination-out";ctx.fillStyle=side;ctx.fillRect(0,0,w,h);
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.needsUpdate=true;return tex;
+}
+// Radial sheen for the ground: a soft specular pool that makes the floor feel polished.
+function createSheenTexture(){
+ const size=256,c=document.createElement("canvas");c.width=c.height=size;
+ const ctx=c.getContext("2d"),g=ctx.createRadialGradient(size/2,size/2,8,size/2,size/2,size/2);
+ g.addColorStop(0,"rgba(255,255,255,.5)");g.addColorStop(.35,"rgba(255,255,255,.18)");g.addColorStop(.72,"rgba(255,255,255,.05)");g.addColorStop(1,"rgba(255,255,255,0)");
  ctx.fillStyle=g;ctx.fillRect(0,0,size,size);
  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.needsUpdate=true;return tex;
 }
@@ -130,10 +177,41 @@ function glowSprite(color,scale,opacity=.7){
  * Sky, stars, lighting and ground.
  * ------------------------------------------------------------------ */
 function addLights(t){
- scene.background=new THREE.Color(t.bg);scene.fog=new THREE.FogExp2(t.fog,.016);
- root.add(new THREE.HemisphereLight(0xc7d9e7,0x17151b,1.25));
- const key=new THREE.DirectionalLight(t.accent,2.5);key.position.set(-5,9,7);root.add(key);
- const rim=new THREE.PointLight(t.leaf,26,24);rim.position.set(5,3,-2);root.add(rim);
+ scene.background=new THREE.Color(t.bg);scene.fog=new THREE.FogExp2(t.fog,.017);
+ // Cinema three-point rig: hemisphere bounce + warm key, warm back rim and cool fill for depth.
+ root.add(new THREE.HemisphereLight(0xdbe6f5,0x1a1420,1.15));
+ const key=new THREE.DirectionalLight(t.accent,2.35);key.position.set(-5,9,7);root.add(key);
+ const rim=new THREE.DirectionalLight(t.leaf,.95);rim.position.set(-6.5,4.5,-6);root.add(rim);
+ const fill=new THREE.DirectionalLight(0x9ac2ff,.42);fill.position.set(5.5,2.8,5.5);root.add(fill);
+ root.add(new THREE.HemisphereLight(t.accent,0x120e17,.32));
+ const glow=new THREE.PointLight(t.leaf,26,26);glow.position.set(5,3,-2);root.add(glow);
+ // Pool of point lights that flare when a shell bursts, so fireworks actually light the skyline and ground.
+ burstLights.length=0;
+ for(let i=0;i<3;i++){const p=new THREE.PointLight(0xffd27a,0,26,1.6);p.position.set(0,3,-2);root.add(p);burstLights.push({light:p,intensity:0});}
+}
+function flashBurstLight(point,color=0xffd27a,power=1){
+ if(!burstLights.length)return;
+ let slot=burstLights[0];
+ for(const b of burstLights)if(b.intensity<slot.intensity)slot=b;
+ const target=clamp(34*power,4,46);
+ if(target<=slot.intensity)return;
+ slot.light.color.set(color);slot.light.position.copy(point);slot.light.position.y+=.4;slot.intensity=target;
+}
+// Stage light curtains drifting from the horizon — the volumetric atmosphere that sells depth.
+function addBeams(t){
+ const mobile=innerWidth<700,colors=[t.leaf,t.accent,t.leaf2];
+ const group=new THREE.Group();root.add(group);beamGroup=group;
+ const count=mobile?4:6;
+ for(let i=0;i<count;i++){
+  const w=rand(2.6,4.4)*(mobile?.8:1),h=rand(14,19);
+  const mat=new THREE.MeshBasicMaterial({map:beamTexture,color:colors[i%3],transparent:true,opacity:rand(.055,.115),depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,toneMapped:false,fog:false});
+  const beam=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);
+  const x=(i-(count-1)/2)*rand(2.8,3.6)+rand(-.6,.6);
+  beam.position.set(x,rand(4.2,6.2),rand(-9.5,-5.8));
+  beam.rotation.z=rand(-.32,.32);
+  beam.userData={phase:i*1.3,baseX:x,sway:rand(.25,.55),baseOpacity:mat.opacity,baseTilt:beam.rotation.z};
+  group.add(beam);
+ }
 }
 function makeSky(t){
  const geo=new THREE.SphereGeometry(70,32,20);
@@ -159,6 +237,10 @@ function makeGround(t){
  mesh(new THREE.PlaneGeometry(120,120),material(t.ground,1),0,-1.45,0).rotation.x=-Math.PI/2;
  // Warm horizon haze behind the scene; pure additive light, no extra draw cost beyond one sprite.
  const haze=glowSprite(t.leaf,1,.12);haze.scale.set(46,14,1);haze.position.set(0,.6,-14);root.add(haze);
+ // Polished-floor sheen: a soft specular pool that catches fireworks and stage light.
+ sheenMesh=new THREE.Mesh(new THREE.PlaneGeometry(36,24),new THREE.MeshBasicMaterial({map:sheenTexture,color:t.accent,transparent:true,opacity:.16,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));
+ sheenMesh.rotation.x=-Math.PI/2;sheenMesh.position.set(0,-1.43,-1.4);root.add(sheenMesh);
+ addBeams(t);
 }
 function makeParticles(t,kind){
  particleKind=kind;
@@ -171,8 +253,8 @@ function makeParticles(t,kind){
   particleVel[i*3+2]=rand(-.12,.12);
  }
  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(pos,3));
- const size=kind==="snow"?.26:kind==="petal"?.2:kind==="fireworks"?.14:.2;
- const mat=new THREE.PointsMaterial({color:kind==="petal"?0xf3c26d:t.accent,size,map:glowTexture,transparent:true,opacity:kind==="snow"?.85:.6,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,sizeAttenuation:true});
+ const size=kind==="snow"?.32:kind==="petal"?.25:kind==="fireworks"?.16:.24;
+ const mat=new THREE.PointsMaterial({color:kind==="petal"?0xf3c26d:t.accent,size,map:glowTexture,transparent:true,opacity:kind==="snow"?.9:.66,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,sizeAttenuation:true});
  particles=new THREE.Points(geo,mat);particles.frustumCulled=false;root.add(particles);
 }
 
@@ -254,6 +336,28 @@ function spawnFlash(point,color,scale=4){
  }
  flash.sprite.position.copy(point);flash.sprite.material.color.set(color);flash.sprite.visible=true;
  flash.maxLife=.5;flash.life=.5;flash.scale=scale;flash.sprite.scale.setScalar(scale);
+ flashBurstLight(point,color,.25+scale*.14);
+ if(scale>=2.4)spawnShock(point,color,scale*.34);
+}
+function spawnShock(point,color=0xffe7a1,scale=1){
+ if(!ringTexture)return;
+ let shock=shocks.find(s=>s.life<=0);
+ if(!shock){
+  if(shocks.length>=8)return;
+  const mat=new THREE.SpriteMaterial({map:ringTexture,color,transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});
+  const sprite=new THREE.Sprite(mat);sprite.frustumCulled=false;fxLayer.add(sprite);shock={sprite,life:0,maxLife:.72,scale:1};shocks.push(shock);
+ }
+ shock.sprite.position.copy(point);shock.sprite.material.color.set(color);shock.sprite.visible=true;
+ shock.maxLife=.72;shock.life=.72;shock.scale=scale;shock.sprite.scale.setScalar(scale*.5);shock.sprite.material.opacity=.85;
+}
+function updateShocks(dt){
+ for(const s of shocks){
+  if(s.life<=0)continue;
+  s.life-=dt;const k=1-Math.max(0,s.life)/s.maxLife;
+  s.sprite.scale.setScalar(s.scale*(.5+k*3.6));
+  s.sprite.material.opacity=.85*(1-k)*(1-k);
+  if(s.life<=0)s.sprite.visible=false;
+ }
 }
 function spawnRipple(point,color=0xbfe6e0){
  let ripple=ripples.find(r=>r.life<=0);
@@ -775,50 +879,86 @@ function addWorks(t){
  * DOM: theme copy, hints, works tooltip & project card.
  * ------------------------------------------------------------------ */
 function updateCopy(t){
- $("eyebrow").textContent=t.eyebrow;
- $("headline").innerHTML=t.title[0]+"<br><em>"+t.title[1]+"</em>";
- $("description").textContent=t.description;
- const c=t.countdown?nextCountdown(t.countdown):null;
- $("countdown").hidden=!c;
- if(c){$("count-label").textContent=c.label;$("count-value").textContent=String(c.days).padStart(3,"0")+" DAYS";}
+ const c=copyOf(t);
+ $("eyebrow").textContent=c.eyebrow;
+ $("headline").innerHTML=c.title[0]+"<br><em>"+c.title[1]+"</em>";
+ $("description").textContent=c.description;
+ const cd=t.countdown?nextCountdown(t.countdown):null;
+ $("countdown").hidden=!cd;
+ if(cd){$("count-label").textContent=cd.kind==="year"?L().countYear:L().countLunar;$("count-value").textContent=String(cd.days).padStart(3,"0")+" "+L().daysUnit;}
  const worksButton=$("works-button");if(worksButton)worksButton.setAttribute("aria-pressed",String(active==="works"));
  const hint=$("hint");
- if(hint&&t.hint){
-  hint.textContent=innerWidth<700?t.hint.replace("SCROLL TO ZOOM","PINCH TO ZOOM"):t.hint;
+ if(hint&&c.hint){
+  hint.textContent=innerWidth<700?c.hint.replace("SCROLL TO ZOOM","PINCH TO ZOOM").replace("滚轮缩放","双指缩放"):c.hint;
   hint.classList.add("show");clearTimeout(updateCopy.timer);updateCopy.timer=setTimeout(()=>hint.classList.remove("show"),5600);
  }
+}
+function refreshChrome(){
+ const ui=L();
+ document.documentElement.lang=lang==="zh"?"zh-CN":"en";
+ document.body.classList.toggle("lang-zh",lang==="zh");
+ document.body.classList.toggle("lang-en",lang==="en");
+ document.title=ui.title;
+ const langButton=$("lang-toggle");
+ if(langButton){langButton.textContent=ui.langSwitch;langButton.setAttribute("aria-pressed",String(lang==="en"));langButton.setAttribute("aria-label",lang==="zh"?"Switch to English":"切换为中文");}
+ const worksButton=$("works-button");if(worksButton)worksButton.textContent=ui.works;
+ const autoButton=$("auto-theme");if(autoButton)autoButton.textContent=ui.auto;
+ for(const b of document.querySelectorAll(".theme-button")){const t=THEMES[b.dataset.theme];if(t)b.textContent=copyOf(t).label;}
+ const soundButton=$("sound-toggle");
+ if(soundButton){const s=audio.state();soundButton.setAttribute("aria-pressed",String(s.enabled));soundButton.textContent=s.enabled?ui.soundOn:ui.soundOff;}
+ const motionButton=$("motion-toggle");
+ if(motionButton){const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;motionButton.textContent=paused?ui.resume:(reduced?ui.reduced:ui.pause);motionButton.setAttribute("aria-label",ui.motionAria);}
+ const dockLabel=$("dock-label");if(dockLabel)dockLabel.textContent=ui.dock;
+ const footHint=$("hint");if(footHint&&!footHint.classList.contains("show")&&!active)footHint.textContent=ui.hintFoot;
+ const interactionHint=$("interaction-hint");if(interactionHint)interactionHint.textContent=ui.hintFoot;
+ const primary=$("primary-link");if(primary)primary.innerHTML=ui.cta;
+ const live=$("live-label");if(live)live.textContent=ui.live;
+ const bootSub=$("boot-sub");if(bootSub&&!bootSub.dataset.locked)bootSub.textContent=ui.bootSub;
+ const fallback=$("fallback-title");if(fallback)fallback.textContent=ui.bootFail;
+ const fallbackText=$("fallback-text");if(fallbackText)fallbackText.textContent=ui.fallback;
+ const card=$("work-card");if(card){const closeBtn=$("work-card-close");if(closeBtn)closeBtn.setAttribute("aria-label",ui.closeCard);const prev=$("work-card-prev");if(prev){prev.textContent=ui.prev;prev.setAttribute("aria-label",ui.prevAria);}const next=$("work-card-next");if(next){next.textContent=ui.next;next.setAttribute("aria-label",ui.nextAria);}}
+}
+function setLang(next,persist=true){
+ lang=next==="en"?"en":"zh";
+ if(persist){try{localStorage.setItem("hm-experience-lang",lang);}catch{}}
+ refreshChrome();
+ if(scene&&active){updateCopy(THEMES[active]);}
+ const openId=document.body.dataset.activeWork;
+ if(openId)openWorkCard(openId,true);
 }
 function buildDock(){
  const list=$("theme-list");
  for(const id of WORLD_ORDER){
-  const b=document.createElement("button");b.type="button";b.className="theme-button";b.dataset.theme=id;b.textContent=THEMES[id].label;b.setAttribute("aria-pressed","false");
+  const b=document.createElement("button");b.type="button";b.className="theme-button";b.dataset.theme=id;b.setAttribute("aria-pressed","false");
   b.addEventListener("click",()=>{auto=false;$("auto-theme").setAttribute("aria-pressed","false");setScene(id);});
   list.append(b);
  }
  $("auto-theme").addEventListener("click",()=>{auto=true;$("auto-theme").setAttribute("aria-pressed","true");setScene(selectTheme(new Date()));});
  const worksButton=$("works-button");
  if(worksButton)worksButton.addEventListener("click",()=>{auto=false;$("auto-theme").setAttribute("aria-pressed","false");setScene(active==="works"?selectTheme(new Date()):"works");});
+ const langButton=$("lang-toggle");
+ if(langButton)langButton.addEventListener("click",()=>setLang(lang==="zh"?"en":"zh"));
+ refreshChrome();
 }
-function openWorkCard(id){
+function openWorkCard(id,reopen=false){
  const work=WORKS.find(w=>w.id===id);if(!work)return;
- const index=WORKS.indexOf(work);
- $("work-card-kicker").textContent=work.tags;
+ const index=WORKS.indexOf(work),zh=lang==="zh",ui=L();
+ $("work-card-kicker").textContent=zh?work.tags:work.tagsEn;
  $("work-card-title").textContent=work.name;
- $("work-card-tagline").textContent=work.tagline;
- $("work-card-summary").textContent=work.summary;
+ $("work-card-tagline").textContent=zh?work.taglineZh:work.tagline;
+ $("work-card-summary").textContent=zh?work.summary:work.summaryEn;
  const stats=$("work-card-stats");stats.replaceChildren();
- for(const chip of work.chips){const li=document.createElement("li");li.textContent=chip;stats.append(li);}
+ for(const chip of (zh?work.chips:work.chipsEn)){const li=document.createElement("li");li.textContent=chip;stats.append(li);}
  const links=$("work-card-links");links.replaceChildren();
  const addLink=(href,label,primary)=>{const a=document.createElement("a");a.href=href;a.textContent=label;a.target="_blank";a.rel="noopener noreferrer";if(primary)a.className="primary-link";links.append(a);};
- addLink(work.siteUrl,"在线体验",true);
- addLink(work.githubUrl,"源代码",false);
- addLink(work.githubUrl+"/issues","反馈与讨论",false);
+ addLink(work.siteUrl,ui.liveDemo,true);
+ addLink(work.githubUrl,ui.source,false);
+ addLink(work.githubUrl+"/issues",ui.issues,false);
  const indexEl=$("work-card-index");if(indexEl)indexEl.textContent=(index+1)+" / "+WORKS.length;
  const backdrop=$("work-card-backdrop");backdrop.hidden=false;
  document.body.dataset.activeWork=id;
  requestAnimationFrame(()=>backdrop.classList.add("open"));
- $("work-card-close").focus();
- audio.cardOpen();
+ if(!reopen){$("work-card-close").focus();audio.cardOpen();}
 }
 function navigateWork(step){
  const current=document.body.dataset.activeWork||WORKS[0].id;
@@ -835,7 +975,7 @@ function closeWorkCard(){
 function setTooltip(work){
  const tip=$("work-tip");if(!tip)return;
  if(!work){tip.hidden=true;return;}
- tip.textContent=work.name+" · "+work.tagline;
+ tip.textContent=work.name+" · "+(lang==="zh"?work.taglineZh:work.tagline);
  tip.hidden=false;
  const x=clamp(cursor.x+18,12,innerWidth-260),y=clamp(cursor.y+16,12,innerHeight-60);
  tip.style.transform="translate("+x+"px,"+y+"px)";
@@ -944,6 +1084,8 @@ function onPointerDown(e){
  else if(orbit.pointers.size===2){const [a,b]=[...orbit.pointers.values()];orbit.pinchStart=Math.hypot(a.x-b.x,a.y-b.y);if(hold.active)hideCharge();}
 }
 function onPointerMove(e){
+ if(lastPointer){const wx=e.clientX-lastPointer.x,wy=e.clientY-lastPointer.y;if(Math.abs(wx)+Math.abs(wy)<180){wind.x=clamp(wind.x+wx*.0035,-1.8,1.8);wind.z=clamp(wind.z-wy*.0018,-.9,.9);}}
+ lastPointer={x:e.clientX,y:e.clientY};
  cursor.x=e.clientX;cursor.y=e.clientY;cursor.seen=true;
  mouseTarget.x=clamp(e.clientX/innerWidth*2-1,-1,1);
  mouseTarget.y=clamp(1-e.clientY/innerHeight*2,-1,1);
@@ -993,12 +1135,15 @@ function clearScene(){
  root=new THREE.Group();scene.add(root);fxLayer=new THREE.Group();scene.add(fxLayer);
  targets.length=0;driftTargets.length=0;spinTargets.length=0;fallingLeaves.length=0;pickables.length=0;workNodes.length=0;workPickables.length=0;ripples.length=0;flashes.length=0;
  particles=null;particleVel=null;sparkFx=null;fireworksSystem=null;trailFx=null;waterSystem=null;flagSystem=null;treeState=null;gearsState=null;worksCore=null;treeAnchor=null;leafBurst=null;starField=null;sky=null;
+ beamGroup=null;sheenMesh=null;shocks.length=0;burstLights.length=0;wind.x=0;wind.z=0;
  hoveredWork=null;flagBoost=0;trailClock=0;giftPickables.length=0;giftPops.length=0;hideCharge();
  delete document.body.dataset.activeWork;delete document.body.dataset.burstPower;setTooltip(null);closeWorkCard();
 }
 function setScene(id){
  if(!THEMES[id])return;
  active=id;const t=THEMES[id];
+ const fade=$("scene-fade");
+ if(fade&&sceneBooted){fade.classList.add("on");clearTimeout(setScene.fadeTimer);setScene.fadeTimer=setTimeout(()=>fade.classList.remove("on"),120);}
  clearScene();
  resetOrbit();
  addLights(t);makeSky(t);addStars(t);makeGround(t);
@@ -1018,7 +1163,7 @@ function setScene(id){
  updateCopy(t);
  document.body.dataset.theme=id;
  document.querySelectorAll(".theme-button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.theme===id)));
- $("scene-status").textContent="WEBGL SCENE · "+t.label+" · "+renderer.info.render.calls+" DRAWS";
+ $("scene-status").textContent=L().status(copyOf(t).label,renderer.info.render.calls);
  if(sceneBooted)audio.whoosh();else sceneBooted=true;
 }
 function baseDistForViewport(){return innerWidth<700?Math.hypot(3.35-2.15,18-(-1)):Math.hypot(3.05-.9,16.2-(-1));}
@@ -1051,19 +1196,31 @@ function animate(ms){
  document.body.dataset.camPitch=orbit.pitch.toFixed(3);
  document.body.dataset.camDist=orbit.dist.toFixed(2);
  if(starField)starField.material.opacity=.5+Math.sin(time*1.1)*.12;
+ // Wind field: pointer streaks nudge drifting particles, then settle.
+ wind.x*=Math.exp(-dt*3.4);wind.z*=Math.exp(-dt*3.4);
+ if(beamGroup){
+  for(const beam of beamGroup.children){
+   const u=beam.userData;
+   beam.position.x=u.baseX+Math.sin(time*.16+u.phase)*u.sway;
+   beam.rotation.z=u.baseTilt+Math.sin(time*.24+u.phase)*.085;
+   beam.material.opacity=u.baseOpacity*(.72+.28*Math.sin(time*.5+u.phase*2));
+  }
+ }
+ if(sheenMesh){sheenMesh.material.opacity=.15+.05*Math.sin(time*.9);const ss=1+Math.sin(time*.6)*.04;sheenMesh.scale.set(ss,ss,1);}
+ for(const b of burstLights){if(b.intensity>0){b.intensity=Math.max(0,b.intensity-dt*52);b.light.intensity=b.intensity;}}
  for(const x of targets){x.obj.position.y+=Math.sin(time+x.phase)*x.amp*dt;if(x.obj.rotation)x.obj.rotation.y+=dt*.08;}
  if(particles){
   const a=particles.geometry.attributes.position;
   for(let i=0;i<a.count;i++){
-   let y=a.getY(i)+particleVel[i*3+1]*dt,x=a.getX(i)+particleVel[i*3]*dt;
+   let y=a.getY(i)+particleVel[i*3+1]*dt,x=a.getX(i)+(particleVel[i*3]+wind.x)*dt;
    const wrapTop=particleKind==="snow"||particleKind==="petal"?11:10;
    if(y>wrapTop)y=-2;if(y<-2)y=wrapTop;if(x>14)x=-14;if(x<-14)x=14;
-   a.setXYZ(i,x,y,a.getZ(i)+particleVel[i*3+2]*dt);
+   a.setXYZ(i,x,y,a.getZ(i)+(particleVel[i*3+2]+wind.z*.5)*dt);
   }
   a.needsUpdate=true;
  }
  if(fireworksSystem)updateFireworks(dt);
- updateSparkFx(dt,2.05);updateFxPools(dt);updateLeafBurst(dt);updateTrail(dt);updateGiftPops(dt);updateChargeUi();
+ updateSparkFx(dt,2.05);updateFxPools(dt);updateShocks(dt);updateLeafBurst(dt);updateTrail(dt);updateGiftPops(dt);updateChargeUi();
  // Shake: decaying wobble on the tree (maple / christmas).
  if(treeState&&treeState.shake>0){
   treeState.shake=Math.max(0,treeState.shake-dt*1.9);
@@ -1120,8 +1277,8 @@ function animate(ms){
   }
  }
  renderer.render(scene,camera);
- $("scene-status").textContent="WEBGL SCENE · "+THEMES[active].label+" · "+renderer.info.render.calls+" DRAWS";
- if(document.body.dataset.sceneReady!=="true")document.body.dataset.sceneReady="true";
+ $("scene-status").textContent=L().status(copyOf(THEMES[active]).label,renderer.info.render.calls);
+ if(document.body.dataset.sceneReady!=="true"){document.body.dataset.sceneReady="true";hideBoot();}
  document.body.dataset.drawCalls=String(renderer.info.render.calls);
  const canvas=$("world");
  if(canvas)canvas.style.cursor=orbit.dragging?"grabbing":(hoveredWork?"pointer":"grab");
@@ -1146,27 +1303,32 @@ function exposeDebugApi(){
    obj.getWorldPosition(tmpV2);tmpV2.project(camera);
    return {x:(tmpV2.x*.5+.5)*innerWidth,y:(-tmpV2.y*.5+.5)*innerHeight};
   },
-  state(){return {theme:active,yaw:orbit.yaw,pitch:orbit.pitch,dist:orbit.dist,works:workNodes.map(n=>n.id),hovered:hoveredWork};},
+  state(){return {theme:active,yaw:orbit.yaw,pitch:orbit.pitch,dist:orbit.dist,works:workNodes.map(n=>n.id),hovered:hoveredWork,lang,sound:audio.state().enabled};},
   sound(){return audio.state();}
  };
 }
 function boot(){
  try{
   glowTexture=createGlowTexture();leafTexture=createLeafTexture();
+  ringTexture=createRingTexture();beamTexture=createBeamTexture();sheenTexture=createSheenTexture();
+  const params=new URLSearchParams(location.search);
+  let savedLang=null;try{savedLang=localStorage.getItem("hm-experience-lang");}catch{}
+  lang=params.get("lang")==="en"||params.get("lang")==="zh"?params.get("lang"):(savedLang==="en"||savedLang==="zh"?savedLang:"zh");
   const canvas=$("world");
   renderer=new THREE.WebGLRenderer({canvas,antialias:innerWidth>700,alpha:false,powerPreference:"high-performance"});
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<700?1.5:2));
   renderer.setSize(innerWidth,innerHeight);
-  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
+  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.14;
   scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,140);
   camera.position.set(0,3,15);clock=new THREE.Clock();
   orbit.baseDist=baseDistForViewport();orbit.dist=orbit.tDist=orbit.baseDist;
   buildDock();exposeDebugApi();
-  const requested=new URLSearchParams(location.search).get("theme");
+  const requested=params.get("theme");
   if(ORDER.includes(requested)){auto=false;$("auto-theme").setAttribute("aria-pressed","false");setScene(requested);}
   else setScene(selectTheme(new Date()));
-  if(!matchMedia("(prefers-reduced-motion: reduce)").matches)animate(0);
-  else{$("motion-toggle").textContent="MOTION REDUCED";renderer.render(scene,camera);document.body.dataset.sceneReady="true";}
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(!reduced)animate(0);
+  else{renderer.render(scene,camera);document.body.dataset.sceneReady="true";hideBoot();}
   addEventListener("resize",resize,{passive:true});
   addEventListener("pointerdown",()=>audio.unlock(),{capture:true,passive:true});
   addEventListener("pointerdown",onPointerDown);
@@ -1176,7 +1338,7 @@ function boot(){
   canvas.addEventListener("wheel",e=>{e.preventDefault();orbit.tDist=clamp(orbit.tDist+e.deltaY*.014,orbit.baseDist*.6,orbit.baseDist*1.5);},{passive:false});
   canvas.addEventListener("contextmenu",e=>e.preventDefault());
   $("motion-toggle").addEventListener("click",()=>{
-   paused=!paused;$("motion-toggle").textContent=paused?"RESUME MOTION":"PAUSE MOTION";$("motion-toggle").setAttribute("aria-pressed",String(paused));
+   paused=!paused;$("motion-toggle").setAttribute("aria-pressed",String(paused));refreshChrome();
    if(paused){cancelAnimationFrame(raf);raf=0;clock.stop();}else{clock.start();lastFrame=0;if(!raf)animate(0);}
   });
   addEventListener("keydown",e=>{
@@ -1190,7 +1352,7 @@ function boot(){
   });
   const soundButton=$("sound-toggle");
   if(soundButton){
-   const syncSound=()=>{const s=audio.state();soundButton.setAttribute("aria-pressed",String(s.enabled));soundButton.textContent=s.enabled?"SOUND ON":"SOUND OFF";};
+   const syncSound=()=>{const s=audio.state();soundButton.setAttribute("aria-pressed",String(s.enabled));soundButton.textContent=s.enabled?L().soundOn:L().soundOff;};
    syncSound();
    soundButton.addEventListener("click",()=>{audio.unlock();audio.toggle();syncSound();if(audio.state().enabled)audio.tick();});
   }
@@ -1204,10 +1366,13 @@ function boot(){
    if(document.hidden){cancelAnimationFrame(raf);raf=0;clock.stop();}
    else if(!paused&&!matchMedia("(prefers-reduced-motion: reduce)").matches){clock.start();lastFrame=0;animate(0);}
   });
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches){$("motion-toggle").textContent="MOTION REDUCED";$("motion-toggle").disabled=true;}
+  if(reduced){$("motion-toggle").disabled=true;refreshChrome();}
  }catch(error){
   console.error("3D scene failed:",error);
-  $("fallback").hidden=false;$("world").hidden=true;$("scene-status").textContent="REDUCED VISUAL MODE";
+  $("fallback").hidden=false;$("world").hidden=true;
+  const bootEl=$("boot");if(bootEl)bootEl.hidden=true;
+  refreshChrome();
+  $("scene-status").textContent=L().bootFail;
   document.body.dataset.sceneReady="fallback";
  }
 }
