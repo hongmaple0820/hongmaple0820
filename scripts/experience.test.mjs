@@ -153,7 +153,7 @@ test("the world can be orbited by dragging with inertia and zoomed by wheel or p
 });
 
 test("clicking the scene pokes the world with immediate visible feedback",()=>{
- assert.match(js,/function poke\(clientX,clientY\)/);
+ assert.match(js,/function poke\(clientX,clientY,power=1\)/);
  assert.match(js,/ray\.intersectPlane\(clickPlane,point\)/);
  assert.match(js,/bump\("userPokes"\)/);
  assert.match(js,/bump\("userBursts"\)/);
@@ -220,4 +220,69 @@ test("works data mirrors the profile README and stays well formed",()=>{
   assert.ok(readme.includes(work.siteUrl),"README is missing "+work.siteUrl);
   assert.ok(readme.includes(work.githubUrl),"README is missing "+work.githubUrl);
  }
+});
+
+/* ---- Interactive v3: procedural audio, charged fireworks, gift pops, card navigation ---- */
+
+test("the soundscape is synthesized in WebAudio with a persisted mute toggle", async()=>{
+ const audio=await readFile(new URL("../experience/audio.mjs",import.meta.url),"utf8");
+ assert.match(audio,/export function createAudioEngine/);
+ assert.match(audio,/createDynamicsCompressor/);
+ assert.match(audio,/createStereoPanner/);
+ assert.match(audio,/function explosion/);
+ assert.match(audio,/function rocket/);
+ assert.match(audio,/function leafShake/);
+ assert.match(audio,/function snowShower/);
+ assert.match(audio,/function ripple/);
+ assert.match(audio,/function gearClick/);
+ assert.match(audio,/function chime/);
+ assert.match(audio,/function cardOpen/);
+ assert.match(audio,/localStorage\.setItem/);
+ assert.match(js,/import \{ createAudioEngine \} from "\.\/audio\.mjs"/);
+ assert.match(html,/id="sound-toggle"/);
+ assert.match(html,/id="charge"/);
+ assert.match(css,/\.charge\{/);
+ assert.match(js,/audio\.unlock\(\)/);
+ assert.match(js,/audio\.toggle\(\)/);
+ assert.match(js,/audio\.rocket\(/);
+ assert.match(js,/audio\.explosion\(/);
+ assert.match(js,/audio\.leafShake\(\)/);
+ assert.match(js,/audio\.snowShower\(\)/);
+ assert.match(js,/audio\.chime\(\)/);
+ assert.match(js,/audio\.whoosh\(\)/);
+ assert.match(js,/sound\(\)\{return audio\.state\(\);\}/);
+});
+
+test("holding the pointer in a fireworks world charges the shell for a bigger burst",()=>{
+ assert.match(js,/if\(isFireworkWorld\(\)\)\{hold\.active=true;showCharge\(e\.clientX,e\.clientY\);audio\.startCharge\(\);\}/);
+ assert.match(js,/const level=clamp\(\(performance\.now\(\)-hold\.t0\)\/900,0,1\),power=1\+level\*1\.4/);
+ assert.match(js,/document\.body\.dataset\.charge=power\.toFixed\(2\)/);
+ assert.match(js,/const charged=hold\.active,power=charged\?clamp\(1\+\(performance\.now\(\)-hold\.t0\)\/900,1,2\.4\):1/);
+ assert.match(js,/if\(wasClick\)poke\(e\.clientX,e\.clientY,power\)/);
+ assert.match(js,/document\.body\.dataset\.burstPower=power\.toFixed\(2\)/);
+ assert.match(js,/if\(power>=1\.45\)spawnTintedBurst/);
+ assert.match(css,/\.charge i\{/);
+ assert.match(css,/conic-gradient/);
+});
+
+test("user fireworks cycle through tinted palettes and gifts pop when clicked",()=>{
+ assert.match(js,/function spawnTintedBurst/);
+ assert.match(js,/pool\.tone\[idx\]=/);
+ assert.match(js,/const toneIndex=userTone\+\+%5/);
+ assert.match(js,/giftPickables\.push\(g\)/);
+ assert.match(js,/function popGift/);
+ assert.match(js,/bump\("giftOpens"\)/);
+ assert.match(js,/function updateGiftPops/);
+ assert.match(js,/giftPickables\.length=0;giftPops\.length=0/);
+});
+
+test("the project card can be browsed with prev/next buttons and arrow keys",()=>{
+ assert.match(js,/function navigateWork/);
+ assert.match(js,/const next=WORKS\[\(index\+step\+WORKS\.length\)%WORKS\.length\]/);
+ assert.match(js,/\$\("work-card-index"\);if\(indexEl\)indexEl\.textContent=\(index\+1\)\+" \/ "\+WORKS\.length/);
+ assert.match(js,/if\(backdrop&&!backdrop\.hidden&&\(e\.key==="ArrowLeft"\|\|e\.key==="ArrowRight"\)\)\{navigateWork/);
+ assert.match(html,/id="work-card-prev"/);
+ assert.match(html,/id="work-card-next"/);
+ assert.match(html,/id="work-card-index"/);
+ assert.match(css,/\.work-card-nav/);
 });

@@ -1,20 +1,21 @@
 import * as THREE from "three";
 import { createSparkPool, spawnBurst, stepSparkPool, sparkFade } from "./fireworks-core.mjs";
 import { WORKS } from "./works-data.mjs";
+import { createAudioEngine } from "./audio.mjs";
 
 /* ------------------------------------------------------------------ *
  * Themes: nine seasonal worlds plus the works constellation.
  * ------------------------------------------------------------------ */
 const THEMES = {
  maple:{label:"MAPLE",eyebrow:"HONGMAPLE · SIGNATURE WORLD",title:["A world in","quiet motion."],description:"A living maple landscape. Drag to orbit, scroll to zoom, and click the tree to shake its leaves loose.",bg:0x101923,fog:0x1c3038,ground:0x14201d,leaf:0xc85e43,leaf2:0xe59a63,accent:0xe9b68a,kind:"maple",hint:"CLICK THE MAPLE TREE TO SHAKE ITS LEAVES · DRAG TO ORBIT · SCROLL TO ZOOM"},
- newyear:{label:"NEW YEAR",eyebrow:"NEW YEAR · A NEW CHAPTER",title:["The next","chapter begins."],description:"A midnight horizon, layered fireworks and a live countdown. Click the sky to launch your own burst.",bg:0x101a2c,fog:0x263d59,ground:0x101c29,leaf:0xf5b85c,leaf2:0xf4d48b,accent:0xffe8bd,kind:"fireworks",countdown:"year",hint:"CLICK THE SKY TO LAUNCH A FIREWORK · DRAG TO ORBIT · SCROLL TO ZOOM"},
+ newyear:{label:"NEW YEAR",eyebrow:"NEW YEAR · A NEW CHAPTER",title:["The next","chapter begins."],description:"A midnight horizon, layered fireworks and a live countdown. Click the sky to launch your own burst — hold to charge it.",bg:0x101a2c,fog:0x263d59,ground:0x101c29,leaf:0xf5b85c,leaf2:0xf4d48b,accent:0xffe8bd,kind:"fireworks",countdown:"year",hint:"CLICK TO LAUNCH · HOLD TO CHARGE · DRAG TO ORBIT · SCROLL TO ZOOM"},
  christmas:{label:"CHRISTMAS",eyebrow:"WINTER LIGHTS · DECEMBER",title:["A little","winter magic."],description:"A sculptural evergreen, warm lights and slow snow. Click the tree for a snow shower.",bg:0x101d27,fog:0x233a43,ground:0x172a31,leaf:0x467a65,leaf2:0xc85e43,accent:0xf5d59b,kind:"christmas",hint:"CLICK THE TREE FOR A SNOW SHOWER · DRAG TO ORBIT"},
- spring:{label:"SPRING FESTIVAL",eyebrow:"LUNAR NEW YEAR · SPRING",title:["A season","of reunion."],description:"Lanterns rise above a distant city as light and celebration fill the night. Click the sky for fireworks.",bg:0x29171c,fog:0x54252a,ground:0x281b20,leaf:0xd84d3e,leaf2:0xf0b75d,accent:0xffd58a,kind:"spring",countdown:"spring",hint:"CLICK THE SKY FOR FESTIVAL FIREWORKS · DRAG TO ORBIT"},
+ spring:{label:"SPRING FESTIVAL",eyebrow:"LUNAR NEW YEAR · SPRING",title:["A season","of reunion."],description:"Lanterns rise above a distant city as light and celebration fill the night. Click the sky for fireworks — hold to charge.",bg:0x29171c,fog:0x54252a,ground:0x281b20,leaf:0xd84d3e,leaf2:0xf0b75d,accent:0xffd58a,kind:"spring",countdown:"spring",hint:"CLICK SKY FOR FIREWORKS · HOLD TO CHARGE · DRAG TO ORBIT"},
  lantern:{label:"LANTERN",eyebrow:"LANTERN FESTIVAL · GLOW",title:["Light finds","its way home."],description:"A river of reflections, suspended lanterns and soft golden light. Click the water to send out ripples.",bg:0x171d31,fog:0x303750,ground:0x151d2b,leaf:0xe3a44e,leaf2:0xd95c45,accent:0xffd88e,kind:"lantern",hint:"CLICK THE WATER TO SEND RIPPLES · DRAG TO ORBIT"},
  mayday:{label:"MAY DAY",eyebrow:"MAY DAY · MAKE SOMETHING",title:["Built by","many hands."],description:"A kinetic study of craft, structure and the quiet beauty of things made well. Click to spin the gears.",bg:0x18232a,fog:0x31433e,ground:0x1b2a29,leaf:0xd77b4e,leaf2:0xe2b66e,accent:0xb9c7b2,kind:"gears",hint:"CLICK TO SPIN THE GEARS FASTER · DRAG TO ORBIT"},
  dragonboat:{label:"DRAGON BOAT",eyebrow:"DRAGON BOAT · RIVER LIGHT",title:["Move with","the current."],description:"A dragon boat glides across layered water, leaving ripples in the evening light. Click the river to disturb it.",bg:0x10232b,fog:0x234b52,ground:0x102b32,leaf:0xd66c4d,leaf2:0xe9b36b,accent:0x9dd3ca,kind:"boat",hint:"CLICK THE RIVER TO MAKE RIPPLES · DRAG TO ORBIT"},
  midautumn:{label:"MID-AUTUMN",eyebrow:"MID-AUTUMN · UNDER ONE MOON",title:["Under the","same moon."],description:"A luminous moon above distant hills, with clouds moving across a quiet night. Click anywhere to scatter moonlight.",bg:0x151c31,fog:0x303c58,ground:0x172033,leaf:0xe7bd78,leaf2:0xb4c4d8,accent:0xffe6b0,kind:"moon",hint:"CLICK TO SCATTER MOONLIGHT · DRAG TO ORBIT"},
- national:{label:"NATIONAL DAY",eyebrow:"NATIONAL DAY · HORIZON",title:["A wider","horizon."],description:"A city of light, a rising flag and a long view toward the future. Click the sky to celebrate with fireworks.",bg:0x211a25,fog:0x53323a,ground:0x241c27,leaf:0xc94c3f,leaf2:0xe6aa62,accent:0xf2d39c,kind:"flag",hint:"CLICK THE SKY TO LAUNCH A FIREWORK · DRAG TO ORBIT"},
+ national:{label:"NATIONAL DAY",eyebrow:"NATIONAL DAY · HORIZON",title:["A wider","horizon."],description:"A city of light, a rising flag and a long view toward the future. Click the sky to celebrate with fireworks — hold to charge.",bg:0x211a25,fog:0x53323a,ground:0x241c27,leaf:0xc94c3f,leaf2:0xe6aa62,accent:0xf2d39c,kind:"flag",hint:"CLICK TO LAUNCH · HOLD TO CHARGE · DRAG TO ORBIT"},
  works:{label:"WORKS",eyebrow:"WORKS · CONSTELLATION",title:["Seven worlds,","one orbit."],description:"Every star is a shipped project. Hover to read its name, click to open its card, drag to orbit the constellation.",bg:0x0c1322,fog:0x1a2740,ground:0x0e1829,leaf:0x9fc4ff,leaf2:0xffc37a,accent:0xdfe9ff,kind:"works",hint:"CLICK A STAR TO OPEN ITS PROJECT · DRAG TO ORBIT · SCROLL TO ZOOM"}
 };
 const WORLD_ORDER=["maple","newyear","christmas","spring","lantern","mayday","dragonboat","midautumn","national"];
@@ -67,9 +68,12 @@ let waterSystem=null,flagSystem=null,treeState=null,gearsState=null,worksCore=nu
 let ballState=null;
 const ripples=[],flashes=[];
 const pickables=[],workPickables=[],workNodes=[];
-let treeAnchor=null,trailClock=0,flagBoost=0,frameTick=0;
+const giftPickables=[],giftPops=[];
+let treeAnchor=null,trailClock=0,flagBoost=0,frameTick=0,userTone=0,sceneBooted=false;
 const mouseTarget=new THREE.Vector2(),cursor={x:0,y:0,seen:false};
 let hoveredWork=null;
+const audio=createAudioEngine();
+const hold={active:false,t0:0};
 const raycaster=new THREE.Raycaster();
 const trailPlane=new THREE.Plane(new THREE.Vector3(0,0,1),1.5);
 const clickPlane=new THREE.Plane(new THREE.Vector3(0,0,1),1.5);
@@ -210,6 +214,7 @@ function launchFirework(system){
  const r=system.rockets.find(item=>!item.active);if(!r)return;
  r.active=true;r.x=rand(-6,6);r.y=-1.15;r.z=rand(-4.5,-2.2);
  r.vx=rand(-.25,.25);r.vy=5.15+rand(0,1.05);r.vz=rand(-.11,.11);
+ audio.rocket(clamp(r.x/8,-.9,.9));
 }
 function updateFireworks(dt){
  const s=fireworksSystem;if(!s)return;
@@ -218,7 +223,7 @@ function updateFireworks(dt){
  const steps=s.trailSteps;
  for(let i=0;i<s.rockets.length;i++){
   const r=s.rockets[i];
-  if(r.active){r.x+=r.vx*dt;r.y+=r.vy*dt;r.z+=r.vz*dt;r.vy-=gravity*dt;if(r.vy<=0){spawnBurst(s.pool,[r.x,r.y,r.z],132+Math.floor(Math.random()*48));spawnFlash(tmpV.set(r.x,r.y,r.z),0xffe7a1,5.4);s.bursts+=1;document.body.dataset.fireworkBursts=String(s.bursts);r.active=false;}}
+  if(r.active){r.x+=r.vx*dt;r.y+=r.vy*dt;r.z+=r.vz*dt;r.vy-=gravity*dt;if(r.vy<=0){spawnBurst(s.pool,[r.x,r.y,r.z],132+Math.floor(Math.random()*48));spawnFlash(tmpV.set(r.x,r.y,r.z),0xffe7a1,5.4);audio.explosion(clamp(r.x/8,-.9,.9),{size:.82+Math.random()*.3,kind:Math.floor(Math.random()*5)});s.bursts+=1;document.body.dataset.fireworkBursts=String(s.bursts);r.active=false;}}
   if(r.active){
    rocketAttr.setXYZ(i,r.x,r.y,r.z);
    for(let k=0;k<steps;k++){const age=k*.045,fade=1-k/steps,index=i*steps+k;trailPos.setXYZ(index,r.x-r.vx*age,r.y-r.vy*age+.5*gravity*age*age,r.z-r.vz*age);trailCol.setXYZ(index,fade,fade*.72,fade*.35);}
@@ -260,6 +265,29 @@ function spawnRipple(point,color=0xbfe6e0){
  }
  ripple.ring.position.set(point.x,-1.16,point.z);ripple.ring.material.color.set(color);ripple.ring.visible=true;
  ripple.maxLife=1.15;ripple.life=1.15;ripple.ring.scale.setScalar(.6);
+ audio.ripple(clamp(point.x/8,-.9,.9));
+}
+// Fireworks tinted per burst: a user-launched shell cycles through a 5-tone palette
+// (gold, amber, red, teal, violet) so consecutive bursts in one salvo read as different flowers.
+function spawnTintedBurst(point,count,toneIndex){
+ const pool=sparkFx.pool,spawned=spawnBurst(pool,[point.x,point.y,point.z],count);
+ for(let n=0;n<spawned;n++){const idx=(pool.cursor-1-n+pool.capacity*2)%pool.capacity;pool.tone[idx]=((toneIndex%5)+5)%5;}
+ return spawned;
+}
+function popGift(gift){
+ const world=new THREE.Vector3();gift.getWorldPosition(world);world.y+=.35;
+ giftPops.push({obj:gift,life:.62});
+ spawnBurst(sparkFx.pool,[world.x,world.y,world.z],70);
+ spawnFlash(world,0xffd58a,3.2);
+ audio.chime();bump("giftOpens");
+}
+function updateGiftPops(dt){
+ for(let i=giftPops.length-1;i>=0;i--){
+  const pop=giftPops[i];pop.life-=dt;
+  const k=1-Math.max(0,pop.life)/.62;
+  pop.obj.scale.setScalar(1+Math.sin(k*Math.PI)*.22);
+  if(pop.life<=0){pop.obj.scale.setScalar(1);giftPops.splice(i,1);}
+ }
 }
 function updateFxPools(dt){
  for(const flash of flashes){
@@ -424,11 +452,11 @@ function shakeTree(){
  if(!treeState)return;
  treeState.shake=1;
  if(treeState.kind==="maple"){
-  spawnLeafBurst(THEMES.maple);bump("leafBursts");
+  spawnLeafBurst(THEMES.maple);bump("leafBursts");audio.leafShake();
  }else{
   treeState.group.getWorldPosition(tmpV);tmpV.y+=3.1;
   spawnBurst(sparkFx.pool,[tmpV.x,tmpV.y,tmpV.z],110);
-  spawnFlash(tmpV,0xdff1ff,5.6);bump("snowBursts");
+  spawnFlash(tmpV,0xdff1ff,5.6);bump("snowBursts");audio.snowShower();
  }
 }
 
@@ -459,7 +487,7 @@ function addFireworksTown(t){
 }
 function addChristmas(t){
  const mobile=innerWidth<700;
- const tree=new THREE.Group();tree.position.set(mobile?2.3:4.6,0,-1.6);tree.scale.setScalar(mobile?.62:.86);root.add(tree);
+ const tree=new THREE.Group();tree.position.set(mobile?1.75:4.6,mobile?.32:0,-1.6);tree.scale.setScalar(mobile?.6:.86);root.add(tree);
  mesh(new THREE.CylinderGeometry(.22,.35,2.8,12),material(0x6b4430,.9),0,-.1,0,tree);
  for(let i=0;i<5;i++){
   const cone=mesh(new THREE.ConeGeometry(2.7-i*.43,2.2,12),material(i%2?0x265544:0x1b4238,.86),0,-.2+i*.68+i*.18,0,tree);
@@ -496,8 +524,8 @@ function addChristmas(t){
  // Wrapped gifts ground the foreground.
  const giftColors=[0x9c3e38,0xd3ad6b,0x315b50];
  for(let i=0;i<3;i++){
-  const g=new THREE.Group(),x=-1.35+i*1.12,z=.75+(i%2)*.22,size=.66+(i%2)*.12;
-  g.position.set(x,-1.28,z);tree.add(g);
+  const g=new THREE.Group(),x=-1.7+i*1.2,z=2.95+(i%2)*.22,size=.72+(i%2)*.14;
+  g.position.set(x,-1.28,z);tree.add(g);giftPickables.push(g);
   const boxMaterial=material(giftColors[i],.42,.16),ribbonMaterial=material(i===1?0x8e3d36:0xe8d3a8,.35,.28);
   mesh(new THREE.BoxGeometry(size,size*.78,size*.72),boxMaterial,0,size*.39,0,g);
   mesh(new THREE.BoxGeometry(size*.13,size*.8,size*.76),ribbonMaterial,0,size*.39,0,g);
@@ -714,7 +742,7 @@ function createEmblem(kind,color){
 }
 function addWorks(t){
  const mobile=innerWidth<700;
- const center=new THREE.Vector3(mobile?0:4.2,mobile?.15:1.65,-1.5);
+ const center=new THREE.Vector3(mobile?0:4.2,mobile?.9:1.65,-1.5);
  const ringMat=new THREE.MeshBasicMaterial({color:t.leaf,transparent:true,opacity:.14,blending:THREE.AdditiveBlending,depthWrite:false});
  for(let i=0;i<3;i++){
   const ring=mesh(new THREE.TorusGeometry(mobile?2.25+i*.5:3.05+i*.6,.012,6,96),ringMat,center.x,center.y,center.z,root);
@@ -755,7 +783,10 @@ function updateCopy(t){
  if(c){$("count-label").textContent=c.label;$("count-value").textContent=String(c.days).padStart(3,"0")+" DAYS";}
  const worksButton=$("works-button");if(worksButton)worksButton.setAttribute("aria-pressed",String(active==="works"));
  const hint=$("hint");
- if(hint&&t.hint){hint.textContent=t.hint;hint.classList.add("show");clearTimeout(updateCopy.timer);updateCopy.timer=setTimeout(()=>hint.classList.remove("show"),5600);}
+ if(hint&&t.hint){
+  hint.textContent=innerWidth<700?t.hint.replace("SCROLL TO ZOOM","PINCH TO ZOOM"):t.hint;
+  hint.classList.add("show");clearTimeout(updateCopy.timer);updateCopy.timer=setTimeout(()=>hint.classList.remove("show"),5600);
+ }
 }
 function buildDock(){
  const list=$("theme-list");
@@ -770,6 +801,7 @@ function buildDock(){
 }
 function openWorkCard(id){
  const work=WORKS.find(w=>w.id===id);if(!work)return;
+ const index=WORKS.indexOf(work);
  $("work-card-kicker").textContent=work.tags;
  $("work-card-title").textContent=work.name;
  $("work-card-tagline").textContent=work.tagline;
@@ -781,15 +813,24 @@ function openWorkCard(id){
  addLink(work.siteUrl,"在线体验",true);
  addLink(work.githubUrl,"源代码",false);
  addLink(work.githubUrl+"/issues","反馈与讨论",false);
+ const indexEl=$("work-card-index");if(indexEl)indexEl.textContent=(index+1)+" / "+WORKS.length;
  const backdrop=$("work-card-backdrop");backdrop.hidden=false;
  document.body.dataset.activeWork=id;
  requestAnimationFrame(()=>backdrop.classList.add("open"));
  $("work-card-close").focus();
+ audio.cardOpen();
+}
+function navigateWork(step){
+ const current=document.body.dataset.activeWork||WORKS[0].id;
+ const index=WORKS.findIndex(w=>w.id===current);
+ const next=WORKS[(index+step+WORKS.length)%WORKS.length];
+ openWorkCard(next.id);
 }
 function closeWorkCard(){
  const backdrop=$("work-card-backdrop");if(!backdrop||backdrop.hidden)return;
  backdrop.classList.remove("open");backdrop.hidden=true;
  delete document.body.dataset.activeWork;
+ audio.cardClose();
 }
 function setTooltip(work){
  const tip=$("work-tip");if(!tip)return;
@@ -815,7 +856,29 @@ function updateHover(clientX,clientY){
  const hit=hits.find(h=>h.object.userData.workId);
  setHover(hit?hit.object.userData.workId:null,hit?WORKS.find(w=>w.id===hit.object.userData.workId):null);
 }
-function poke(clientX,clientY){
+function isFireworkWorld(){return active==="newyear"||active==="spring"||active==="national";}
+function showCharge(x,y){
+ const el=$("charge");if(!el)return;
+ el.hidden=false;el.style.left=x+"px";el.style.top=y+"px";el.style.setProperty("--p","0");
+ const label=el.querySelector("span");if(label)label.textContent="×1.0";
+}
+function hideCharge(){
+ const el=$("charge");if(el)el.hidden=true;
+ delete document.body.dataset.charge;
+ audio.stopCharge();hold.active=false;
+}
+function updateChargeUi(){
+ if(!hold.active)return;
+ const level=clamp((performance.now()-hold.t0)/900,0,1),power=1+level*1.4;
+ const el=$("charge");
+ if(el&&!el.hidden){
+  el.style.setProperty("--p",level.toFixed(3));
+  const label=el.querySelector("span");if(label)label.textContent="×"+power.toFixed(1);
+ }
+ document.body.dataset.charge=power.toFixed(2);
+ audio.updateCharge(level);
+}
+function poke(clientX,clientY,power=1){
  raycaster.setFromCamera(ndcFrom(clientX,clientY),camera);
  const ray=raycaster.ray;
  const point=new THREE.Vector3();
@@ -831,33 +894,54 @@ function poke(clientX,clientY){
  // Everyone gets a stardust burst right where they clicked.
  spawnBurst(sparkFx.pool,[hitPoint.x,hitPoint.y,hitPoint.z],56);
  spawnFlash(hitPoint,t.accent,2.6);
+ // Christmas gifts: a direct hit pops the box with a chime and a burst (checked before the tree shakes).
+ if(active==="christmas"&&giftPickables.length){
+  const giftHits=raycaster.intersectObjects(giftPickables,true);
+  if(giftHits.length){
+   let target=giftHits[0].object;while(target&&!giftPickables.includes(target))target=target.parent;
+   popGift(target||giftPickables[0]);return;
+  }
+ }
  if(treeState){
   if(active==="maple"){
    const hits=raycaster.intersectObject(treeState.group,true);
    if(hits.length){shakeTree();return;}
-   spawnLeafBurst(t,hitPoint,8);
+   spawnLeafBurst(t,hitPoint,8);audio.leafShake();
   }else{shakeTree();}
  }
- if(fireworksSystem&&(active==="newyear"||active==="spring"||active==="national")){
-  spawnBurst(sparkFx.pool,[hitPoint.x,hitPoint.y,hitPoint.z],190);
-  spawnFlash(hitPoint,0xffe7a1,5.6);
+ if(fireworksSystem&&isFireworkWorld()){
+  const toneIndex=userTone++%5;
+  const count=Math.min(220,Math.round(96+power*62));
+  spawnTintedBurst(hitPoint,count,toneIndex);
+  if(power>=1.45)spawnTintedBurst(hitPoint.clone().setY(hitPoint.y+.18),72,(toneIndex+2)%5);
+  spawnFlash(hitPoint,0xffe7a1,4.4+power*1.3);
   fireworksSystem.bursts+=1;document.body.dataset.fireworkBursts=String(fireworksSystem.bursts);
+  document.body.dataset.burstPower=power.toFixed(2);
+  audio.explosion(clamp(hitPoint.x/8,-.9,.9),{size:.82+power*.26,kind:toneIndex});
   bump("userBursts");
  }
  if(active==="lantern"||active==="dragonboat"||active==="midautumn"){
   spawnRipple(hitPoint,active==="midautumn"?0xffe6b0:0xbfe6e0);
   if(waterSystem&&active==="dragonboat")waterSystem.bounce=1;
  }
- if(active==="gears"&&gearsState){gearsState.boost=1;bump("gearBoosts");}
+ if(active==="gears"&&gearsState){gearsState.boost=1;audio.gearClick();bump("gearBoosts");}
  if(active==="national")flagBoost=1;
 }
 function onPointerDown(e){
  const canvas=$("world");
  if(e.target!==canvas)return;
+ audio.unlock();
  canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId);
  orbit.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(orbit.pointers.size===1){orbit.dragging=true;orbit.moved=0;orbit.vYaw=0;orbit.vPitch=0;}
- else if(orbit.pointers.size===2){const [a,b]=[...orbit.pointers.values()];orbit.pinchStart=Math.hypot(a.x-b.x,a.y-b.y);}
+ if(orbit.pointers.size===1){
+  orbit.dragging=true;orbit.moved=0;orbit.vYaw=0;orbit.vPitch=0;
+  // Press-and-hold in a fireworks world charges the next shell; releasing without dragging launches it.
+  if(e.pointerType!=="mouse"||e.button===0){
+   hold.t0=performance.now();
+   if(isFireworkWorld()){hold.active=true;showCharge(e.clientX,e.clientY);audio.startCharge();}
+  }
+ }
+ else if(orbit.pointers.size===2){const [a,b]=[...orbit.pointers.values()];orbit.pinchStart=Math.hypot(a.x-b.x,a.y-b.y);if(hold.active)hideCharge();}
 }
 function onPointerMove(e){
  cursor.x=e.clientX;cursor.y=e.clientY;cursor.seen=true;
@@ -869,6 +953,7 @@ function onPointerMove(e){
   if(orbit.pointers.size===1&&orbit.dragging){
    const dx=e.clientX-prev.x,dy=e.clientY-prev.y;
    orbit.moved+=Math.abs(dx)+Math.abs(dy);
+   if(hold.active&&orbit.moved>9)hideCharge();
    orbit.tYaw=clamp(orbit.tYaw+dx*.0034,-.95,.95);
    orbit.tPitch=clamp(orbit.tPitch-dy*.0022,-.16,.16);
    orbit.vYaw=dx*.0034;orbit.vPitch=-dy*.0022;
@@ -886,8 +971,10 @@ function onPointerUp(e){
  orbit.pointers.delete(e.pointerId);
  if(orbit.pointers.size===0){
   const wasClick=orbit.moved<9;
+  const charged=hold.active,power=charged?clamp(1+(performance.now()-hold.t0)/900,1,2.4):1;
   orbit.dragging=false;
-  if(wasClick)poke(e.clientX,e.clientY);
+  hideCharge();
+  if(wasClick)poke(e.clientX,e.clientY,power);
  }
 }
 function resetOrbit(){
@@ -906,8 +993,8 @@ function clearScene(){
  root=new THREE.Group();scene.add(root);fxLayer=new THREE.Group();scene.add(fxLayer);
  targets.length=0;driftTargets.length=0;spinTargets.length=0;fallingLeaves.length=0;pickables.length=0;workNodes.length=0;workPickables.length=0;ripples.length=0;flashes.length=0;
  particles=null;particleVel=null;sparkFx=null;fireworksSystem=null;trailFx=null;waterSystem=null;flagSystem=null;treeState=null;gearsState=null;worksCore=null;treeAnchor=null;leafBurst=null;starField=null;sky=null;
- hoveredWork=null;flagBoost=0;trailClock=0;
- delete document.body.dataset.activeWork;setTooltip(null);closeWorkCard();
+ hoveredWork=null;flagBoost=0;trailClock=0;giftPickables.length=0;giftPops.length=0;hideCharge();
+ delete document.body.dataset.activeWork;delete document.body.dataset.burstPower;setTooltip(null);closeWorkCard();
 }
 function setScene(id){
  if(!THEMES[id])return;
@@ -932,6 +1019,7 @@ function setScene(id){
  document.body.dataset.theme=id;
  document.querySelectorAll(".theme-button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.theme===id)));
  $("scene-status").textContent="WEBGL SCENE · "+t.label+" · "+renderer.info.render.calls+" DRAWS";
+ if(sceneBooted)audio.whoosh();else sceneBooted=true;
 }
 function baseDistForViewport(){return innerWidth<700?Math.hypot(3.35-2.15,18-(-1)):Math.hypot(3.05-.9,16.2-(-1));}
 
@@ -975,7 +1063,7 @@ function animate(ms){
   a.needsUpdate=true;
  }
  if(fireworksSystem)updateFireworks(dt);
- updateSparkFx(dt,2.05);updateFxPools(dt);updateLeafBurst(dt);updateTrail(dt);
+ updateSparkFx(dt,2.05);updateFxPools(dt);updateLeafBurst(dt);updateTrail(dt);updateGiftPops(dt);updateChargeUi();
  // Shake: decaying wobble on the tree (maple / christmas).
  if(treeState&&treeState.shake>0){
   treeState.shake=Math.max(0,treeState.shake-dt*1.9);
@@ -1052,12 +1140,14 @@ function exposeDebugApi(){
   project(id){
    let obj=null;
    if(id==="tree")obj=treeAnchor;
+   else if(id==="gift")obj=giftPickables[0]?giftPickables[0].children[0]:null;
    else{const node=workNodes.find(n=>n.id===id);obj=node?node.hit:null;}
    if(!obj)return null;
    obj.getWorldPosition(tmpV2);tmpV2.project(camera);
    return {x:(tmpV2.x*.5+.5)*innerWidth,y:(-tmpV2.y*.5+.5)*innerHeight};
   },
-  state(){return {theme:active,yaw:orbit.yaw,pitch:orbit.pitch,dist:orbit.dist,works:workNodes.map(n=>n.id),hovered:hoveredWork};}
+  state(){return {theme:active,yaw:orbit.yaw,pitch:orbit.pitch,dist:orbit.dist,works:workNodes.map(n=>n.id),hovered:hoveredWork};},
+  sound(){return audio.state();}
  };
 }
 function boot(){
@@ -1078,22 +1168,35 @@ function boot(){
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches)animate(0);
   else{$("motion-toggle").textContent="MOTION REDUCED";renderer.render(scene,camera);document.body.dataset.sceneReady="true";}
   addEventListener("resize",resize,{passive:true});
+  addEventListener("pointerdown",()=>audio.unlock(),{capture:true,passive:true});
   addEventListener("pointerdown",onPointerDown);
   addEventListener("pointermove",onPointerMove,{passive:true});
   addEventListener("pointerup",onPointerUp);
   addEventListener("pointercancel",onPointerUp);
   canvas.addEventListener("wheel",e=>{e.preventDefault();orbit.tDist=clamp(orbit.tDist+e.deltaY*.014,orbit.baseDist*.6,orbit.baseDist*1.5);},{passive:false});
+  canvas.addEventListener("contextmenu",e=>e.preventDefault());
   $("motion-toggle").addEventListener("click",()=>{
    paused=!paused;$("motion-toggle").textContent=paused?"RESUME MOTION":"PAUSE MOTION";$("motion-toggle").setAttribute("aria-pressed",String(paused));
    if(paused){cancelAnimationFrame(raf);raf=0;clock.stop();}else{clock.start();lastFrame=0;if(!raf)animate(0);}
   });
   addEventListener("keydown",e=>{
-   if(e.key==="Escape")closeWorkCard();
+   if(e.key==="Escape"){closeWorkCard();return;}
+   const backdrop=$("work-card-backdrop");
+   if(backdrop&&!backdrop.hidden&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){navigateWork(e.key==="ArrowRight"?1:-1);return;}
    if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
     const i=ORDER.indexOf(active),next=ORDER[(i+(e.key==="ArrowRight"?1:ORDER.length-1))%ORDER.length];
     auto=false;$("auto-theme").setAttribute("aria-pressed","false");setScene(next);
    }
   });
+  const soundButton=$("sound-toggle");
+  if(soundButton){
+   const syncSound=()=>{const s=audio.state();soundButton.setAttribute("aria-pressed",String(s.enabled));soundButton.textContent=s.enabled?"SOUND ON":"SOUND OFF";};
+   syncSound();
+   soundButton.addEventListener("click",()=>{audio.unlock();audio.toggle();syncSound();if(audio.state().enabled)audio.tick();});
+  }
+  const prevButton=$("work-card-prev"),nextButton=$("work-card-next");
+  if(prevButton)prevButton.addEventListener("click",()=>navigateWork(-1));
+  if(nextButton)nextButton.addEventListener("click",()=>navigateWork(1));
   $("work-card-close").addEventListener("click",closeWorkCard);
   $("work-card-backdrop").addEventListener("click",e=>{if(e.target===$("work-card-backdrop"))closeWorkCard();});
   setInterval(()=>{if(auto){const id=selectTheme(new Date());if(id!==active)setScene(id);else if(THEMES[id].countdown)updateCopy(THEMES[id]);}},60000);

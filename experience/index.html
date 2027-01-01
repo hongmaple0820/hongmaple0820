@@ -21,6 +21,7 @@
     <header class="topbar">
       <a class="wordmark" href="https://hongmaple.top/" aria-label="HongMaple homepage"><span class="mark">H</span><span>HONGMAPLE <i> / DIGITAL WORLDS</i></span></a>
       <div class="top-actions">
+        <button id="sound-toggle" class="sound-button" type="button" aria-pressed="true">SOUND ON</button>
         <button id="works-button" class="works-button" type="button" aria-pressed="false">✦ WORKS</button>
         <span class="live"><span></span> LIVE SCENE</span>
       </div>
@@ -34,6 +35,7 @@
     </section>
     <div class="hint" id="hint" role="status" aria-live="polite"></div>
     <div class="work-tip" id="work-tip" hidden></div>
+    <div class="charge" id="charge" hidden aria-hidden="true"><i></i><span>×1.0</span></div>
     <nav class="theme-dock" aria-label="Choose a seasonal world">
       <span class="dock-label">WORLDS</span>
       <div id="theme-list" class="theme-list"></div>
@@ -49,6 +51,11 @@
         <p class="work-card-summary" id="work-card-summary"></p>
         <ul class="work-card-stats" id="work-card-stats"></ul>
         <div class="work-card-links" id="work-card-links"></div>
+        <div class="work-card-nav">
+          <button id="work-card-prev" type="button" aria-label="Previous project">← PREV</button>
+          <span id="work-card-index">1 / 7</span>
+          <button id="work-card-next" type="button" aria-label="Next project">NEXT →</button>
+        </div>
       </article>
     </div>
     <div class="fallback" id="fallback" hidden>

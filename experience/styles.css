@@ -13,12 +13,16 @@ body{overflow:hidden}
 .wordmark{display:flex;gap:12px;align-items:center;color:var(--paper);text-decoration:none;font-size:12px;letter-spacing:2.3px;font-weight:700}
 .wordmark i{font-style:normal;color:#aaa;font-weight:400}
 .mark{display:grid;place-items:center;width:32px;height:32px;border:1px solid rgba(232,128,93,.8);border-radius:50%;color:#e88765;font-family:Georgia,serif;font-size:20px}
-.live,.eyebrow,.dock-label,.auto-theme,.footnote,.actions button,.primary,.theme-button,.works-button,.hint,.work-tip,.work-card{font-family:"DM Mono",monospace;letter-spacing:1.2px}
+.live,.eyebrow,.dock-label,.auto-theme,.footnote,.actions button,.primary,.theme-button,.works-button,.sound-button,.hint,.work-tip,.work-card{font-family:"DM Mono",monospace;letter-spacing:1.2px}
 .live{font-size:10px;color:#d4d0c9}
 .live span{display:inline-block;width:6px;height:6px;border-radius:50%;background:#89b99b;margin-right:8px;box-shadow:0 0 12px #89b99b}
 .works-button{font-size:10px;color:#f0e7da;background:rgba(15,20,27,.42);border:1px solid rgba(255,255,255,.18);padding:9px 13px;border-radius:999px;cursor:pointer;transition:.2s}
 .works-button:hover{border-color:rgba(231,151,112,.85)}
 .works-button[aria-pressed=true]{color:#fff;border-color:#e59a78;background:rgba(198,95,70,.3)}
+.sound-button{font-size:9.5px;color:#f0e7da;background:rgba(15,20,27,.42);border:1px solid rgba(255,255,255,.18);padding:9px 12px;border-radius:999px;cursor:pointer;transition:.2s;white-space:nowrap}
+.sound-button:hover{border-color:rgba(231,151,112,.85)}
+.sound-button[aria-pressed=true]{color:#ffe4c4;border-color:rgba(231,151,112,.6)}
+.sound-button[aria-pressed=false]{color:#8f8a84;border-color:rgba(255,255,255,.1)}
 .hero-copy{left:clamp(24px,10vw,150px);top:50%;transform:translateY(-49%);max-width:540px}
 .eyebrow{font-size:10px;letter-spacing:2.6px;color:#e59a78;margin:0 0 22px}
 .hero-copy h1{font-size:clamp(48px,7.5vw,100px);line-height:.99;letter-spacing:-5px;font-weight:500;margin:0 0 24px}
@@ -43,6 +47,9 @@ body{overflow:hidden}
 .hint{position:absolute;z-index:3;left:50%;bottom:124px;transform:translateX(-50%);max-width:calc(100% - 40px);padding:9px 16px;background:rgba(9,13,19,.6);border:1px solid rgba(255,255,255,.16);border-radius:999px;font-size:9px;letter-spacing:1.3px;color:#f0e7da;text-align:center;opacity:0;transition:opacity .55s ease;pointer-events:none;backdrop-filter:blur(8px)}
 .hint.show{opacity:1}
 .work-tip{position:absolute;z-index:5;left:0;top:0;padding:7px 12px;background:rgba(10,14,20,.85);border:1px solid rgba(255,255,255,.18);border-radius:8px;font-size:9.5px;letter-spacing:1px;color:#f3ede2;pointer-events:none;white-space:nowrap;max-width:min(360px,80vw);overflow:hidden;text-overflow:ellipsis}
+.charge{position:absolute;z-index:4;left:0;top:0;width:60px;height:60px;margin:-30px 0 0 -30px;pointer-events:none;text-align:center}
+.charge i{display:block;width:56px;height:56px;margin:0 auto;border-radius:50%;background:conic-gradient(#ffcf8a calc(var(--p,0)*360deg),rgba(255,255,255,.16) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));filter:drop-shadow(0 0 8px rgba(255,190,110,.6))}
+.charge span{display:block;margin-top:5px;font:9px "DM Mono",monospace;letter-spacing:1.2px;color:#ffe2b8;text-shadow:0 2px 10px rgba(0,0,0,.85)}
 .work-card-backdrop{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:22px;background:rgba(5,8,12,.64);backdrop-filter:blur(10px);opacity:0;transition:opacity .28s ease}
 .work-card-backdrop.open{opacity:1}
 .work-card{position:relative;width:min(580px,100%);max-height:calc(100svh - 48px);overflow:auto;background:linear-gradient(160deg,rgba(27,29,38,.97),rgba(14,17,24,.98));border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:36px 36px 30px;box-shadow:0 30px 80px rgba(0,0,0,.55);transform:translateY(14px) scale(.98);transition:transform .3s ease}
@@ -60,6 +67,10 @@ body{overflow:hidden}
 .work-card-links a:hover{border-color:#e59a78;color:#fff}
 .work-card-links a.primary-link{background:#c65f46;border-color:transparent;color:#fff}
 .work-card-links a.primary-link:hover{background:#df7958}
+.work-card-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 0;padding-top:18px;border-top:1px solid rgba(255,255,255,.1)}
+.work-card-nav button{background:transparent;border:1px solid rgba(255,255,255,.18);color:#d8d2c9;border-radius:999px;padding:9px 14px;font:9px "DM Mono",monospace;letter-spacing:1.2px;cursor:pointer;transition:.2s}
+.work-card-nav button:hover{border-color:#e59a78;color:#fff}
+.work-card-nav span{font:9px "DM Mono",monospace;letter-spacing:1.4px;color:#98928b}
 .fallback{position:absolute;inset:0;z-index:4;background:radial-gradient(ellipse at 70% 40%,#4b3030,#111820 70%);display:grid;place-items:center;padding:24px}
 .fallback-panel{max-width:560px}
 .fallback h1{font-size:clamp(44px,8vw,80px);font-weight:500;line-height:1.05}
@@ -72,8 +83,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #f0b18b;outline-offset:4p
   .top-actions{gap:10px}
   .wordmark{font-size:10px;letter-spacing:1.4px}
   .wordmark i{display:none}
-  .works-button{font-size:8px;padding:7px 10px}
-  .live{font-size:7.5px}
+  .works-button,.sound-button{font-size:8px;padding:7px 9px}
+  .live{display:none}
   .hero-copy{left:20px;right:20px;top:76px;transform:none;max-width:none}
   .eyebrow{font-size:8.5px;letter-spacing:2.1px;margin:0 0 10px}
   .hero-copy h1{font-size:clamp(40px,11.6vw,58px);letter-spacing:-2.6px;line-height:.98;margin:0 0 12px}

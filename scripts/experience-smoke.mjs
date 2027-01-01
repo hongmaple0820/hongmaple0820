@@ -66,6 +66,30 @@ try{
     await page.mouse.click(1040,300);await page.waitForTimeout(600);
     const poke=await page.evaluate(()=>({pokes:Number(document.body.dataset.userPokes||0),userBursts:Number(document.body.dataset.userBursts||0),bursts:Number(document.body.dataset.fireworkBursts||0)}));
     if(poke.pokes<1||poke.userBursts<1||poke.bursts<=burstsBefore)throw new Error("clicking the sky did not launch a firework: "+JSON.stringify({burstsBefore,poke}));
+    const sound=await page.evaluate(()=>window.__hm&&window.__hm.sound());
+    if(!sound||!sound.unlocked||!sound.enabled)throw new Error("sound engine did not unlock after the first gesture: "+JSON.stringify(sound));
+    // Press-and-hold charges the shell; releasing launches a stronger burst.
+    const burstsBeforeCharge=poke.bursts;
+    await page.mouse.move(1000,330);await page.mouse.down();await page.waitForTimeout(820);
+    const chargeLevel=await page.evaluate(()=>({charge:Number(document.body.dataset.charge||0),ringVisible:!document.querySelector("#charge").hidden}));
+    await page.mouse.up();await page.waitForTimeout(650);
+    const charged=await page.evaluate(()=>({power:Number(document.body.dataset.burstPower||0),userBursts:Number(document.body.dataset.userBursts||0),bursts:Number(document.body.dataset.fireworkBursts||0)}));
+    if(!(chargeLevel.charge>1.6)||!chargeLevel.ringVisible)throw new Error("holding the pointer did not charge the shell: "+JSON.stringify(chargeLevel));
+    if(!(charged.power>=1.6)||charged.bursts<=burstsBeforeCharge||charged.userBursts<poke.userBursts+1)throw new Error("charged release did not launch a stronger firework: "+JSON.stringify({burstsBeforeCharge,charged}));
+    // Mute toggle flips aria-pressed and the engine state, then restores it.
+    await page.locator("#sound-toggle").click();await page.waitForTimeout(180);
+    const muted=await page.evaluate(()=>({pressed:document.querySelector("#sound-toggle").getAttribute("aria-pressed"),enabled:window.__hm.sound().enabled}));
+    if(muted.pressed!=="false"||muted.enabled)throw new Error("sound toggle did not mute the scene: "+JSON.stringify(muted));
+    await page.locator("#sound-toggle").click();await page.waitForTimeout(180);
+    const unmuted=await page.evaluate(()=>({pressed:document.querySelector("#sound-toggle").getAttribute("aria-pressed"),enabled:window.__hm.sound().enabled}));
+    if(unmuted.pressed!=="true"||!unmuted.enabled)throw new Error("sound toggle did not restore sound: "+JSON.stringify(unmuted));
+   }
+   if(viewport.name==="desktop"&&theme==="christmas"){
+    const gift=await page.evaluate(()=>window.__hm&&window.__hm.project("gift"));
+    if(!gift)throw new Error("christmas gift projection missing");
+    await page.mouse.click(gift.x,gift.y);await page.waitForTimeout(600);
+    const popped=await page.evaluate(()=>({giftOpens:Number(document.body.dataset.giftOpens||0),pokes:Number(document.body.dataset.userPokes||0)}));
+    if(popped.giftOpens<1||popped.pokes<1)throw new Error("clicking a gift box did not pop it: "+JSON.stringify({gift,popped}));
    }
    if(viewport.name==="desktop"&&theme==="maple"){
     const target=await page.evaluate(()=>window.__hm&&window.__hm.project("tree"));
@@ -84,6 +108,12 @@ try{
      await page.mouse.click(node.x,node.y);await page.waitForTimeout(500);
      const card=await page.evaluate(()=>({hidden:document.querySelector("#work-card-backdrop").hidden,title:document.querySelector("#work-card-title").textContent,active:document.body.dataset.activeWork||""}));
      if(card.hidden||card.title!=="SCALE Engine"||card.active!=="scale-engine")throw new Error("clicking a works star did not open its card: "+JSON.stringify(card));
+     await page.locator("#work-card-next").click();await page.waitForTimeout(420);
+     const nextCard=await page.evaluate(()=>({title:document.querySelector("#work-card-title").textContent,active:document.body.dataset.activeWork||"",index:document.querySelector("#work-card-index").textContent}));
+     if(nextCard.active==="scale-engine"||!nextCard.index.startsWith("2 / 7"))throw new Error("next button did not advance the project card: "+JSON.stringify(nextCard));
+     await page.keyboard.press("ArrowLeft");await page.waitForTimeout(380);
+     const backCard=await page.evaluate(()=>({active:document.body.dataset.activeWork||"",hidden:document.querySelector("#work-card-backdrop").hidden}));
+     if(backCard.hidden||backCard.active!=="scale-engine")throw new Error("ArrowLeft did not return to the previous project: "+JSON.stringify(backCard));
      await page.keyboard.press("Escape");await page.waitForTimeout(350);
      const closed=await page.evaluate(()=>({hidden:document.querySelector("#work-card-backdrop").hidden,active:document.body.dataset.activeWork||""}));
      if(!closed.hidden||closed.active)throw new Error("Escape did not close the project card: "+JSON.stringify(closed));
@@ -103,4 +133,4 @@ try{
  await new Promise(resolveClose=>server.close(resolveClose));
 }
 if(failures.length)throw new Error(failures.join("\n"));
-console.log(JSON.stringify({status:"passed",themes:themes.length,viewports:["desktop","mobile"],screenshots:themes.length*2,interactions:["orbit-drag","wheel-zoom","click-firework","shake-maple","hover-works-star","open-project-card","close-card-escape"],output:"artifacts/experience-smoke"},null,2));
+console.log(JSON.stringify({status:"passed",themes:themes.length,viewports:["desktop","mobile"],screenshots:themes.length*2,interactions:["orbit-drag","wheel-zoom","click-firework","sound-unlock","charge-firework","sound-toggle","shake-maple","pop-gift","hover-works-star","open-project-card","next-project-card","prev-project-arrow","close-card-escape"],output:"artifacts/experience-smoke"},null,2));
