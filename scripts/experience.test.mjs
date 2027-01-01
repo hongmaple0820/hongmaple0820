@@ -328,3 +328,99 @@ test("v4 upgrades the stage to a cinematic three-point lighting rig with volumet
  assert.match(css,/\.boot\.done\{opacity:0\}/);
  assert.match(css,/\.scene-fade\.on\{/);
 });
+
+/* ---- v5: 3D globe world, immersive soundscape, voice guide, interactive README ---- */
+
+test("v5 adds the hand-turned 3D globe world with seven city beacons and arc pulses", async()=>{
+ const globeData=await readFile(new URL("../experience/globe-data.mjs",import.meta.url),"utf8");
+ assert.match(js,/import \{ CONTINENTS, CITY_LIGHTS \} from "\.\/globe-data\.mjs"/);
+ assert.match(globeData,/export const CONTINENTS\s*=/);
+ assert.match(globeData,/export const CITY_LIGHTS\s*=/);
+ assert.match(js,/globe:\{label:"地球仪"/);
+ assert.match(js,/const WORLD_ORDER=\["maple","globe","newyear"/);
+ assert.match(js,/function createGlobeTextures\(\)/);
+ assert.match(js,/function addGlobe\(t\)/);
+ assert.match(js,/function updateGlobe\(dt,time\)/);
+ assert.match(js,/const GLOBE_CITIES=\[/);
+ const cities=js.match(/const GLOBE_CITIES=\[([\s\S]*?)\];/)[1];
+ assert.equal((cities.match(/workId:/g)||[]).length,7,"seven cities are wired to seven works");
+ for(const id of WORKS.map(w=>w.id))assert.ok(cities.includes('workId:"'+id+'"'),"globe city missing for "+id);
+ assert.match(js,/emissiveMap:textures\.night/);
+ assert.match(js,/uPower:\{value:2\.7\}/);
+ assert.match(js,/new THREE\.QuadraticBezierCurve3\(hqVec\.clone\(\),mid,end\)/);
+ assert.match(js,/if\(t\.kind!=="globe"\)makeGround\(t\);else addBeams\(t\)/);
+ assert.match(js,/else if\(t\.kind==="globe"\)addGlobe\(t\)/);
+ assert.match(js,/if\(active==="works"\|\|active==="globe"\)updateHover\(e\.clientX,e\.clientY\)/);
+ assert.match(js,/bump\("globePicks"\)/);
+ assert.match(js,/bump\("globePings"\)/);
+ assert.match(js,/audio\.sonar\(clamp\(hitPoint\.x\/8,-\.9,\.9\)\)/);
+ assert.match(js,/dataset\.globeMarkers=String\(markers\.length\)/);
+ assert.match(js,/dataset\.globeTicks=/);
+ assert.match(js,/globeState\.textures/);
+});
+
+test("v5 ships the voice guide panel, engine and bilingual narration wiring", async()=>{
+ const voice=await readFile(new URL("../experience/voice.mjs",import.meta.url),"utf8");
+ const briefing=await readFile(new URL("../experience/briefing-data.mjs",import.meta.url),"utf8");
+ assert.match(js,/import \{ BRIEFING_CHAPTERS, ALL_CHAPTER_ID, chapterById, labelOf, subOf \} from "\.\/briefing-data\.mjs"/);
+ assert.match(js,/import \{ createVoiceGuide \} from "\.\/voice\.mjs"/);
+ assert.match(js,/voice=createVoiceGuide\(\{getLang:\(\)=>lang,onState:onVoiceState,onError:onVoiceError\}\)/);
+ assert.match(js,/buildVoiceUi\(\)/);
+ assert.match(js,/function toggleVoicePanel/);
+ assert.match(js,/audio\.duck\(\.2\)/);
+ assert.match(js,/audio\.unduck\(\)/);
+ assert.match(js,/document\.body\.dataset\.voiceState=s\.status/);
+ assert.match(js,/if\(voice&&voice\.getState\(\)\.speaking\)voice\.stop\(\)/);
+ assert.match(js,/voice\(\)\{return voice\?voice\.getState\(\):null;\}/);
+ assert.match(html,/id="voice-toggle"/);
+ assert.match(html,/id="voice-panel"/);
+ assert.match(html,/id="voice-chapters"/);
+ assert.match(html,/id="voice-play"/);
+ assert.match(html,/id="voice-stop"/);
+ assert.match(html,/id="voice-subtitle"/);
+ assert.match(html,/id="voice-progress-bar"/);
+ assert.match(css,/\.voice-panel\{/);
+ assert.match(css,/\.voice-button\{/);
+ assert.match(css,/@keyframes voiceBar/);
+ assert.match(css,/\.wordmark>span:last-child\{display:none\}/,"mobile top bar hides the wordmark text so the voice button never overlaps it");
+ assert.match(voice,/splitSpeechChunks/);
+ assert.match(voice,/pickVoiceFrom/);
+ assert.match(voice,/2400/);
+ assert.match(briefing,/2026 年度总结/);
+ assert.match(briefing,/2027 年展望/);
+ assert.match(briefing,/做过的项目/);
+ assert.match(briefing,/textEn:/);
+ assert.match(js,/voice:"语音导览"/);
+ assert.match(js,/voiceTitle:"Listen to HongMaple"/);
+});
+
+test("v5 replaces the soundscape with layered world ambiences and a sonar ping", async()=>{
+ const audio=await readFile(new URL("../experience/audio.mjs",import.meta.url),"utf8");
+ assert.match(audio,/const AMBIENCE=/);
+ assert.match(audio,/createConvolver\(\)/);
+ assert.match(audio,/createBufferSource\(\)/);
+ assert.match(audio,/function layerNoise/);
+ assert.match(audio,/function layerPad/);
+ assert.match(audio,/function sonar/);
+ assert.match(audio,/function setScene/);
+ assert.match(audio,/function duck\(/);
+ assert.match(audio,/function unduck\(/);
+ for(const key of ["maple","newyear","christmas","spring","lantern","mayday","dragonboat","midautumn","national","works","globe"])assert.ok(audio.includes(key+":"),"ambience missing for "+key);
+ assert.match(js,/audio\.setScene\(id\)/);
+ assert.match(js,/sound\(\)\{return audio\.state\(\);\}/);
+});
+
+test("README v5 is interactive, bilingual-friendly and no longer relies on the broken stats service", async()=>{
+ assert.match(readme,/## 3D 互动世界/);
+ assert.match(readme,/\.\/assets\/stage-globe\.svg/);
+ assert.match(readme,/\.\/assets\/stage-voice\.svg/);
+ assert.match(readme,/\.\/assets\/star-map\.svg/);
+ assert.match(readme,/\.\/assets\/stats-profile\.svg/);
+ assert.match(readme,/\.\/assets\/stats-languages\.svg/);
+ assert.doesNotMatch(readme,/github-readme-stats\.vercel\.app/);
+ assert.ok((readme.match(/<details>/g)||[]).length>=2,"README offers collapsible interactive guides");
+ assert.ok(readme.includes("https://hongmaple0820.github.io/hongmaple0820/?theme=globe&lang=zh"));
+ assert.ok(readme.includes("语音导览"));
+ assert.ok(readme.includes("2026 年度总结")&&readme.includes("2027 年展望")&&readme.includes("做过的项目"));
+ for(const f of ["stage-globe.svg","stage-voice.svg","star-map.svg","stats-profile.svg","stats-languages.svg"])assert.ok(existsSync(new URL("../assets/"+f,import.meta.url)),f+" exists");
+});

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#10151d">
-  <meta name="description" content="鸿枫 HongMaple 四季 3D 交互世界 —— 拖拽旋转、滚轮缩放、点击场景释放烟花与彩蛋，中英双语，本地 Three.js 渲染。">
+  <meta name="description" content="鸿枫 HongMaple 四季 3D 交互世界 —— 可拖拽转动的 3D 地球仪、作品星图、烟花、枫树与语音导览，中英双语，本地 Three.js 渲染。">
   <title>鸿枫 HongMaple · 四季 3D 交互世界</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23c65f46'/%3E%3Ctext x='16' y='22' font-size='18' font-family='Georgia' text-anchor='middle' fill='%23fff'%3EH%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="./styles.css">
@@ -21,6 +21,7 @@
     <header class="topbar">
       <a class="wordmark" href="https://hongmaple.top/" aria-label="鸿枫官网 HongMaple homepage"><span class="mark">H</span><span>HONGMAPLE <i> / 数字世界</i></span></a>
       <div class="top-actions">
+        <button id="voice-toggle" class="voice-button" type="button" aria-pressed="false" aria-expanded="false" aria-controls="voice-panel"><i class="voice-dot" aria-hidden="true"></i><span id="voice-toggle-label">语音导览</span></button>
         <button id="lang-toggle" class="lang-button" type="button" aria-label="切换语言 Switch language" aria-pressed="false">EN</button>
         <button id="sound-toggle" class="sound-button" type="button" aria-pressed="true">SOUND ON</button>
         <button id="works-button" class="works-button" type="button" aria-pressed="false">✦ WORKS</button>
@@ -43,6 +44,30 @@
       <button id="auto-theme" class="auto-theme" type="button" aria-pressed="true">自动</button>
     </nav>
     <footer class="footnote"><span id="scene-status">3D 场景 · 正在点亮</span><span id="interaction-hint">拖拽 · 滚轮 · 点击</span></footer>
+    <section class="voice-panel" id="voice-panel" hidden aria-label="语音导览 Voice guide">
+      <header class="voice-head">
+        <div>
+          <p class="voice-kicker" id="voice-kicker">VOICE GUIDE · 语音导览</p>
+          <h2 id="voice-title">听鸿枫讲一讲</h2>
+        </div>
+        <button class="voice-close" id="voice-close" type="button" aria-label="关闭语音导览">×</button>
+      </header>
+      <div class="voice-now" id="voice-now" aria-live="polite">
+        <div class="voice-wave" id="voice-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="voice-now-copy">
+          <p class="voice-now-label" id="voice-now-label">准备就绪</p>
+          <p class="voice-subtitle" id="voice-subtitle">2026 年度总结 · 2027 年展望 · 一起做过的项目</p>
+          <div class="voice-progress" aria-hidden="true"><i id="voice-progress-bar"></i></div>
+          <p class="voice-count" id="voice-count"></p>
+        </div>
+      </div>
+      <div class="voice-chapters" id="voice-chapters"></div>
+      <div class="voice-controls">
+        <button class="voice-play" id="voice-play" type="button">▶ 播放全部</button>
+        <button class="voice-ghost" id="voice-stop" type="button" hidden>停止</button>
+      </div>
+      <p class="voice-note" id="voice-note">由浏览器本地语音合成朗读 · 音色与语速随系统自动选择</p>
+    </section>
     <div class="work-card-backdrop" id="work-card-backdrop" hidden>
       <article class="work-card" id="work-card" role="dialog" aria-modal="true" aria-labelledby="work-card-title">
         <button class="work-card-close" id="work-card-close" type="button" aria-label="关闭作品卡片">×</button>

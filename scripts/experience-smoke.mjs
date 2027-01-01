@@ -6,7 +6,7 @@ import { mkdir } from "node:fs/promises";
 
 const root=resolve("experience");
 const out=resolve("artifacts/experience-smoke");
-const themes=["maple","newyear","christmas","spring","lantern","mayday","dragonboat","midautumn","national","works"];
+const themes=["maple","globe","newyear","christmas","spring","lantern","mayday","dragonboat","midautumn","national","works"];
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".mjs":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8"};
 const server=createServer(async(req,res)=>{
  try{
@@ -25,18 +25,54 @@ const failures=[];
 try{
  for(const viewport of [{name:"desktop",width:1440,height:900},{name:"mobile",width:390,height:844}]){
   const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:1});
+  if(viewport.name==="desktop"){
+   // Deterministic Web Speech stub for headless CI: drives the real voice.mjs state machine
+   // (chunk queue, pause/resume, stop, ducking) without depending on OS voice packs.
+   await page.addInitScript(()=>{
+    const voices=[
+     {name:"Microsoft Xiaoxiao Online (Natural) - Chinese (Simplified)",lang:"zh-CN",localService:false},
+     {name:"Microsoft Huihui - Chinese (Simplified, PRC)",lang:"zh-CN",localService:true},
+     {name:"Mock English",lang:"en-US",localService:true}
+    ];
+    let timer=0,current=null;
+    const synth={
+     speaking:false,pending:false,paused:false,
+     getVoices:()=>voices,
+     addEventListener(){},removeEventListener(){},
+     cancel(){if(timer){clearTimeout(timer);timer=0;}current=null;synth.speaking=false;},
+     pause(){},resume(){},
+     speak(u){
+      current=u;synth.speaking=true;
+      timer=setTimeout(()=>{
+       if(current!==u)return;
+       if(u.onstart)u.onstart();
+       timer=setTimeout(()=>{
+        if(current!==u)return;
+        current=null;synth.speaking=false;
+        if(u.onend)u.onend();
+       },520);
+      },30);
+     }
+    };
+    Object.defineProperty(window,"speechSynthesis",{value:synth,configurable:true});
+    window.SpeechSynthesisUtterance=function(text){this.text=text;this.lang="";this.rate=1;this.pitch=1;this.volume=1;};
+   });
+  }
   const requests=[];
   page.setDefaultTimeout(25000);
-  page.on("pageerror",error=>failures.push(viewport.name+" pageerror: "+error.message));
-  page.on("console",message=>{if(message.type()==="error")failures.push(viewport.name+" console: "+message.text());});
+  page.on("pageerror",error=>failures.push(viewport.name+"/"+page.__theme+" pageerror: "+(error.stack||error.message)));
+  page.on("console",message=>{if(message.type()==="error")failures.push(viewport.name+"/"+page.__theme+" console: "+message.text());});
   page.on("request",request=>requests.push(request.url()));
+  page.__theme="boot";
   for(const theme of themes){
+   page.__theme=theme;
    const url="http://127.0.0.1:4178/?theme="+theme;
    await page.goto(url,{waitUntil:"domcontentloaded",timeout:30000});
    await page.waitForFunction(()=>document.body.dataset.sceneReady==="true"||document.body.dataset.sceneReady==="fallback");
    await page.waitForFunction(()=>document.querySelector("#boot").hidden===true,null,{timeout:5000});
    if(theme==="newyear")await page.waitForFunction(()=>Number(document.body.dataset.fireworkBursts||0)>0,null,{timeout:10000});
    if(theme==="newyear")await page.waitForTimeout(1400);
+   if(theme==="globe")await page.waitForFunction(()=>Number(document.body.dataset.globeTicks||0)>3&&Number(document.body.dataset.globeMarkers||0)===7,null,{timeout:10000});
    if(theme==="dragonboat")await page.waitForFunction(()=>Number(document.body.dataset.waterTicks||0)>3,null,{timeout:10000});
    if(theme==="national")await page.waitForFunction(()=>Number(document.body.dataset.flagTicks||0)>3,null,{timeout:10000});
    if(theme==="midautumn")await page.waitForFunction(()=>Number(document.body.dataset.driftTicks||0)>3,null,{timeout:10000});
@@ -61,6 +97,74 @@ try{
    if(requests.some(u=>/jsdelivr|unpkg|cdnjs|fonts\.googleapis/.test(u)))throw new Error("external CDN request leaked: "+requests.filter(u=>/jsdelivr|unpkg|cdnjs|fonts\.googleapis/.test(u)).join(", "));
    await page.screenshot({path:resolve(out,viewport.name+"-"+theme+".png"),animations:"disabled"});
 
+   if(viewport.name==="mobile"&&theme==="globe"){
+    const bar=await page.evaluate(()=>{
+     const mark=document.querySelector(".wordmark .mark").getBoundingClientRect();
+     const voice=document.querySelector("#voice-toggle").getBoundingClientRect();
+     return {gap:voice.left-mark.right,overflow:document.documentElement.scrollWidth>innerWidth+1};
+    });
+    if(bar.gap<4||bar.overflow)throw new Error("mobile top bar overlaps or overflows with the voice button: "+JSON.stringify(bar));
+   }
+
+   if(viewport.name==="desktop"&&theme==="globe"){
+    const before=await page.evaluate(()=>({yaw:Number(document.body.dataset.camYaw),dist:Number(document.body.dataset.camDist),markers:Number(document.body.dataset.globeMarkers||0)}));
+    if(before.markers!==7)throw new Error("globe world did not register seven city beacons: "+JSON.stringify(before));
+    // Hover & click a front-facing city beacon (before dragging so East Asia still faces the camera).
+    const node=await page.evaluate(()=>window.__hm.project("memloom"));
+    if(!node)throw new Error("globe beacon projection missing");
+    await page.mouse.move(node.x-6,node.y-4);await page.mouse.move(node.x,node.y,{steps:3});await page.waitForTimeout(180);
+    const hover=await page.evaluate(()=>({hovered:window.__hm.state().hovered,tipHidden:document.querySelector("#work-tip").hidden,tip:document.querySelector("#work-tip").textContent,markers:window.__hm.state().globeMarkers}));
+    if(!hover.hovered||!hover.markers.includes(hover.hovered)||hover.tipHidden||!hover.tip.includes(" · ")||!/(北京|杭州|深圳|上海|成都|武汉|广州)/.test(hover.tip))throw new Error("hovering a globe beacon did not show work + city: "+JSON.stringify({node,hover}));
+    await page.mouse.click(node.x,node.y);await page.waitForTimeout(500);
+    const card=await page.evaluate(()=>({hidden:document.querySelector("#work-card-backdrop").hidden,active:document.body.dataset.activeWork||"",title:document.querySelector("#work-card-title").textContent}));
+    if(card.hidden||!hover.markers.includes(card.active)||!card.title.trim())throw new Error("clicking a globe beacon did not open its project card: "+JSON.stringify({hover:hover.hovered,card}));
+    await page.keyboard.press("Escape");await page.waitForTimeout(350);
+    const beforePing=await page.evaluate(()=>Number(document.body.dataset.globePings||0));
+    await page.mouse.click(1280,770);await page.waitForTimeout(450);
+    const ping=await page.evaluate(()=>({pings:Number(document.body.dataset.globePings||0),pokes:Number(document.body.dataset.userPokes||0)}));
+    if(ping.pings<=beforePing||ping.pokes<1)throw new Error("clicking open water on the globe did not sonar-ping: "+JSON.stringify({beforePing,ping}));
+    const globeSound=await page.evaluate(()=>window.__hm.sound());
+    if(!globeSound.unlocked||!globeSound.enabled||!globeSound.ambient||globeSound.scene!=="globe")throw new Error("globe ambience did not start after the first gesture: "+JSON.stringify(globeSound));
+    // Drag to turn the globe and wheel to zoom.
+    await page.mouse.move(860,470);await page.mouse.down();await page.mouse.move(1030,500,{steps:10});await page.mouse.up();await page.waitForTimeout(520);
+    const afterDrag=await page.evaluate(()=>({yaw:Number(document.body.dataset.camYaw),dist:Number(document.body.dataset.camDist)}));
+    if(Math.abs(afterDrag.yaw-before.yaw)<.08)throw new Error("drag did not orbit the globe world: "+JSON.stringify({before,afterDrag}));
+    await page.mouse.move(900,460);await page.mouse.wheel(0,-500);await page.waitForTimeout(600);
+    const afterZoom=await page.evaluate(()=>Number(document.body.dataset.camDist));
+    if(!(afterZoom<afterDrag.dist-.4))throw new Error("wheel did not zoom the globe: "+JSON.stringify({afterDrag,afterZoom}));
+    // Voice guide: open panel → chapter play → pause → resume → stop → play all → Escape.
+    await page.locator("#voice-toggle").click();await page.waitForTimeout(360);
+    const panel=await page.evaluate(()=>({open:!document.querySelector("#voice-panel").hidden&&document.querySelector("#voice-panel").classList.contains("open"),chapters:document.querySelectorAll(".voice-chapter").length,expanded:document.querySelector("#voice-toggle").getAttribute("aria-expanded"),supported:window.__hm.voice().supported}));
+    if(!panel.open||panel.chapters!==3||panel.expanded!=="true"||!panel.supported)throw new Error("voice panel did not open with three chapters: "+JSON.stringify(panel));
+    await page.locator('.voice-chapter[data-chapter="summary2026"]').click();
+    await page.waitForFunction(()=>document.body.dataset.voiceState==="playing",null,{timeout:5000});
+    await page.waitForTimeout(280);
+    const playing=await page.evaluate(()=>({state:window.__hm.voice(),label:document.querySelector("#voice-now-label").textContent,subtitle:document.querySelector("#voice-subtitle").textContent,btn:document.querySelector("#voice-toggle-label").textContent,ducked:window.__hm.sound().ducked,chapter:document.body.dataset.voiceChapter,pressed:document.querySelector('.voice-chapter[data-chapter="summary2026"]').getAttribute("aria-pressed"),voiceBtn:document.querySelector("#voice-toggle").className}));
+    if(playing.state.status!=="playing"||playing.state.chapterId!=="summary2026"||playing.state.lang!=="zh-CN"||!playing.subtitle.trim()||!playing.label.includes("2026 年度总结")||!playing.ducked||playing.pressed!=="true"||playing.btn!=="播报中"||!playing.voiceBtn.includes("speaking"))throw new Error("voice narration did not start correctly: "+JSON.stringify(playing));
+    const chapterTotal=playing.state.total;
+    await page.locator("#voice-play").click();
+    await page.waitForFunction(()=>document.body.dataset.voiceState==="paused",null,{timeout:5000});
+    const paused=await page.evaluate(()=>({state:window.__hm.voice(),play:document.querySelector("#voice-play").textContent,cls:document.querySelector("#voice-panel").className}));
+    if(!paused.state.paused||paused.state.status!=="paused"||paused.play!=="继续播放"||!paused.cls.includes("paused"))throw new Error("voice pause did not stick: "+JSON.stringify(paused));
+    await page.locator("#voice-play").click();
+    await page.waitForFunction(()=>document.body.dataset.voiceState==="playing",null,{timeout:5000});
+    await page.waitForTimeout(180);
+    await page.locator("#voice-stop").click();
+    await page.waitForFunction(()=>document.body.dataset.voiceState==="idle",null,{timeout:5000});
+    const stopped=await page.evaluate(()=>({state:window.__hm.voice(),subtitle:document.querySelector("#voice-subtitle").textContent,ducked:window.__hm.sound().ducked,stopHidden:document.querySelector("#voice-stop").hidden,btn:document.querySelector("#voice-toggle-label").textContent}));
+    if(stopped.state.status!=="idle"||stopped.state.speaking||stopped.ducked||!stopped.stopHidden||stopped.btn!=="语音导览")throw new Error("voice stop did not reset the guide: "+JSON.stringify(stopped));
+    await page.locator("#voice-play").click();
+    await page.waitForFunction(()=>document.body.dataset.voiceState==="playing",null,{timeout:5000});
+    await page.waitForTimeout(200);
+    const allState=await page.evaluate(()=>window.__hm.voice());
+    if(allState.scope!=="all"||!(allState.total>chapterTotal))throw new Error("play-all did not queue every chapter: "+JSON.stringify({chapterTotal,allState}));
+    await page.locator("#voice-stop").click();
+    await page.waitForFunction(()=>document.body.dataset.voiceState==="idle",null,{timeout:5000});
+    await page.keyboard.press("Escape");await page.waitForTimeout(380);
+    const panelClosed=await page.evaluate(()=>document.querySelector("#voice-panel").hidden);
+    if(!panelClosed)throw new Error("Escape did not close the voice panel");
+   }
+
    if(viewport.name==="desktop"&&theme==="newyear"){
     const before=await page.evaluate(()=>({yaw:Number(document.body.dataset.camYaw),dist:Number(document.body.dataset.camDist)}));
     await page.mouse.move(980,520);await page.mouse.down();await page.mouse.move(1130,540,{steps:10});await page.mouse.up();
@@ -76,6 +180,7 @@ try{
     if(poke.pokes<1||poke.userBursts<1||poke.bursts<=burstsBefore)throw new Error("clicking the sky did not launch a firework: "+JSON.stringify({burstsBefore,poke}));
     const sound=await page.evaluate(()=>window.__hm&&window.__hm.sound());
     if(!sound||!sound.unlocked||!sound.enabled)throw new Error("sound engine did not unlock after the first gesture: "+JSON.stringify(sound));
+    if(!sound.ambient||sound.scene!=="newyear")throw new Error("newyear ambience did not engage: "+JSON.stringify(sound));
     // Press-and-hold charges the shell; releasing launches a stronger burst.
     const burstsBeforeCharge=poke.bursts;
     await page.mouse.move(1000,330);await page.mouse.down();await page.waitForTimeout(820);
@@ -151,4 +256,4 @@ try{
  await new Promise(resolveClose=>server.close(resolveClose));
 }
 if(failures.length)throw new Error(failures.join("\n"));
-console.log(JSON.stringify({status:"passed",themes:themes.length,viewports:["desktop","mobile"],screenshots:themes.length*2,interactions:["orbit-drag","wheel-zoom","click-firework","sound-unlock","charge-firework","sound-toggle","shake-maple","pop-gift","hover-works-star","open-project-card","next-project-card","prev-project-arrow","close-card-escape","language-toggle-zh-en-zh"],cinema:["local-three-module","boot-overlay-dismiss","three-point-lighting","volumetric-beams","shockwave-ring","burst-point-lights","wind-field"],output:"artifacts/experience-smoke"},null,2));
+console.log(JSON.stringify({status:"passed",themes:themes.length,viewports:["desktop","mobile"],screenshots:themes.length*2,interactions:["orbit-drag","wheel-zoom","click-firework","sound-unlock","charge-firework","sound-toggle","globe-drag","globe-zoom","globe-beacon-hover","globe-beacon-open","globe-ocean-sonar","voice-panel","voice-play","voice-pause","voice-resume","voice-stop","voice-play-all","voice-escape","shake-maple","pop-gift","hover-works-star","open-project-card","next-project-card","prev-project-arrow","close-card-escape","language-toggle-zh-en-zh"],cinema:["local-three-module","boot-overlay-dismiss","three-point-lighting","volumetric-beams","shockwave-ring","burst-point-lights","wind-field","3d-globe","voice-guide","adaptive-ambience"],output:"artifacts/experience-smoke"},null,2));

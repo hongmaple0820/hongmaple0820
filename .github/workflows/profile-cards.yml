@@ -1,0 +1,54 @@
+name: Update profile cards
+
+on:
+  schedule:
+    - cron: "37 19 * * *"
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - "scripts/profile-stats.mjs"
+      - "scripts/star-map.mjs"
+      - "scripts/stage-cards.mjs"
+      - "scripts/profile-stats.test.mjs"
+      - "scripts/star-map.test.mjs"
+      - "scripts/stage-cards.test.mjs"
+      - ".github/workflows/profile-cards.yml"
+
+concurrency:
+  group: profile-cards
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify README card renderers
+        run: node --test scripts/profile-stats.test.mjs scripts/star-map.test.mjs scripts/stage-cards.test.mjs
+      - name: Render self-hosted stats cards, works star map and stage cards
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node scripts/profile-stats.mjs
+          node scripts/star-map.mjs
+          node scripts/stage-cards.mjs
+      - name: Commit cards only when changed
+        run: |
+          files="assets/stats-profile.svg assets/stats-languages.svg assets/star-map.svg assets/stage-globe.svg assets/stage-voice.svg"
+          if git diff --quiet -- $files; then
+            echo "Profile cards are already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add $files
+          git commit -m "Update profile cards and works star map from real GitHub data"
+          git pull --rebase origin main
+          git push

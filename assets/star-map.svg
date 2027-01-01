@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+<title id="title">鸿枫作品星图 — 七颗星，同一片星轨：SCALE Engine、Memloom、MapleOS、Maple Skills、Magpie Plugin Pack、DSH Plugin Pack、MapleStrike</title>
+<desc id="desc">SCALE Engine：AI 编码治理 · 质量门禁与工作流；Memloom：零 SQLite 的分层认知与程序记忆操作系统；MapleOS：本地优先的跨端 AI Agent 工作站；Maple Skills：Agent 技能与工作流 Monorepo；Magpie Plugin Pack：Magpie · Web/IDE 多通道 + 原生桌面 HUD；DSH Plugin Pack：DSH · 六个零膨胀原生插件；MapleStrike：AI 原生 WebGL 战术竞技场。点击进入可拖拽旋转的 3D 作品星图。</desc>
+<defs>
+ <radialGradient id="sky" cx=".5" cy=".48" r=".75"><stop stop-color="#17233a"/><stop offset=".55" stop-color="#0d1526"/><stop offset="1" stop-color="#070b14"/></radialGradient>
+ <radialGradient id="neb1"><stop stop-color="#3d6fb8" stop-opacity=".34"/><stop offset="1" stop-color="#3d6fb8" stop-opacity="0"/></radialGradient>
+ <radialGradient id="neb2"><stop stop-color="#c56a45" stop-opacity=".24"/><stop offset="1" stop-color="#c56a45" stop-opacity="0"/></radialGradient>
+ <radialGradient id="neb3"><stop stop-color="#8a6ad4" stop-opacity=".22"/><stop offset="1" stop-color="#8a6ad4" stop-opacity="0"/></radialGradient>
+ <radialGradient id="core"><stop stop-color="#fff7e6" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd48a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd48a" stop-opacity="0"/></radialGradient>
+ <radialGradient id="starGlow"><stop stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="trail" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".95"/></linearGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient>
+ <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+ <clipPath id="frame"><rect width="1200" height="420" rx="24"/></clipPath>
+ <path id="orbitA" d="M 250 226 A 370 96 0 1 1 990 226 A 370 96 0 1 1 250 226 Z"/>
+ <path id="orbitB" d="M 353.6 226 A 266.4 69.12 0 1 1 886.4 226 A 266.4 69.12 0 1 1 353.6 226 Z"/>
+</defs>
+<style>
+ .tw{transform-box:fill-box;transform-origin:center;animation:tw 2.8s ease-in-out infinite;animation-delay:var(--d,0s)}@keyframes tw{0%,100%{opacity:.62;transform:scale(.92)}50%{opacity:1;transform:scale(1.1)}}
+ .halo{transform-box:fill-box;transform-origin:center;animation:halo 3.6s ease-in-out infinite;animation-delay:var(--d,0s)}@keyframes halo{0%,100%{opacity:.45;transform:scale(.82)}50%{opacity:.95;transform:scale(1.18)}}
+ .dash{animation:dash 5s linear infinite;animation-delay:var(--d,0s)}@keyframes dash{to{stroke-dashoffset:-48}}
+ .orbit{animation:orbit 28s linear infinite}@keyframes orbit{to{transform:rotate(360deg)}}
+ .pulse{animation:pulse 3.2s ease-in-out infinite}@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+ .shoot{animation:shoot 6.5s ease-in infinite}@keyframes shoot{0%,62%{opacity:0;transform:translate(-120px,-60px)}68%{opacity:1}84%{opacity:0;transform:translate(240px,120px)}100%{opacity:0}}
+ .blink{animation:blink 4.8s ease-in-out infinite}@keyframes blink{0%,100%{opacity:.55}50%{opacity:1}}
+ @media(prefers-reduced-motion:reduce){.tw,.halo,.dash,.orbit,.pulse,.shoot,.blink{animation:none}}
+</style>
+<rect width="1200" height="420" rx="24" fill="url(#sky)"/>
+<g clip-path="url(#frame)">
+ <ellipse cx="250" cy="120" rx="330" ry="190" fill="url(#neb1)"/>
+ <ellipse cx="980" cy="300" rx="300" ry="190" fill="url(#neb2)"/>
+ <ellipse cx="760" cy="70" rx="230" ry="130" fill="url(#neb3)"/>
+ <g fill="#fff"><circle class="blink" style="animation-delay:0.00s" cx="47" cy="31" r="0.55" opacity="0.25"/><circle class="blink" style="animation-delay:0.55s" cx="244" cy="114" r="0.90" opacity="0.37"/><circle class="blink" style="animation-delay:1.10s" cx="441" cy="197" r="1.25" opacity="0.49"/><circle class="blink" style="animation-delay:1.65s" cx="638" cy="280" r="0.55" opacity="0.61"/><circle class="blink" style="animation-delay:2.20s" cx="835" cy="363" r="0.90" opacity="0.73"/><circle class="blink" style="animation-delay:2.75s" cx="1032" cy="46" r="1.25" opacity="0.25"/><circle class="blink" style="animation-delay:3.30s" cx="49" cy="129" r="0.55" opacity="0.37"/><circle class="blink" style="animation-delay:3.85s" cx="246" cy="212" r="0.90" opacity="0.49"/><circle class="blink" style="animation-delay:4.40s" cx="443" cy="295" r="1.25" opacity="0.61"/><circle class="blink" style="animation-delay:0.00s" cx="640" cy="378" r="0.55" opacity="0.73"/><circle class="blink" style="animation-delay:0.55s" cx="837" cy="61" r="0.90" opacity="0.25"/><circle class="blink" style="animation-delay:1.10s" cx="1034" cy="144" r="1.25" opacity="0.37"/><circle class="blink" style="animation-delay:1.65s" cx="51" cy="227" r="0.55" opacity="0.49"/><circle class="blink" style="animation-delay:2.20s" cx="248" cy="310" r="0.90" opacity="0.61"/><circle class="blink" style="animation-delay:2.75s" cx="445" cy="393" r="1.25" opacity="0.73"/><circle class="blink" style="animation-delay:3.30s" cx="642" cy="76" r="0.55" opacity="0.25"/><circle class="blink" style="animation-delay:3.85s" cx="839" cy="159" r="0.90" opacity="0.37"/><circle class="blink" style="animation-delay:4.40s" cx="1036" cy="242" r="1.25" opacity="0.49"/><circle class="blink" style="animation-delay:0.00s" cx="53" cy="325" r="0.55" opacity="0.61"/><circle class="blink" style="animation-delay:0.55s" cx="250" cy="8" r="0.90" opacity="0.73"/><circle class="blink" style="animation-delay:1.10s" cx="447" cy="91" r="1.25" opacity="0.25"/><circle class="blink" style="animation-delay:1.65s" cx="644" cy="174" r="0.55" opacity="0.37"/><circle class="blink" style="animation-delay:2.20s" cx="841" cy="257" r="0.90" opacity="0.49"/><circle class="blink" style="animation-delay:2.75s" cx="1038" cy="340" r="1.25" opacity="0.61"/><circle class="blink" style="animation-delay:3.30s" cx="55" cy="23" r="0.55" opacity="0.73"/><circle class="blink" style="animation-delay:3.85s" cx="252" cy="106" r="0.90" opacity="0.25"/><circle class="blink" style="animation-delay:4.40s" cx="449" cy="189" r="1.25" opacity="0.37"/><circle class="blink" style="animation-delay:0.00s" cx="646" cy="272" r="0.55" opacity="0.49"/><circle class="blink" style="animation-delay:0.55s" cx="843" cy="355" r="0.90" opacity="0.61"/><circle class="blink" style="animation-delay:1.10s" cx="1040" cy="38" r="1.25" opacity="0.73"/><circle class="blink" style="animation-delay:1.65s" cx="57" cy="121" r="0.55" opacity="0.25"/><circle class="blink" style="animation-delay:2.20s" cx="254" cy="204" r="0.90" opacity="0.37"/><circle class="blink" style="animation-delay:2.75s" cx="451" cy="287" r="1.25" opacity="0.49"/><circle class="blink" style="animation-delay:3.30s" cx="648" cy="370" r="0.55" opacity="0.61"/><circle class="blink" style="animation-delay:3.85s" cx="845" cy="53" r="0.90" opacity="0.73"/><circle class="blink" style="animation-delay:4.40s" cx="1042" cy="136" r="1.25" opacity="0.25"/><circle class="blink" style="animation-delay:0.00s" cx="59" cy="219" r="0.55" opacity="0.37"/><circle class="blink" style="animation-delay:0.55s" cx="256" cy="302" r="0.90" opacity="0.49"/><circle class="blink" style="animation-delay:1.10s" cx="453" cy="385" r="1.25" opacity="0.61"/><circle class="blink" style="animation-delay:1.65s" cx="650" cy="68" r="0.55" opacity="0.73"/><circle class="blink" style="animation-delay:2.20s" cx="847" cy="151" r="0.90" opacity="0.25"/><circle class="blink" style="animation-delay:2.75s" cx="1044" cy="234" r="1.25" opacity="0.37"/><circle class="blink" style="animation-delay:3.30s" cx="61" cy="317" r="0.55" opacity="0.49"/><circle class="blink" style="animation-delay:3.85s" cx="258" cy="400" r="0.90" opacity="0.61"/><circle class="blink" style="animation-delay:4.40s" cx="455" cy="83" r="1.25" opacity="0.73"/><circle class="blink" style="animation-delay:0.00s" cx="652" cy="166" r="0.55" opacity="0.25"/><circle class="blink" style="animation-delay:0.55s" cx="849" cy="249" r="0.90" opacity="0.37"/><circle class="blink" style="animation-delay:1.10s" cx="1046" cy="332" r="1.25" opacity="0.49"/><circle class="blink" style="animation-delay:1.65s" cx="63" cy="15" r="0.55" opacity="0.61"/><circle class="blink" style="animation-delay:2.20s" cx="260" cy="98" r="0.90" opacity="0.73"/><circle class="blink" style="animation-delay:2.75s" cx="457" cy="181" r="1.25" opacity="0.25"/><circle class="blink" style="animation-delay:3.30s" cx="654" cy="264" r="0.55" opacity="0.37"/><circle class="blink" style="animation-delay:3.85s" cx="851" cy="347" r="0.90" opacity="0.49"/><circle class="blink" style="animation-delay:4.40s" cx="1048" cy="30" r="1.25" opacity="0.61"/><circle class="blink" style="animation-delay:0.00s" cx="65" cy="113" r="0.55" opacity="0.73"/><circle class="blink" style="animation-delay:0.55s" cx="262" cy="196" r="0.90" opacity="0.25"/><circle class="blink" style="animation-delay:1.10s" cx="459" cy="279" r="1.25" opacity="0.37"/><circle class="blink" style="animation-delay:1.65s" cx="656" cy="362" r="0.55" opacity="0.49"/><circle class="blink" style="animation-delay:2.20s" cx="853" cy="45" r="0.90" opacity="0.61"/><circle class="blink" style="animation-delay:2.75s" cx="1050" cy="128" r="1.25" opacity="0.73"/><circle class="blink" style="animation-delay:3.30s" cx="67" cy="211" r="0.55" opacity="0.25"/><circle class="blink" style="animation-delay:3.85s" cx="264" cy="294" r="0.90" opacity="0.37"/><circle class="blink" style="animation-delay:4.40s" cx="461" cy="377" r="1.25" opacity="0.49"/><circle class="blink" style="animation-delay:0.00s" cx="658" cy="60" r="0.55" opacity="0.61"/></g>
+ <g class="shoot"><path d="M-70 0 H0" stroke="url(#trail)" stroke-width="2.2" stroke-linecap="round"/><circle r="2.6" fill="#fff"/></g>
+ <ellipse cx="620" cy="226" rx="404" ry="124" fill="none" stroke="#8fb4ff" stroke-opacity=".12" stroke-width="1"/>
+ <ellipse cx="620" cy="226" rx="370" ry="96" fill="none" stroke="#dfe9ff" stroke-opacity=".22" stroke-width="1.4" stroke-dasharray="2 9"/>
+ <ellipse cx="620" cy="226" rx="266.4" ry="69.12" fill="none" stroke="#ffd48a" stroke-opacity=".2" stroke-width="1.2"/>
+ <ellipse cx="620" cy="226" rx="266.4" ry="69.12" fill="none" stroke="#ffd48a" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="14 240" transform="rotate(18 620 226)"><animateTransform attributeName="transform" type="rotate" from="0 620 226" to="360 620 226" dur="14s" repeatCount="indefinite"/></ellipse>
+ <ellipse cx="620" cy="226" rx="370" ry="96" fill="none" stroke="#9fc4ff" stroke-opacity=".7" stroke-width="1.8" stroke-dasharray="10 320"><animateTransform attributeName="transform" type="rotate" from="360 620 226" to="0 620 226" dur="20s" repeatCount="indefinite"/></ellipse>
+ <path d="M 620 226 Q 598.9 178.0 620.0 130.0" fill="none" stroke="#7fe0c4" stroke-opacity=".18" stroke-width="1"/><path d="M 620 226 Q 751.5 196.1 909.3 166.1" fill="none" stroke="#f0b35e" stroke-opacity=".18" stroke-width="1"/><path d="M 620 226 Q 805.1 236.7 980.7 247.4" fill="none" stroke="#7cc8ff" stroke-opacity=".18" stroke-width="1"/><path d="M 620 226 Q 719.3 269.2 780.5 312.5" fill="none" stroke="#e88765" stroke-opacity=".18" stroke-width="1"/><path d="M 620 226 Q 558.8 269.2 459.5 312.5" fill="none" stroke="#b99cff" stroke-opacity=".18" stroke-width="1"/><path d="M 620 226 Q 444.3 236.7 259.3 247.4" fill="none" stroke="#ffd27a" stroke-opacity=".18" stroke-width="1"/><path d="M 620 226 Q 462.2 196.1 330.7 166.1" fill="none" stroke="#ff7a6b" stroke-opacity=".18" stroke-width="1"/>
+ <polygon points="620.0 130.0 L 909.3 166.1 L 980.7 247.4 L 780.5 312.5 L 459.5 312.5 L 259.3 247.4 L 330.7 166.1" fill="none" stroke="#dfe9ff" stroke-opacity=".12" stroke-width="1"/>
+ <polygon points="330.7 166.1 L 259.3 247.4 L 459.5 312.5 L 780.5 312.5 L 980.7 247.4 L 909.3 166.1 L 620.0 130.0" fill="none" stroke="#dfe9ff" stroke-opacity=".07" stroke-width="1"/>
+ <line class="dash" style="--d:0s" x1="620.0" y1="130.0" x2="909.3" y2="166.1" stroke="#7fe0c4" stroke-opacity=".42" stroke-width="1.3" stroke-dasharray="5 7"/><line class="dash" style="--d:0.45s" x1="909.3" y1="166.1" x2="980.7" y2="247.4" stroke="#f0b35e" stroke-opacity=".42" stroke-width="1.3" stroke-dasharray="5 7"/><line class="dash" style="--d:0.9s" x1="980.7" y1="247.4" x2="780.5" y2="312.5" stroke="#7cc8ff" stroke-opacity=".42" stroke-width="1.3" stroke-dasharray="5 7"/><line class="dash" style="--d:1.35s" x1="780.5" y1="312.5" x2="459.5" y2="312.5" stroke="#e88765" stroke-opacity=".42" stroke-width="1.3" stroke-dasharray="5 7"/><line class="dash" style="--d:1.8s" x1="459.5" y1="312.5" x2="259.3" y2="247.4" stroke="#b99cff" stroke-opacity=".42" stroke-width="1.3" stroke-dasharray="5 7"/><line class="dash" style="--d:2.25s" x1="259.3" y1="247.4" x2="330.7" y2="166.1" stroke="#ffd27a" stroke-opacity=".42" stroke-width="1.3" stroke-dasharray="5 7"/><line class="dash" style="--d:2.7s" x1="330.7" y1="166.1" x2="620.0" y2="130.0" stroke="#ff7a6b" stroke-opacity=".42" stroke-width="1.3" stroke-dasharray="5 7"/>
+ <circle cx="620" cy="226" r="74" fill="url(#core)"/>
+ <g class="pulse"><circle cx="620" cy="226" r="38" fill="none" stroke="#ffe2a8" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="4 6"/></g>
+ <circle cx="620" cy="226" r="14" fill="#fff6e3"/>
+ <circle cx="620" cy="226" r="22" fill="none" stroke="#ffd48a" stroke-opacity=".7" stroke-width="2"/>
+ <text x="620" y="280" text-anchor="middle" fill="#ffe6b8" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="10" letter-spacing="2.6">HONGMAPLE · 7 WORKS</text>
+ <g transform="translate(620.0 130.0)">
+ <circle class="halo" style="--d:0.0s" r="39.1" fill="url(#starGlow)" opacity=".85"/>
+ <g class="tw" style="--d:0.0s">
+  <circle r="14.9" fill="none" stroke="#7fe0c4" stroke-opacity=".55" stroke-width="1.4"/>
+  <path d="M0 -11.5 L3.4 -3.4 L11.5 0 L3.4 3.4 L0 11.5 L-3.4 3.4 L-11.5 0 L-3.4 -3.4 Z" fill="#7fe0c4"/>
+  <circle r="4.6" fill="#fff" fill-opacity=".9"/>
+ </g>
+</g>
+<g transform="translate(620.0 100.0)" text-anchor="middle">
+ <text y="0" fill="#fff6e8" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="15" font-weight="700">SCALE Engine</text>
+ <text y="18" fill="#7fe0c4" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="10.5" opacity=".92">AI 编码治理 · 质量门禁与工作流</text>
+</g><g transform="translate(909.3 166.1)">
+ <circle class="halo" style="--d:0.5s" r="34.0" fill="url(#starGlow)" opacity=".85"/>
+ <g class="tw" style="--d:0.4s">
+  <circle r="13.0" fill="none" stroke="#f0b35e" stroke-opacity=".55" stroke-width="1.4"/>
+  <path d="M0 -10.0 L3.0 -3.0 L10.0 0 L3.0 3.0 L0 10.0 L-3.0 3.0 L-10.0 0 L-3.0 -3.0 Z" fill="#f0b35e"/>
+  <circle r="4.0" fill="#fff" fill-opacity=".9"/>
+ </g>
+</g>
+<g transform="translate(931.3 136.1)" text-anchor="start">
+ <text y="0" fill="#fff6e8" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="15" font-weight="700">Memloom</text>
+ <text y="18" fill="#f0b35e" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="10.5" opacity=".92">零 SQLite 的分层认知与程序记忆操作系统</text>
+</g><g transform="translate(980.7 247.4)">
+ <circle class="halo" style="--d:1.0s" r="34.0" fill="url(#starGlow)" opacity=".85"/>
+ <g class="tw" style="--d:0.8s">
+  <circle r="13.0" fill="none" stroke="#7cc8ff" stroke-opacity=".55" stroke-width="1.4"/>
+  <path d="M0 -10.0 L3.0 -3.0 L10.0 0 L3.0 3.0 L0 10.0 L-3.0 3.0 L-10.0 0 L-3.0 -3.0 Z" fill="#7cc8ff"/>
+  <circle r="4.0" fill="#fff" fill-opacity=".9"/>
+ </g>
+</g>
+<g transform="translate(1002.7 293.4)" text-anchor="start">
+ <text y="0" fill="#fff6e8" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="15" font-weight="700">MapleOS</text>
+ <text y="18" fill="#7cc8ff" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="10.5" opacity=".92">本地优先的跨端 AI Agent 工作站</text>
+</g><g transform="translate(780.5 312.5)">
+ <circle class="halo" style="--d:1.5s" r="34.0" fill="url(#starGlow)" opacity=".85"/>
+ <g class="tw" style="--d:1.3s">
+  <circle r="13.0" fill="none" stroke="#e88765" stroke-opacity=".55" stroke-width="1.4"/>
+  <path d="M0 -10.0 L3.0 -3.0 L10.0 0 L3.0 3.0 L0 10.0 L-3.0 3.0 L-10.0 0 L-3.0 -3.0 Z" fill="#e88765"/>
+  <circle r="4.0" fill="#fff" fill-opacity=".9"/>
+ </g>
+</g>
+<g transform="translate(802.5 358.5)" text-anchor="start">
+ <text y="0" fill="#fff6e8" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="15" font-weight="700">Maple Skills</text>
+ <text y="18" fill="#e88765" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="10.5" opacity=".92">Agent 技能与工作流 Monorepo</text>
+</g><g transform="translate(459.5 312.5)">
+ <circle class="halo" style="--d:2.0s" r="34.0" fill="url(#starGlow)" opacity=".85"/>
+ <g class="tw" style="--d:1.7s">
+  <circle r="13.0" fill="none" stroke="#b99cff" stroke-opacity=".55" stroke-width="1.4"/>
+  <path d="M0 -10.0 L3.0 -3.0 L10.0 0 L3.0 3.0 L0 10.0 L-3.0 3.0 L-10.0 0 L-3.0 -3.0 Z" fill="#b99cff"/>
+  <circle r="4.0" fill="#fff" fill-opacity=".9"/>
+ </g>
+</g>
+<g transform="translate(437.5 358.5)" text-anchor="end">
+ <text y="0" fill="#fff6e8" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="15" font-weight="700">Magpie Plugin Pack</text>
+ <text y="18" fill="#b99cff" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="10.5" opacity=".92">Magpie · Web/IDE 多通道 + 原生桌面 HUD</text>
+</g><g transform="translate(259.3 247.4)">
+ <circle class="halo" style="--d:2.5s" r="34.0" fill="url(#starGlow)" opacity=".85"/>
+ <g class="tw" style="--d:2.1s">
+  <circle r="13.0" fill="none" stroke="#ffd27a" stroke-opacity=".55" stroke-width="1.4"/>
+  <path d="M0 -10.0 L3.0 -3.0 L10.0 0 L3.0 3.0 L0 10.0 L-3.0 3.0 L-10.0 0 L-3.0 -3.0 Z" fill="#ffd27a"/>
+  <circle r="4.0" fill="#fff" fill-opacity=".9"/>
+ </g>
+</g>
+<g transform="translate(237.3 293.4)" text-anchor="end">
+ <text y="0" fill="#fff6e8" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="15" font-weight="700">DSH Plugin Pack</text>
+ <text y="18" fill="#ffd27a" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="10.5" opacity=".92">DSH · 六个零膨胀原生插件</text>
+</g><g transform="translate(330.7 166.1)">
+ <circle class="halo" style="--d:3.0s" r="34.0" fill="url(#starGlow)" opacity=".85"/>
+ <g class="tw" style="--d:2.5s">
+  <circle r="13.0" fill="none" stroke="#ff7a6b" stroke-opacity=".55" stroke-width="1.4"/>
+  <path d="M0 -10.0 L3.0 -3.0 L10.0 0 L3.0 3.0 L0 10.0 L-3.0 3.0 L-10.0 0 L-3.0 -3.0 Z" fill="#ff7a6b"/>
+  <circle r="4.0" fill="#fff" fill-opacity=".9"/>
+ </g>
+</g>
+<g transform="translate(308.7 136.1)" text-anchor="end">
+ <text y="0" fill="#fff6e8" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="15" font-weight="700">MapleStrike</text>
+ <text y="18" fill="#ff7a6b" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="10.5" opacity=".92">AI 原生 WebGL 战术竞技场</text>
+</g>
+ <g transform="translate(36 34)">
+  <circle cx="6" cy="6" r="5" fill="none" stroke="#e17b4a" stroke-width="2"/>
+  <text x="20" y="10" fill="#e17b4a" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="9.6" letter-spacing="2.4">WORKS CONSTELLATION</text>
+  <text x="0" y="48" fill="#fff6e8" font-family="'Noto Serif SC','Source Han Serif SC','Songti SC',SimSun,Georgia,serif" font-size="30" font-weight="600">作品星图 · 七颗星，同一片星轨</text>
+  <text x="0" y="72" fill="#a6b3c4" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="12.5">每一颗星，都是一件真实上线并被持续维护的作品</text>
+ </g>
+ <g transform="translate(872 34)">
+  <rect width="292" height="40" rx="20" fill="url(#glass)" stroke="#e17b4a" stroke-opacity=".55"/>
+  <text x="24" y="25" fill="#fff3dc" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="13" letter-spacing="1">点击进入可拖拽的 3D 星图 <tspan font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="10.5" fill="#f5b85c">DRAG ↗</tspan></text>
+ </g>
+ <text x="36" y="392" fill="#8b98aa" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="9.6" letter-spacing="1.8">拖拽旋转 · 滚轮缩放 · 点击星星打开作品故事 · 支持中英双语</text>
+</g>
+<rect x="1" y="1" width="1198" height="418" rx="23" fill="none" stroke="#fff" stroke-opacity=".16"/>
+</svg>

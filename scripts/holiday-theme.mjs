@@ -79,7 +79,31 @@ const SANS="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif";
 
 /* ----------------------------- shared motifs ----------------------------- */
 function stars(){return Array.from({length:42},(_,i)=>'<circle cx="'+((i*197+43)%1180+10)+'" cy="'+((i*83+19)%190+8)+'" r="'+((i%3)*.35+.55).toFixed(2)+'" fill="#F8E7C7" opacity="'+(.22+(i%5)*.12).toFixed(2)+'"/>').join("");}
-function fireworks(color,coords,delayStep=.47){return coords.map(([x,y,r],n)=>'<g class="burst" style="--delay:'+(n*delayStep)+'s" transform="translate('+x+' '+y+')" stroke="'+color+'" stroke-width="2.2" stroke-linecap="round">'+Array.from({length:16},(_,i)=>'<path d="M0 -'+(r*.55)+'V-'+r+'" transform="rotate('+(i*22.5)+')"/>').join("")+'<circle r="3" fill="#FFF0C8" stroke="none"/><circle r="'+(r*.32)+'" fill="none" stroke="'+color+'" stroke-opacity=".35"/></g>').join("");}
+// A firework is composed of an OUTER <g transform="translate(x y)"> that places it in the sky
+// and an INNER <g class="burst"> that only carries the CSS scale/opacity animation. Putting
+// both on one node lets the CSS transform override the SVG translate and the burst collapses
+// to the top-left corner (invisible) — keep the two layers separate.
+function burstCore(color,r,rays,core){
+ const spokes=Array.from({length:rays},(_,i)=>{
+  const ang=(i*360/rays).toFixed(1),len=(r*(i%2?.66:1)).toFixed(1);
+  return '<path d="M0 -'+(r*.24).toFixed(1)+'V-'+len+'" transform="rotate('+ang+')"/>';
+ }).join("");
+ const embers=Array.from({length:Math.round(rays/2)},(_,i)=>{
+  const ang=(i*720/rays+11)*Math.PI/180,rad=r*(i%2?.86:.72);
+  return '<circle cx="'+(Math.sin(ang)*rad).toFixed(1)+'" cy="'+(-Math.cos(ang)*rad).toFixed(1)+'" r="'+(Math.max(1.2,r*.075)).toFixed(1)+'" fill="'+color+'" stroke="none"/>';
+ }).join("");
+ return '<circle r="'+(r*1.35).toFixed(1)+'" fill="url(#fwGlow)" stroke="none"/>'+
+  '<circle class="fw-ring" r="'+(r*.36).toFixed(1)+'" fill="none" stroke="'+color+'" stroke-width="1.4" stroke-opacity=".8"/>'+
+  '<g stroke="'+color+'" stroke-width="2.1" stroke-linecap="round">'+spokes+'</g>'+embers+
+  '<circle r="'+(Math.max(2.4,r*.085)).toFixed(1)+'" fill="'+(core||"#FFF0C8")+'" stroke="none"/>';
+}
+function fireworks(color,coords,delayStep=.47){
+ return coords.map(([x,y,r],n)=>{
+  const len=coords.length,delay=+(n*delayStep).toFixed(2);
+  return '<g transform="translate('+x+' '+y+')"><g class="burst" style="--delay:'+delay+'s">'+burstCore(color,r,18)+'</g>'+
+   '<g transform="translate('+(x+4)+' '+(y+6)+')"><g class="burst" style="--delay:'+(delay+.09).toFixed(2)+'s">'+burstCore("#F4D48B",r*.62,12,"#FFF6DC")+'</g></g></g>';
+ }).join("");
+}
 function city(fill="#182C38",opacity=".86"){
  return '<g fill="'+fill+'" opacity="'+opacity+'"><path d="M0 270V205H65V170H112V225H165V185H220V270Z"/><path d="M710 270V200H770V150H810V210H865V175H920V270Z"/><path d="M1000 270V190H1060V155H1110V215H1200V270Z"/></g>'+
  '<g fill="#F6C96D" opacity=".72"><rect x="26" y="216" width="4" height="6"/><rect x="40" y="216" width="4" height="6"/><rect x="54" y="216" width="4" height="6"/><rect x="76" y="182" width="4" height="6"/><rect x="90" y="182" width="4" height="6"/><rect x="76" y="198" width="4" height="6"/><rect x="104" y="182" width="4" height="6"/><rect x="128" y="198" width="4" height="6"/><rect x="128" y="212" width="4" height="6"/><rect x="146" y="198" width="4" height="6"/><rect x="728" y="214" width="4" height="6"/><rect x="742" y="214" width="4" height="6"/><rect x="782" y="164" width="4" height="6"/><rect x="796" y="164" width="4" height="6"/><rect x="782" y="180" width="4" height="6"/><rect x="824" y="196" width="4" height="6"/><rect x="838" y="210" width="4" height="6"/><rect x="878" y="190" width="4" height="6"/><rect x="892" y="190" width="4" height="6"/><rect x="1016" y="204" width="4" height="6"/><rect x="1030" y="204" width="4" height="6"/><rect x="1072" y="170" width="4" height="6"/><rect x="1086" y="170" width="4" height="6"/><rect x="1072" y="186" width="4" height="6"/><rect x="1122" y="202" width="4" height="6"/><rect x="1136" y="202" width="4" height="6"/></g>';
@@ -130,6 +154,7 @@ export function renderScene(theme,now=new Date()){
  '<defs>'+
  '<linearGradient id="sky" x2="0" y2="1"><stop stop-color="'+top+'"/><stop offset=".62" stop-color="'+bottom+'"/><stop offset="1" stop-color="#070C13"/></linearGradient>'+
  '<radialGradient id="halo"><stop stop-color="'+accent+'" stop-opacity=".34"/><stop offset="1" stop-color="'+accent+'" stop-opacity="0"/></radialGradient>'+
+ '<radialGradient id="fwGlow"><stop stop-color="#FFF3D2" stop-opacity=".6"/><stop offset=".45" stop-color="'+accent+'" stop-opacity=".26"/><stop offset="1" stop-color="'+accent+'" stop-opacity="0"/></radialGradient>'+
  '<linearGradient id="beamGrad" x2="0" y2="1"><stop stop-color="#FFF4DC" stop-opacity=".85"/><stop offset=".55" stop-color="'+accent+'" stop-opacity=".3"/><stop offset="1" stop-color="'+accent+'" stop-opacity="0"/></linearGradient>'+
  '<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFFFFF" stop-opacity=".16"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".04"/></linearGradient>'+
  '<linearGradient id="floor" x2="0" y2="1"><stop stop-color="#101820" stop-opacity="0"/><stop offset="1" stop-color="#070B11" stop-opacity=".88"/></linearGradient>'+
@@ -139,7 +164,8 @@ export function renderScene(theme,now=new Date()){
  '<clipPath id="frameClip"><rect width="1200" height="360" rx="0"/></clipPath>'+
  '</defs>'+
  '<style>'+
- '.burst{transform-box:fill-box;transform-origin:center;animation:burst 2.8s ease-out infinite;animation-delay:var(--delay)}@keyframes burst{0%,100%{opacity:.2;transform:scale(.55)}45%{opacity:1;transform:scale(1.12)}}'+
+ '.burst{transform-box:fill-box;transform-origin:center;animation:burst 3.2s cubic-bezier(.2,.7,.2,1) infinite;animation-delay:var(--delay,0s)}@keyframes burst{0%{opacity:0;transform:scale(.25)}12%{opacity:1;transform:scale(.9)}34%{opacity:1;transform:scale(1.08)}62%{opacity:.62;transform:scale(1.16)}100%{opacity:0;transform:scale(1.24)}}'+
+ '.fw-ring{box-sizing:border-box;transform-box:fill-box;transform-origin:center;animation:fwRing 3.2s ease-out infinite;animation-delay:var(--delay,0s)}@keyframes fwRing{0%{transform:scale(.3);opacity:.9}45%{opacity:.35}100%{transform:scale(2.8);opacity:0}}'+
  '.drift{animation:drift 16s ease-in-out infinite alternate;transform-box:fill-box}@keyframes drift{from{transform:translateX(-6px) rotate(-2deg)}to{transform:translateX(8px) rotate(2deg)}}'+
  '.beam{transform-box:view-box;animation:beamSway var(--dur,13s) ease-in-out infinite alternate;animation-delay:var(--delay,0s)}@keyframes beamSway{0%{transform:translateX(-18px) skewX(-2deg);opacity:.55}100%{transform:translateX(22px) skewX(3deg);opacity:1}}'+
  '.bokeh{animation:bokehFloat var(--dur,10s) ease-in-out infinite alternate;animation-delay:var(--delay,0s)}@keyframes bokehFloat{0%{transform:translateY(14px);opacity:.2}100%{transform:translateY(-22px);opacity:.75}}'+
@@ -147,7 +173,7 @@ export function renderScene(theme,now=new Date()){
  '.spin{animation:spin 14s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}'+
  '.sheen{animation:sheen 7s ease-in-out infinite}@keyframes sheen{0%{transform:translateX(-260px)}55%,100%{transform:translateX(1280px)}}'+
  '.scene-link:hover .frame{stroke:#FFF0C8;stroke-width:2}'+
- '@media(prefers-reduced-motion:reduce){.burst,.drift,.beam,.bokeh,.twinkle,.spin,.sheen{animation:none}}'+
+ '@media(prefers-reduced-motion:reduce){.burst,.fw-ring,.drift,.beam,.bokeh,.twinkle,.spin,.sheen{animation:none}}'+
  '</style>'+
  '<rect width="1200" height="360" fill="url(#sky)"/>'+
  '<circle cx="860" cy="150" r="290" fill="url(#halo)" class="halo"/>'+
@@ -180,7 +206,8 @@ export function renderScene(theme,now=new Date()){
 
 /* ------------------------------ portal cards ----------------------------- */
 function portalMotif(id,a,b){
- const fireworksMini=(coords,color)=>coords.map(([x,y,r],n)=>'<g class="burst" style="--delay:'+(n*.5)+'s" transform="translate('+x+' '+y+')" stroke="'+color+'" stroke-width="1.8" stroke-linecap="round">'+Array.from({length:12},(_,i)=>'<path d="M0 -'+(r*.5)+'V-'+r+'" transform="rotate('+(i*30)+')"/>').join("")+'<circle r="2" fill="#FFF0C8" stroke="none"/></g>').join("");
+ // Same two-layer rule as the banner: translate on the outer <g>, animation on the inner <g class="burst">.
+ const fireworksMini=(coords,color)=>coords.map(([x,y,r],n)=>'<g transform="translate('+x+' '+y+')"><g class="burst" style="--delay:'+(n*.5).toFixed(2)+'s">'+burstCore(color,r,12,"#FFF0C8")+'</g></g>').join("");
  switch(id){
   case "maple":return '<g class="float">'+[[262,74,30,.95,"#E17B4A"],[318,112,24,.82,"#F2B98C"],[232,126,20,.7,"#C65F46"],[300,54,16,.6,"#F4C17A"]].map(([x,y,s,op,col],i)=>'<g transform="translate('+x+' '+y+') rotate('+(i*28-18)+') scale('+s+')"><path d="M0 -1.3C-.62 -.5 -.58 .42 0 .95C.58 .42 .62 -.5 0 -1.3Z" fill="'+col+'" opacity="'+op+'"/><path d="M0 -.8V.7" stroke="#FFF1DE" stroke-width=".07" opacity=".55"/></g>').join("")+'</g>';
   case "newyear":return fireworksMini([[272,74,30],[326,110,22],[238,118,18]],a)+'<g fill="#141C28"><path d="M196 178V142H222V156H246V128H274V150H300V136H332V160H352V178Z"/></g>';
@@ -203,9 +230,11 @@ export function renderPortal(id,now=new Date()){
  '<title id="title">'+esc(zh)+' · '+esc(theme.en)+'</title><desc id="desc">'+esc(theme.en)+' interactive seasonal world — click to enter the HongMaple 3D experience.</desc>'+
  '<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="'+top+'"/><stop offset=".7" stop-color="'+bottom+'"/><stop offset="1" stop-color="#0B1118"/></linearGradient>'+
  '<radialGradient id="glow"><stop stop-color="'+accent+'" stop-opacity=".38"/><stop offset="1" stop-color="'+accent+'" stop-opacity="0"/></radialGradient>'+
+ '<radialGradient id="fwGlow"><stop stop-color="#FFF3D2" stop-opacity=".62"/><stop offset=".45" stop-color="'+accent+'" stop-opacity=".28"/><stop offset="1" stop-color="'+accent+'" stop-opacity="0"/></radialGradient>'+
  '<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFFFFF" stop-opacity=".16"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".03"/></linearGradient></defs>'+
  '<style>'+
- '.burst{transform-box:fill-box;transform-origin:center;animation:burst 2.6s ease-out infinite;animation-delay:var(--delay,0s)}@keyframes burst{0%,100%{opacity:.25;transform:scale(.6)}45%{opacity:1;transform:scale(1.15)}}'+
+ '.burst{transform-box:fill-box;transform-origin:center;animation:burst 2.9s cubic-bezier(.2,.7,.2,1) infinite;animation-delay:var(--delay,0s)}@keyframes burst{0%{opacity:0;transform:scale(.3)}15%{opacity:1;transform:scale(.94)}42%{opacity:1;transform:scale(1.1)}76%{opacity:.35;transform:scale(1.18)}100%{opacity:0;transform:scale(1.24)}}'+
+ '.fw-ring{transform-box:fill-box;transform-origin:center;animation:fwRing 2.9s ease-out infinite;animation-delay:var(--delay,0s)}@keyframes fwRing{0%{transform:scale(.35);opacity:.9}45%{opacity:.3}100%{transform:scale(2.6);opacity:0}}'+
  '.float{animation:float 6s ease-in-out infinite alternate}@keyframes float{from{transform:translateY(-5px)}to{transform:translateY(7px)}}'+
  '.bokeh{animation:bokeh 5s ease-in-out infinite alternate;animation-delay:var(--delay,0s)}@keyframes bokeh{0%{transform:translateY(8px);opacity:.25}100%{transform:translateY(-10px);opacity:.9}}'+
  '.twinkle{animation:tw 2s ease-in-out infinite;animation-delay:var(--delay,0s)}@keyframes tw{0%,100%{opacity:.35}50%{opacity:1}}'+
@@ -213,7 +242,7 @@ export function renderPortal(id,now=new Date()){
  '.spin-rev{animation:spinRev 6s linear infinite}@keyframes spinRev{to{transform:rotate(-360deg)}}'+
  '.drift{animation:drift 7s ease-in-out infinite alternate}@keyframes drift{from{transform:translateX(-10px)}to{transform:translateX(12px)}}'+
  '.wave{animation:wave 2.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:left center}@keyframes wave{from{transform:skewY(-3deg)}to{transform:skewY(4deg)}}'+
- '@media(prefers-reduced-motion:reduce){.burst,.float,.bokeh,.twinkle,.spin,.spin-rev,.drift,.wave{animation:none}}'+
+ '@media(prefers-reduced-motion:reduce){.burst,.fw-ring,.float,.bokeh,.twinkle,.spin,.spin-rev,.drift,.wave{animation:none}}'+
  '</style>'+
  '<rect width="380" height="220" rx="22" fill="url(#bg)"/>'+
  '<circle cx="292" cy="96" r="128" fill="url(#glow)"/>'+

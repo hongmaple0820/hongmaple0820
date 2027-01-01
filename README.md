@@ -2,7 +2,7 @@
 <div align="center">
   <a href="https://hongmaple0820.github.io/hongmaple0820/?lang=zh"><img src="./assets/holiday-scene.svg" alt="鸿枫四季 3D 世界 — 随节气自动变换的动画横幅，点击进入可交互体验" width="100%" /></a>
   <p><a href="https://hongmaple0820.github.io/hongmaple0820/?lang=zh"><strong>▶ 进入可交互的四季 3D 世界</strong></a> &nbsp;·&nbsp; <a href="https://hongmaple0820.github.io/hongmaple0820/?lang=en">English</a></p>
-  <p><sub>中文 / English 双语 · 拖拽旋转 · 滚轮缩放 · 点枫树落叶 · 点夜空放烟花（按住蓄力）· 右上角 <code>✦ 作品</code> 打开作品星图 · 顶栏 <code>EN</code> 一键切换语言</sub></p>
+  <p><sub>中文 / English 双语 · 3D 地球仪 · 可拖拽作品星图 · 语音导览 · 点枫树落叶 · 点夜空放烟花（按住蓄力）· 右上角 <code>✦ 作品</code> 打开作品星图 · 顶栏 <code>EN</code> 一键切换语言</sub></p>
 </div>
 
 <div align="center">
@@ -21,16 +21,55 @@
 ---
 
 <p align="center">
-  <a href="#四季-3d-世界">四季 3D 世界</a> &nbsp; / &nbsp;
+  <a href="#3d-互动世界">3D 互动世界</a> &nbsp; / &nbsp;
+  <a href="#四季-3d-世界">季节世界</a> &nbsp; / &nbsp;
   <a href="#代表作品">代表作品</a> &nbsp; / &nbsp;
   <a href="#在线作品">在线体验</a> &nbsp; / &nbsp;
   <a href="#开发记录">开发记录</a> &nbsp; / &nbsp;
   <a href="#联系与交流">联系与交流</a>
 </p>
 
+## 3D 互动世界
+
+三个一眼就想点进去的场景，全部真实运行在浏览器里（本地 Three.js 渲染，零外部 CDN）。图上看到的星轨、烟花、声波都会自己动；点进去之后，它们可以亲手转、亲手放、亲耳听。
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="https://hongmaple0820.github.io/hongmaple0820/?theme=globe&lang=zh"><img src="./assets/stage-globe.svg" alt="3D 地球仪：七座城市、七件作品、同一片星光，可拖拽转动与缩放" width="100%" /></a>
+    </td>
+    <td width="50%" align="center">
+      <a href="https://hongmaple0820.github.io/hongmaple0820/?lang=zh"><img src="./assets/stage-voice.svg" alt="语音导览：听鸿枫讲一讲 2026 年度总结、2027 年展望与做过的项目" width="100%" /></a>
+    </td>
+  </tr>
+</table>
+
+<p align="center"><a href="https://hongmaple0820.github.io/hongmaple0820/?theme=works&lang=zh"><img src="./assets/star-map.svg" alt="作品星图：七颗星，同一片星轨，点击进入可拖拽的 3D 星图" width="100%" /></a></p>
+
+<p align="center"><sub>作品星图 —— 每一颗星都是一件真实上线的作品。点图进入后可以亲手拖拽、滚轮缩放、点开每颗星的项目故事。</sub></p>
+
+<details>
+<summary><strong>怎么玩：地球仪 / 作品星图 / 语音导览</strong>（点开看操作）</summary>
+
+- **3D 地球仪**：拖拽转动地球、滚轮或双指缩放；七座城市的灯标对应七件代表作品，悬停看城市名，点亮信标打开项目故事，点海面会响起声呐并泛起星尘。
+- **作品星图**：拖拽旋转星轨、滚轮拉近拉远；悬停读作品名，点击星星打开作品卡片，卡片内可左右切换七件作品，`Esc` 关闭。
+- **语音导览**：进入后点顶栏「语音导览」，可以整段连播或单章播放；播报时自动压低环境音，面板显示逐句字幕与进度，支持暂停、继续、停止，播报语言跟随当前界面语言（中文 / English）。
+- **其它手感**：枫树可以摇落叶子；烟花世界可以点夜空放烟花、按住蓄力放更大的；圣诞礼盒可以点开；所有场景支持顶栏 `EN` 一键切换中英。
+
+</details>
+
+<details>
+<summary><strong>语音导览讲了什么</strong>（三章：2026 年度总结 · 2027 年展望 · 做过的项目）</summary>
+
+1. **2026 年度总结 —— 把想做的事，做成上线的事。** 这一年陆续开源了 SCALE Engine、Memloom、MapleOS、Maple Skills，还有 Magpie 和 DSH 插件包；也做了离生活更近的 MapleSky、2027 拼假计算器、棋类平台、AI 游戏盒子和 AI 资讯。留下了一千八百多次贡献、超过一百二十个活跃日 —— 数字不算惊人，却足够诚实：认真做过的事，真的会留下来。
+2. **2027 年展望 —— 下一章，从今夜起笔。** 三个方向：让 Agent 真正走向工程级可靠（SCALE Engine 继续打磨工作流与质量门禁，Memloom 把记忆做得更自然，MapleOS 成为更完整的本地工作站）；让交互更有温度（更细腻的三维场景、更动听的声音、更顺手的互动，还有你正在听的语音导览）；持续开源、持续分享，把踩过的坑、总结出的方法和验证过的技能包都整理出来。不追求一下子走很远，只希望每一步都算数。
+3. **做过的项目 —— 它们各自解决什么问题。** SCALE Engine 给 AI 编程做治理引擎，用物理门禁与工作流状态机把随机生成变成可审计的工程交付；Memloom 是不依赖数据库的记忆操作系统，让不同 Agent 共享长期记忆；MapleOS 是本地优先的跨端 AI 工作站；Maple Skills 是零依赖、可验证的工程技能库；Magpie / DSH 插件包补上多通道接入、桌面监控、远程运维与热点追踪；MapleSky 是 360° 实景物理气象引擎；ModelAtlas 收集可直接体验的 AI 作品与原版提示词；ChessVerse 让人和 Agent 同席对弈；AI Game Vault 收纳五百多款网页游戏；Beacon of Ash 是 Three.js 动作肉鸽；MapleStrike 是 AI 原生战术竞技场；2027 拼假计算器用九套 3D 节日舞台把假期安排明白。每一个项目都不大，加在一起就是那句：把认真做过的事，留在光里。
+
+</details>
+
 ## 四季 3D 世界
 
-九个可以亲自走进去的季节世界。每一张卡片都是独立生成的动画小场景，点一下就会带着对应主题进入 3D 体验 —— 那里有真实的体积光束、漂浮光斑、烟花冲击波与动态点光，枫树可以摇落叶子，夜空可以放烟花，作品星图可以转动。想用英文体验，进去后点顶栏的 `EN` 即可。
+九个可以亲自走进去的季节世界，再加上前面那座会转的 3D 地球仪与作品星图，一共十一个可以进入的 3D 场景。每一张卡片都是独立生成的动画小场景，点一下就会带着对应主题进入 3D 体验 —— 那里有真实的体积光束、漂浮光斑、烟花冲击波与动态点光，枫树可以摇落叶子，夜空可以放烟花，作品星图可以转动。想用英文体验，进去后点顶栏的 `EN` 即可。
 
 <table>
   <tr>
@@ -50,7 +89,7 @@
   </tr>
 </table>
 
-<p align="center"><sub>想直接看作品？<a href="https://hongmaple0820.github.io/hongmaple0820/?theme=works&lang=zh"><strong>点这里进入作品星图 3D 世界</strong></a> — 七颗星，悬停读名字，点击打开项目故事。</sub></p>
+<p align="center"><sub>想直接看作品？<a href="https://hongmaple0820.github.io/hongmaple0820/?theme=works&lang=zh"><strong>点这里进入作品星图 3D 世界</strong></a> — 七颗星，悬停读名字，点击打开项目故事；也可以去<a href="https://hongmaple0820.github.io/hongmaple0820/?theme=globe&lang=zh">拖一颗 3D 地球仪</a>。</sub></p>
 
 ## 关于
 
@@ -249,9 +288,11 @@
 <p align="center"><sub>贡献之城 — 每天自动读取真实提交数据生成，每一座塔都是一天。点图进入 3D 作品星图。</sub></p>
 
 <div align="center">
-  <a href="https://github.com/hongmaple0820?tab=repositories"><img height="165" src="https://github-readme-stats.vercel.app/api?username=hongmaple0820&show_icons=true&hide_border=true&bg_color=24282D&title_color=E17B4A&text_color=E9E2D8&icon_color=B74735&include_all_commits=true" alt="GitHub profile statistics" /></a>
-  <a href="https://github.com/hongmaple0820?tab=repositories"><img height="165" src="https://github-readme-stats.vercel.app/api/top-langs/?username=hongmaple0820&layout=compact&hide_border=true&bg_color=24282D&title_color=E17B4A&text_color=E9E2D8" alt="Most used languages" /></a>
+  <a href="https://github.com/hongmaple0820?tab=repositories"><img width="49%" src="./assets/stats-profile.svg" alt="GitHub 数据概览：公开仓库、累计 Star、关注者、年度贡献、活跃天数与近 12 周趋势" /></a>
+  <a href="https://github.com/hongmaple0820?tab=repositories"><img width="49%" src="./assets/stats-languages.svg" alt="常用语言与代码构成：按公开仓库代码体积统计" /></a>
 </div>
+
+<p align="center"><sub>自托管数据卡 —— 每日由 GitHub GraphQL 真实数据生成，不再依赖容易失效的第三方卡片服务；下方活动曲线与贡献蛇图同样自动更新。</sub></p>
 
 <p align="center">
   <a href="https://github-readme-activity-graph.vercel.app/graph?username=hongmaple0820&bg_color=24282d&color=e9e2d8&line=d97745&point=b74735&area=true&hide_border=true">
@@ -290,7 +331,7 @@
 </p>
 
 <div align="center">
-  <a href="https://hongmaple0820.github.io/hongmaple0820/?lang=zh"><img src="./assets/hongmaple-footer.svg" alt="鸿枫 · 开源轨道 — 七个季节世界环绕着「把认真做过的事，留在光里」，点击进入可交互 3D 世界" width="100%" /></a>
+  <a href="https://hongmaple0820.github.io/hongmaple0820/?lang=zh"><img src="./assets/hongmaple-footer.svg" alt="鸿枫 · 开源轨道 — 季节世界环绕着「把认真做过的事，留在光里」，点击进入可交互 3D 世界" width="100%" /></a>
   <p><sub>© 2026 HongMaple · 各项目版权与许可遵循对应仓库说明</sub></p>
   <p><sub><a href="https://hongmaple0820.github.io/hongmaple0820/?lang=zh">进入 3D 世界</a> · <a href="https://scale-os.hongmaple.top/">返回作者官网</a> · <a href="#top">返回顶部</a></sub></p>
 </div>

@@ -2,6 +2,9 @@ import * as THREE from "three";
 import { createSparkPool, spawnBurst, stepSparkPool, sparkFade } from "./fireworks-core.mjs";
 import { WORKS } from "./works-data.mjs";
 import { createAudioEngine } from "./audio.mjs";
+import { CONTINENTS, CITY_LIGHTS } from "./globe-data.mjs";
+import { BRIEFING_CHAPTERS, ALL_CHAPTER_ID, chapterById, labelOf, subOf } from "./briefing-data.mjs";
+import { createVoiceGuide } from "./voice.mjs";
 
 /* ------------------------------------------------------------------ *
  * Themes: nine seasonal worlds plus the works constellation.
@@ -16,11 +19,12 @@ const THEMES = {
  dragonboat:{label:"端午",labelEn:"DRAGON BOAT",eyebrow:"端午 · 竞渡逐浪",eyebrowEn:"DRAGON BOAT · RIVER LIGHT",title:["鼓声一起，","千帆便争先。"],titleEn:["Move with","the current."],description:"龙舟在层叠的波光里起伏，尾部拖出细碎水纹。点水面漾开涟漪，点龙舟看它破浪一跃。",descriptionEn:"A dragon boat glides across layered water, leaving ripples in the evening light. Click the river to disturb it.",hint:"点水面起涟漪 · 点龙舟破浪 · 拖拽旋转",hintEn:"CLICK THE RIVER TO MAKE RIPPLES · CLICK THE BOAT · DRAG TO ORBIT",bg:0x10232b,fog:0x234b52,ground:0x102b32,leaf:0xd66c4d,leaf2:0xe9b36b,accent:0x9dd3ca,kind:"boat"},
  midautumn:{label:"中秋",labelEn:"MID-AUTUMN",eyebrow:"中秋 · 月满人间",eyebrowEn:"MID-AUTUMN · UNDER ONE MOON",title:["月到中秋，","格外明。"],titleEn:["Under the","same moon."],description:"一轮明月悬在远山之上，云从夜色里缓缓经过。点一点，让月光洒满水面。",descriptionEn:"A luminous moon above distant hills, with clouds moving across a quiet night. Click anywhere to scatter moonlight.",hint:"点画面洒落月光 · 拖拽旋转",hintEn:"CLICK TO SCATTER MOONLIGHT · DRAG TO ORBIT",bg:0x151c31,fog:0x303c58,ground:0x172033,leaf:0xe7bd78,leaf2:0xb4c4d8,accent:0xffe6b0,kind:"moon"},
  national:{label:"国庆",labelEn:"NATIONAL DAY",eyebrow:"国庆 · 山河远阔",eyebrowEn:"NATIONAL DAY · HORIZON",title:["山河远阔，","人间烟火生生不息。"],titleEn:["A wider","horizon."],description:"灯火之城、迎风舒展的旗帜，以及望向未来的辽阔视野。点夜空为此刻放一朵烟花。",descriptionEn:"A city of light, a rising flag and a long view toward the future. Click the sky to celebrate with fireworks — hold to charge.",hint:"点夜空放烟花 · 按住蓄力 · 拖拽旋转",hintEn:"CLICK TO LAUNCH · HOLD TO CHARGE · DRAG TO ORBIT",bg:0x211a25,fog:0x53323a,ground:0x241c27,leaf:0xc94c3f,leaf2:0xe6aa62,accent:0xf2d39c,kind:"flag"},
+ globe:{label:"地球仪",labelEn:"GLOBE",eyebrow:"鸿枫星球 · 3D 地球仪",eyebrowEn:"HONGMAPLE PLANET · 3D GLOBE",title:["七座城市，","连成一片星光。"],titleEn:["Seven cities,","one shared sky."],description:"一颗可以亲手转动的地球。拖动旋转、滚轮拉近，七盏城市灯火落在真实经纬上——点亮它，就是一件作品的坐标。",descriptionEn:"A globe you can turn with your hands. Drag to spin, scroll to zoom, and open the seven city lights — each one marks where a project calls home.",hint:"拖拽转动地球 · 滚轮缩放 · 点亮城市看作品",hintEn:"DRAG TO SPIN THE GLOBE · SCROLL TO ZOOM · TAP A CITY LIGHT",bg:0x050a16,fog:0x0b1730,ground:0x050a16,leaf:0x6fb7ff,leaf2:0xf5b85c,accent:0xdfe9ff,kind:"globe"},
  works:{label:"作品星图",labelEn:"WORKS",eyebrow:"作品 · 星图",eyebrowEn:"WORKS · CONSTELLATION",title:["七个作品，","同一片星轨。"],titleEn:["Seven worlds,","one orbit."],description:"每一颗星都是一件真实上线的作品。悬停读它的名字，点击打开它的故事，拖动可以转动整片星图。",descriptionEn:"Every star is a shipped project. Hover to read its name, click to open its card, drag to orbit the constellation.",hint:"点星星打开作品 · 拖拽旋转 · 滚轮缩放",hintEn:"CLICK A STAR TO OPEN ITS PROJECT · DRAG TO ORBIT · SCROLL TO ZOOM",bg:0x0c1322,fog:0x1a2740,ground:0x0e1829,leaf:0x9fc4ff,leaf2:0xffc37a,accent:0xdfe9ff,kind:"works"}
 };
 const I18N={
- zh:{dock:"世界",auto:"自动",works:"✦ 作品",soundOn:"音效 开",soundOff:"音效 关",langSwitch:"EN",pause:"暂停动效",resume:"继续动效",reduced:"动效已减弱",hintFoot:"拖拽 · 滚轮 · 点击",cta:'探索鸿枫官网 <span>↗</span>',prev:"← 上一项",next:"下一项 →",liveDemo:"在线体验",source:"源代码",issues:"反馈与讨论",daysUnit:"天",countYear:"距新年还有",countLunar:"距农历新年还有",status:(label,calls)=>"3D 实时渲染 · "+label+" · "+calls+" 次绘制",title:"鸿枫 HongMaple · 四季 3D 交互世界",bootSub:"正在点亮 3D 世界…",bootFail:"3D 未能启动 · 可查看精简画面",fallback:"当前浏览器未能启动 3D 渲染器（WebGL），已切换到精简画面模式。",closeCard:"关闭作品卡片",prevAria:"上一个作品",nextAria:"下一个作品",motionAria:"暂停或继续动效"},
- en:{dock:"WORLDS",auto:"AUTO",works:"✦ WORKS",soundOn:"SOUND ON",soundOff:"SOUND OFF",langSwitch:"中文",pause:"PAUSE MOTION",resume:"RESUME MOTION",reduced:"MOTION REDUCED",hintFoot:"DRAG · SCROLL · CLICK",cta:'EXPLORE HONGMAPLE <span>↗</span>',prev:"← PREV",next:"NEXT →",liveDemo:"Live demo",source:"Source code",issues:"Issues & feedback",daysUnit:"DAYS",countYear:"DAYS TO THE NEW YEAR",countLunar:"DAYS TO LUNAR NEW YEAR",status:(label,calls)=>"WEBGL SCENE · "+label+" · "+calls+" DRAWS",title:"HongMaple · Seasonal Worlds",bootSub:"Lighting up the 3D worlds…",bootFail:"WebGL could not start · showing reduced mode",fallback:"Your browser could not start the 3D renderer (WebGL). The seasonal experience is available in a reduced visual mode.",closeCard:"Close project card",prevAria:"Previous project",nextAria:"Next project",motionAria:"Pause or resume motion"}
+ zh:{dock:"世界",auto:"自动",works:"✦ 作品",soundOn:"音效 开",soundOff:"音效 关",langSwitch:"EN",pause:"暂停动效",resume:"继续动效",reduced:"动效已减弱",hintFoot:"拖拽 · 滚轮 · 点击",cta:'探索鸿枫官网 <span>↗</span>',prev:"← 上一项",next:"下一项 →",liveDemo:"在线体验",source:"源代码",issues:"反馈与讨论",daysUnit:"天",countYear:"距新年还有",countLunar:"距农历新年还有",status:(label,calls)=>"3D 实时渲染 · "+label+" · "+calls+" 次绘制",title:"鸿枫 HongMaple · 四季 3D 交互世界",bootSub:"正在点亮 3D 世界…",bootFail:"3D 未能启动 · 可查看精简画面",fallback:"当前浏览器未能启动 3D 渲染器（WebGL），已切换到精简画面模式。",closeCard:"关闭作品卡片",prevAria:"上一个作品",nextAria:"下一个作品",motionAria:"暂停或继续动效",voice:"语音导览",voiceOnAir:"播报中",voicePaused:"已暂停",voiceTitle:"听鸿枫讲一讲",voiceKicker:"VOICE GUIDE · 语音导览",voiceReady:"准备就绪 · 选择章节或播放全部",voiceIntro:"2026 年度总结 · 2027 年展望 · 一起做过的项目",voicePlayAll:"▶ 播放全部",voicePause:"暂停播报",voiceResume:"继续播放",voiceStop:"停止",voiceNote:"由浏览器本地语音合成朗读 · 音色与语速随系统自动选择",voiceNoSupport:"当前浏览器不支持语音合成，请使用 Chrome、Edge 或 Safari 打开。",voiceError:"语音播报暂时受限，请检查系统是否安装了中文语音包。",voiceCount:(i,total)=>"第 "+i+" / "+total+" 段"},
+ en:{dock:"WORLDS",auto:"AUTO",works:"✦ WORKS",soundOn:"SOUND ON",soundOff:"SOUND OFF",langSwitch:"中文",pause:"PAUSE MOTION",resume:"RESUME MOTION",reduced:"MOTION REDUCED",hintFoot:"DRAG · SCROLL · CLICK",cta:'EXPLORE HONGMAPLE <span>↗</span>',prev:"← PREV",next:"NEXT →",liveDemo:"Live demo",source:"Source code",issues:"Issues & feedback",daysUnit:"DAYS",countYear:"DAYS TO THE NEW YEAR",countLunar:"DAYS TO LUNAR NEW YEAR",status:(label,calls)=>"WEBGL SCENE · "+label+" · "+calls+" DRAWS",title:"HongMaple · Seasonal Worlds",bootSub:"Lighting up the 3D worlds…",bootFail:"WebGL could not start · showing reduced mode",fallback:"Your browser could not start the 3D renderer (WebGL). The seasonal experience is available in a reduced visual mode.",closeCard:"Close project card",prevAria:"Previous project",nextAria:"Next project",motionAria:"Pause or resume motion",voice:"VOICE",voiceOnAir:"ON AIR",voicePaused:"PAUSED",voiceTitle:"Listen to HongMaple",voiceKicker:"VOICE GUIDE · 2026 — 2027",voiceReady:"Ready · pick a chapter or play all",voiceIntro:"2026 in review · 2027 outlook · Projects we built",voicePlayAll:"▶ PLAY ALL",voicePause:"PAUSE",voiceResume:"RESUME",voiceStop:"STOP",voiceNote:"Spoken locally by your browser's speech engine · voice and pace follow your system",voiceNoSupport:"Speech synthesis is not supported in this browser. Try Chrome, Edge or Safari.",voiceError:"Voice playback is limited right now — check that a speech voice is installed.",voiceCount:(i,total)=>"PART "+i+" / "+total}
 };
 let lang="zh";
 const L=()=>I18N[lang];
@@ -28,7 +32,7 @@ function copyOf(t){
  if(lang==="en")return {label:t.labelEn,eyebrow:t.eyebrowEn,title:t.titleEn,description:t.descriptionEn,hint:t.hintEn};
  return {label:t.label,eyebrow:t.eyebrow,title:t.title,description:t.description,hint:t.hint};
 }
-const WORLD_ORDER=["maple","newyear","christmas","spring","lantern","mayday","dragonboat","midautumn","national"];
+const WORLD_ORDER=["maple","globe","newyear","christmas","spring","lantern","mayday","dragonboat","midautumn","national"];
 const ORDER=[...WORLD_ORDER,"works"];
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -84,7 +88,7 @@ function hideBoot(){
 const targets=[],spinTargets=[],driftTargets=[],fallingLeaves=[];
 let particles=null,particleVel=null,particleKind="dust";
 let sparkFx=null,fireworksSystem=null,trailFx=null;
-let waterSystem=null,flagSystem=null,treeState=null,gearsState=null,worksCore=null;
+let waterSystem=null,flagSystem=null,treeState=null,gearsState=null,worksCore=null,globeState=null;
 let ballState=null;
 const ripples=[],flashes=[];
 const pickables=[],workPickables=[],workNodes=[];
@@ -93,6 +97,7 @@ let treeAnchor=null,trailClock=0,flagBoost=0,frameTick=0,userTone=0,sceneBooted=
 const mouseTarget=new THREE.Vector2(),cursor={x:0,y:0,seen:false};
 let hoveredWork=null;
 const audio=createAudioEngine();
+let voice=null,voicePanelOpen=false,voicePanelTimer=0,prevVoiceStatus="idle";
 const hold={active:false,t0:0};
 const raycaster=new THREE.Raycaster();
 const trailPlane=new THREE.Plane(new THREE.Vector3(0,0,1),1.5);
@@ -844,6 +849,164 @@ function createEmblem(kind,color){
  g.userData.core=core;
  return g;
 }
+/* ------------------------------------------------------------------ *
+ * Globe world ("鸿枫星球"): a hand-turned Three.js Earth with procedural
+ * continents, city lights, drifting clouds, a fresnel atmosphere, tilted
+ * orbit rings, satellites and seven project beacons wired by great-circle arcs.
+ * ------------------------------------------------------------------ */
+const GLOBE_CITIES=[
+ {workId:"scale-engine",lat:39.9,lon:116.4,city:"北京",cityEn:"Beijing"},
+ {workId:"memloom",lat:30.27,lon:120.15,city:"杭州",cityEn:"Hangzhou"},
+ {workId:"maple-os",lat:22.54,lon:114.06,city:"深圳",cityEn:"Shenzhen"},
+ {workId:"maple-skills",lat:31.23,lon:121.47,city:"上海",cityEn:"Shanghai"},
+ {workId:"magpie-plugin-pack",lat:30.57,lon:104.07,city:"成都",cityEn:"Chengdu"},
+ {workId:"dsh-plugin-pack",lat:30.59,lon:114.3,city:"武汉",cityEn:"Wuhan"},
+ {workId:"maple-strike",lat:23.13,lon:113.26,city:"广州",cityEn:"Guangzhou"}
+];
+function globeVec(lat,lon,r){
+ const phi=(90-lat)*Math.PI/180,theta=(lon+180)*Math.PI/180;
+ return new THREE.Vector3(-r*Math.sin(phi)*Math.cos(theta),r*Math.cos(phi),r*Math.sin(phi)*Math.sin(theta));
+}
+function createGlobeTextures(){
+ const W=2048,H=1024;
+ const c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+ const ocean=g.createLinearGradient(0,0,0,H);
+ ocean.addColorStop(0,"#07142a");ocean.addColorStop(.42,"#0c2750");ocean.addColorStop(.56,"#103463");ocean.addColorStop(1,"#060f20");
+ g.fillStyle=ocean;g.fillRect(0,0,W,H);
+ // Soft ocean currents: low-opacity horizontal swells keep the sphere from looking flat.
+ for(let i=0;i<46;i++){const y=Math.random()*H;g.fillStyle="rgba(120,180,255,"+(.012+Math.random()*.022).toFixed(3)+")";g.fillRect(0,y,W,2+Math.random()*12);}
+ // Graticule
+ g.strokeStyle="rgba(165,205,255,.085)";g.lineWidth=1.2;
+ for(let lon=-180;lon<=180;lon+=20){const x=(lon+180)/360*W;g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();}
+ for(let lat=-60;lat<=60;lat+=20){const y=(90-lat)/180*H;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
+ // Continents: biome-tinted fills with a northern highlight and crisp coastlines.
+ const BIOME={temperate:"#3c7c62",tropical:"#2e8a60",arid:"#a68a58",boreal:"#4a7770",polar:"#cfdbe6"};
+ for(const cont of CONTINENTS){
+  g.beginPath();let minY=H,maxY=0;
+  cont.pts.forEach(([lon,lat],i)=>{const x=(lon+180)/360*W,y=(90-lat)/180*H;if(y<minY)minY=y;if(y>maxY)maxY=y;i?g.lineTo(x,y):g.moveTo(x,y);});
+  g.closePath();
+  const grd2=g.createLinearGradient(0,minY,0,maxY);
+  grd2.addColorStop(0,"rgba(255,255,255,.18)");grd2.addColorStop(.45,"rgba(255,255,255,0)");grd2.addColorStop(1,"rgba(0,0,0,.2)");
+  g.fillStyle=BIOME[cont.biome]||BIOME.temperate;g.fill();
+  g.fillStyle=grd2;g.fill();
+  g.strokeStyle="rgba(190,225,255,.42)";g.lineWidth=1.6;g.stroke();
+ }
+ const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;map.wrapS=THREE.RepeatWrapping;
+ map.anisotropy=renderer.capabilities.getMaxAnisotropy?Math.min(8,renderer.capabilities.getMaxAnisotropy()):4;
+ // Night side: warm city-light clusters baked into an emissive map.
+ const n=document.createElement("canvas");n.width=1024;n.height=512;const ng=n.getContext("2d");
+ ng.fillStyle="#000";ng.fillRect(0,0,1024,512);
+ for(const [lat,lon] of CITY_LIGHTS){
+  const x=(lon+180)/360*1024,y=(90-lat)/180*512;
+  for(let k=0;k<7;k++){
+   const px=x+(Math.random()-.5)*22,py=y+(Math.random()-.5)*16,rr=3+Math.random()*9;
+   const rg=ng.createRadialGradient(px,py,0,px,py,rr);
+   rg.addColorStop(0,"rgba(255,220,150,.95)");rg.addColorStop(.42,"rgba(255,170,90,.42)");rg.addColorStop(1,"rgba(255,150,60,0)");
+   ng.fillStyle=rg;ng.fillRect(px-rr,py-rr,rr*2,rr*2);
+  }
+ }
+ for(let k=0;k<280;k++){
+  const lon=Math.random()*360-180,lat=(Math.random()*2-1)*56,x=(lon+180)/360*1024,y=(90-lat)/180*512;
+  ng.fillStyle="rgba(255,205,130,"+(.12+Math.random()*.4).toFixed(2)+")";ng.fillRect(x,y,1.3,1.3);
+ }
+ const night=new THREE.CanvasTexture(n);night.colorSpace=THREE.SRGBColorSpace;
+ // Clouds: soft banded ellipses on a transparent canvas.
+ const cl=document.createElement("canvas");cl.width=1024;cl.height=512;const cg=cl.getContext("2d");
+ for(let i=0;i<96;i++){
+  const x=Math.random()*1024,y=Math.random()*512,r=26+Math.random()*88;
+  const rg=cg.createRadialGradient(x,y,0,x,y,r),a=.05+Math.random()*.15;
+  rg.addColorStop(0,"rgba(255,255,255,"+a.toFixed(3)+")");rg.addColorStop(1,"rgba(255,255,255,0)");
+  cg.fillStyle=rg;cg.beginPath();cg.ellipse(x,y,r*1.7,r*.5,0,0,Math.PI*2);cg.fill();
+ }
+ const clouds=new THREE.CanvasTexture(cl);clouds.wrapS=THREE.RepeatWrapping;
+ return {map,night,clouds};
+}
+function addGlobe(t){
+ const mobile=innerWidth<700;
+ const R=mobile?1.62:2.2;
+ const center=new THREE.Vector3(mobile?0:3.72,mobile?.26:.78,-1.25);
+ const group=new THREE.Group();group.position.copy(center);group.rotation.z=mobile?-.1:-.17;root.add(group);
+ const tilt=new THREE.Group();group.add(tilt);
+ const spin=new THREE.Group();spin.rotation.y=THREE.MathUtils.degToRad(-105-90);tilt.add(spin);
+ const textures=createGlobeTextures();
+ const earthMat=new THREE.MeshStandardMaterial({map:textures.map,emissiveMap:textures.night,emissive:new THREE.Color(0xffb45c),emissiveIntensity:.95,roughness:.7,metalness:.1});
+ const earth=new THREE.Mesh(new THREE.SphereGeometry(R,96,64),earthMat);spin.add(earth);
+ const cloudMat=new THREE.MeshStandardMaterial({map:textures.clouds,transparent:true,opacity:.52,depthWrite:false,roughness:1,metalness:0});
+ const cloudMesh=new THREE.Mesh(new THREE.SphereGeometry(R*1.014,64,48),cloudMat);spin.add(cloudMesh);
+ // Fresnel atmosphere shell rendered from the inside for a soft blue limb.
+ const atmoMat=new THREE.ShaderMaterial({
+  transparent:true,blending:THREE.AdditiveBlending,side:THREE.BackSide,depthWrite:false,fog:false,
+  uniforms:{uColor:{value:new THREE.Color(0x5ea9ff)},uPower:{value:2.7},uIntensity:{value:1.15}},
+  vertexShader:"varying vec3 vN; varying vec3 vV; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }",
+  fragmentShader:"varying vec3 vN; varying vec3 vV; uniform vec3 uColor; uniform float uPower; uniform float uIntensity; void main(){ float rim=pow(1.0-abs(dot(normalize(vN),normalize(vV))),uPower); gl_FragColor=vec4(uColor*rim*uIntensity,rim*.9); }"
+ });
+ const atmo=new THREE.Mesh(new THREE.SphereGeometry(R*1.09,64,48),atmoMat);group.add(atmo);
+ const halo=glowSprite(0x5ea9ff,mobile?4.0:6.2,.3);halo.position.copy(center);root.add(halo);
+ // Deep-space haze sprites behind the planet.
+ const neb1=glowSprite(0x3d6fb8,mobile?9:15,.16);neb1.position.set(center.x-3.4,center.y+2.4,-12);root.add(neb1);
+ const neb2=glowSprite(0xc56a45,mobile?7:12,.12);neb2.position.set(center.x+4.2,center.y-2.2,-13);root.add(neb2);
+ // Tilted orbital rings + satellites.
+ const ringGroup=new THREE.Group();group.add(ringGroup);
+ const ringSpecs=[[1.33,.36,t.leaf],[1.52,.26,t.leaf2],[1.72,.16,0xffffff]];
+ for(let i=0;i<ringSpecs.length;i++){
+  const [mul,op,col]=ringSpecs[i];
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(R*mul,.011,8,180),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,fog:false}));
+  ring.rotation.x=Math.PI/2.25+i*.2;ring.rotation.y=i*.34;ringGroup.add(ring);
+ }
+ const satellites=[];
+ for(let i=0;i<2;i++){
+  const pivot=new THREE.Group();pivot.rotation.x=Math.PI/2.25+i*.2;pivot.rotation.y=(i?1.2:.4);
+  const dot=glowSprite(i?t.leaf2:t.leaf,mobile?.3:.42,.95);dot.position.set(R*(1.42+i*.2),0,0);pivot.add(dot);
+  const ring2=mesh(new THREE.TorusGeometry(mobile?.08:.12,.01,6,24),new THREE.MeshBasicMaterial({color:i?t.leaf2:t.leaf,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}),0,0,0,pivot);ring2.rotation.x=Math.PI/2;dot.add(ring2);
+  ringGroup.add(pivot);satellites.push({pivot,speed:i?-.22:.3});
+ }
+ // Project beacons anchored on real cities.
+ const markers=[],arcs=[];
+ const HQ=GLOBE_CITIES[GLOBE_CITIES.length-1];
+ const hqVec=globeVec(HQ.lat,HQ.lon,R*1.004);
+ for(const m of GLOBE_CITIES){
+  const work=WORKS.find(w=>w.id===m.workId);if(!work)continue;
+  const pos=globeVec(m.lat,m.lon,R*1.006);
+  const holder=new THREE.Group();holder.position.copy(pos);spin.add(holder);
+  holder.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),pos.clone().normalize());
+  const glow=glowSprite(work.accent,mobile?.56:.76,.42);holder.add(glow);
+  const core=mesh(new THREE.SphereGeometry(mobile?.04:.055,12,10),new THREE.MeshBasicMaterial({color:work.accent,toneMapped:false}),0,0,mobile?.02:.03,holder);
+  const ring=mesh(new THREE.TorusGeometry(mobile?.11:.16,.012,8,40),new THREE.MeshBasicMaterial({color:work.accent,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}),0,0,mobile?.03:.045,holder);
+  const hit=new THREE.Mesh(new THREE.SphereGeometry(mobile?.34:.42,10,8),new THREE.MeshBasicMaterial({visible:false}));
+  hit.userData.workId=work.id;hit.userData.city=m;holder.add(hit);workPickables.push(hit);
+  markers.push({work,m,holder,glow,ring,core,hover:0,phase:Math.random()*6.28,base:1});
+  if(m!==HQ && m.workId!==HQ.workId){
+   const end=pos.clone().multiplyScalar(1.004);
+   const mid=hqVec.clone().add(end).multiplyScalar(.5).normalize().multiplyScalar(R*(1.16+.14*hqVec.distanceTo(end)/(2*R)));
+   const curve=new THREE.QuadraticBezierCurve3(hqVec.clone(),mid,end);
+   const pts=curve.getPoints(52);
+   const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:work.accent,transparent:true,opacity:.34,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,fog:false}));
+   spin.add(line);
+   const pulse=glowSprite(work.accent,mobile?.16:.24,.9);spin.add(pulse);
+   arcs.push({curve,pulse,speed:.14+Math.random()*.1,offset:Math.random()});
+  }
+ }
+ globeState={group,tilt,spin,earth,cloudMesh,earthMat,atmo,atmoMat,halo,ringGroup,satellites,markers,arcs,textures,R,center,cloudTilt:0};
+ document.body.dataset.globeMarkers=String(markers.length);
+}
+function updateGlobe(dt,time){
+ const gs=globeState;if(!gs)return;
+ gs.spin.rotation.y+=dt*(orbit.dragging?.24:.09);
+ gs.cloudMesh.rotation.y+=dt*.016;
+ gs.ringGroup.rotation.y+=dt*.05;
+ gs.atmoMat.uniforms.uIntensity.value=1.12+.2*Math.sin(time*.7);
+ for(const s of gs.satellites)s.pivot.rotation.z+=s.speed*dt;
+ for(const a of gs.arcs){const u=(time*a.speed+a.offset)%1;a.pulse.position.copy(a.curve.getPointAt(u));a.pulse.material.opacity=.45+.45*Math.sin(u*Math.PI);}
+ for(const mk of gs.markers){
+  mk.hover+=((hoveredWork===mk.work.id?1:0)-mk.hover)*Math.min(1,dt*9);
+  const pulse=.5+.5*Math.sin(time*2.1+mk.phase);
+  mk.holder.scale.setScalar(1+mk.hover*.6+pulse*.05);
+  mk.glow.material.opacity=.3+.46*mk.hover+.16*pulse;
+  mk.ring.rotation.z+=dt*(.5+mk.hover*2.4);
+  mk.ring.material.opacity=.5+.45*mk.hover;
+ }
+ document.body.dataset.globeTicks=String(Number(document.body.dataset.globeTicks||0)+1);
+}
 function addWorks(t){
  const mobile=innerWidth<700;
  const center=new THREE.Vector3(mobile?0:4.2,mobile?.9:1.65,-1.5);
@@ -893,8 +1056,89 @@ function updateCopy(t){
   hint.classList.add("show");clearTimeout(updateCopy.timer);updateCopy.timer=setTimeout(()=>hint.classList.remove("show"),5600);
  }
 }
+/* ------------------------------------------------------------------ *
+ * Voice guide ("语音导览"): chapters, panel, captions and playback state.
+ * ------------------------------------------------------------------ */
+function refreshVoiceCopy(){
+ const ui=L();
+ const set=(id,text)=>{const el=$(id);if(el)el.textContent=text;};
+ set("voice-kicker",ui.voiceKicker);set("voice-title",ui.voiceTitle);
+ for(const b of document.querySelectorAll(".voice-chapter")){
+  const c=chapterById(b.dataset.chapter);if(!c)continue;
+  const strong=b.querySelector("strong"),em=b.querySelector("em");
+  if(strong)strong.textContent=labelOf(c,lang);
+  if(em)em.textContent=subOf(c,lang);
+  b.setAttribute("aria-label",labelOf(c,lang)+" · "+subOf(c,lang));
+ }
+}
+function syncVoiceChrome(s){
+ const ui=L(),btn=$("voice-toggle"),lbl=$("voice-toggle-label"),panel=$("voice-panel");
+ if(btn){btn.classList.toggle("speaking",!!(s&&s.speaking&&!s.paused));btn.classList.toggle("paused",!!(s&&s.paused));btn.setAttribute("aria-pressed",String(!!(s&&s.speaking)));btn.setAttribute("aria-expanded",String(voicePanelOpen));}
+ if(lbl)lbl.textContent=!s?ui.voice:(s.speaking&&!s.paused?ui.voiceOnAir:(s.paused?ui.voicePaused:ui.voice));
+ if(!panel||!s)return;
+ const playing=s.speaking&&!s.paused;
+ panel.classList.toggle("speaking",playing);panel.classList.toggle("paused",!!s.paused);panel.classList.toggle("error",s.status==="error");
+ const errorText=s.error==="unsupported"?ui.voiceNoSupport:ui.voiceError;
+ const label=$("voice-now-label"),sub=$("voice-subtitle"),bar=$("voice-progress-bar"),count=$("voice-count");
+ if(label)label.textContent=s.status==="error"?errorText:(s.status==="idle"?ui.voiceReady:((s.paused?ui.voicePaused:ui.voiceOnAir)+(s.chapterLabel?" · "+s.chapterLabel:"")));
+ if(sub)sub.textContent=s.status==="idle"?ui.voiceIntro:(s.status==="error"?errorText:(s.subtitle||ui.voiceIntro));
+ if(bar)bar.style.width=(s.status==="idle"||s.status==="error"?0:s.progress)+"%";
+ if(count)count.textContent=s.index?ui.voiceCount(s.index,s.total):"";
+ const play=$("voice-play");if(play)play.textContent=s.speaking?(s.paused?ui.voiceResume:ui.voicePause):ui.voicePlayAll;
+ const stop=$("voice-stop");if(stop)stop.hidden=!s.speaking;
+ for(const b of document.querySelectorAll(".voice-chapter")){const on=s.chapterId===b.dataset.chapter;b.setAttribute("aria-pressed",String(on));b.classList.toggle("playing",on&&playing);}
+ const note=$("voice-note");if(note)note.textContent=!s.supported?ui.voiceNoSupport:(s.status==="error"?ui.voiceError:ui.voiceNote);
+}
+function onVoiceState(s){
+ syncVoiceChrome(s);
+ document.body.dataset.voiceState=s.status;
+ document.body.dataset.voiceChapter=s.chapterId||"";
+ document.body.dataset.voiceProgress=String(s.progress);
+ if(s.speaking&&!s.paused)audio.duck(.2);else audio.unduck();
+ if(prevVoiceStatus!=="idle"&&prevVoiceStatus!=="error"&&s.status==="idle")audio.chime();
+ prevVoiceStatus=s.status;
+}
+function onVoiceError(message){
+ const note=$("voice-note");if(!note)return;
+ note.textContent=message==="unsupported"?L().voiceNoSupport:L().voiceError;
+}
+function buildVoiceUi(){
+ const list=$("voice-chapters");
+ if(list){
+  list.replaceChildren();
+  for(const c of BRIEFING_CHAPTERS){
+   const b=document.createElement("button");b.type="button";b.className="voice-chapter";b.dataset.chapter=c.id;b.setAttribute("aria-pressed","false");
+   b.innerHTML='<span class="voice-chapter-no">'+c.no+'</span><span class="voice-chapter-text"><strong></strong><em></em></span><span class="voice-eq" aria-hidden="true"><i></i><i></i><i></i></span>';
+   b.addEventListener("click",()=>{audio.unlock();audio.tick();if(voice)voice.play(c.id);});
+   list.append(b);
+  }
+ }
+ const vt=$("voice-toggle");if(vt)vt.addEventListener("click",()=>{audio.unlock();toggleVoicePanel();});
+ const vc=$("voice-close");if(vc)vc.addEventListener("click",()=>toggleVoicePanel(false));
+ const vp=$("voice-play");
+ if(vp)vp.addEventListener("click",()=>{
+  audio.unlock();if(!voice)return;
+  const s=voice.getState();
+  if(s.speaking){if(s.paused)voice.resume();else voice.pause();}
+  else voice.play(ALL_CHAPTER_ID);
+ });
+ const vs=$("voice-stop");if(vs)vs.addEventListener("click",()=>{if(voice)voice.stop();});
+ refreshVoiceCopy();
+ if(voice)syncVoiceChrome(voice.getState());
+}
+function toggleVoicePanel(force){
+ const panel=$("voice-panel");if(!panel)return;
+ const next=typeof force==="boolean"?force:!voicePanelOpen;
+ voicePanelOpen=next;clearTimeout(voicePanelTimer);
+ if(next){panel.hidden=false;requestAnimationFrame(()=>panel.classList.add("open"));}
+ else{panel.classList.remove("open");voicePanelTimer=setTimeout(()=>{if(!voicePanelOpen)panel.hidden=true;},280);}
+ const btn=$("voice-toggle");if(btn)btn.setAttribute("aria-expanded",String(next));
+ if(voice)syncVoiceChrome(voice.getState());
+}
+
 function refreshChrome(){
  const ui=L();
+ refreshVoiceCopy();
  document.documentElement.lang=lang==="zh"?"zh-CN":"en";
  document.body.classList.toggle("lang-zh",lang==="zh");
  document.body.classList.toggle("lang-en",lang==="en");
@@ -917,10 +1161,12 @@ function refreshChrome(){
  const fallback=$("fallback-title");if(fallback)fallback.textContent=ui.bootFail;
  const fallbackText=$("fallback-text");if(fallbackText)fallbackText.textContent=ui.fallback;
  const card=$("work-card");if(card){const closeBtn=$("work-card-close");if(closeBtn)closeBtn.setAttribute("aria-label",ui.closeCard);const prev=$("work-card-prev");if(prev){prev.textContent=ui.prev;prev.setAttribute("aria-label",ui.prevAria);}const next=$("work-card-next");if(next){next.textContent=ui.next;next.setAttribute("aria-label",ui.nextAria);}}
+ if(voice)syncVoiceChrome(voice.getState());else syncVoiceChrome(null);
 }
 function setLang(next,persist=true){
  lang=next==="en"?"en":"zh";
  if(persist){try{localStorage.setItem("hm-experience-lang",lang);}catch{}}
+ if(voice&&voice.getState().speaking)voice.stop();
  refreshChrome();
  if(scene&&active){updateCopy(THEMES[active]);}
  const openId=document.body.dataset.activeWork;
@@ -972,10 +1218,10 @@ function closeWorkCard(){
  delete document.body.dataset.activeWork;
  audio.cardClose();
 }
-function setTooltip(work){
+function setTooltip(work,place){
  const tip=$("work-tip");if(!tip)return;
  if(!work){tip.hidden=true;return;}
- tip.textContent=work.name+" · "+(lang==="zh"?work.taglineZh:work.tagline);
+ tip.textContent=work.name+(place?" · "+place:"")+" · "+(lang==="zh"?work.taglineZh:work.tagline);
  tip.hidden=false;
  const x=clamp(cursor.x+18,12,innerWidth-260),y=clamp(cursor.y+16,12,innerHeight-60);
  tip.style.transform="translate("+x+"px,"+y+"px)";
@@ -986,15 +1232,34 @@ function setTooltip(work){
  * ------------------------------------------------------------------ */
 function ndcFrom(clientX,clientY){return new THREE.Vector2((clientX/innerWidth)*2-1,-(clientY/innerHeight)*2+1);}
 function rayFromEvent(clientX,clientY){raycaster.setFromCamera(ndcFrom(clientX,clientY),camera);return raycaster;}
-function setHover(id,work){
- if(hoveredWork!==id){hoveredWork=id;setTooltip(work||null);}
+function setHover(id,work,place){
+ if(hoveredWork!==id||setHover.place!==(place||null)){hoveredWork=id;setHover.place=place||null;setTooltip(work||null,place||null);}
+}
+/* On the globe, beacons on the far side are hidden by the planet mesh but their
+ * invisible hit spheres are still raycastable — only accept front-facing ones. */
+function frontGlobeHit(hit){
+ if(active!=="globe"||!globeState)return true;
+ const mk=globeState.markers.find(m=>m.work.id===hit.object.userData.workId);if(!mk)return true;
+ const wp=new THREE.Vector3(),center=new THREE.Vector3();
+ mk.holder.getWorldPosition(wp);globeState.group.getWorldPosition(center);
+ const normal=wp.clone().sub(center).normalize();
+ const toCam=camera.position.clone().sub(wp).normalize();
+ return normal.dot(toCam)>.06;
 }
 function updateHover(clientX,clientY){
- if(active!=="works"||orbit.dragging)return;
+ if((active!=="works"&&active!=="globe")||orbit.dragging)return;
  raycaster.setFromCamera(ndcFrom(clientX,clientY),camera);
  const hits=raycaster.intersectObjects(workPickables,false);
- const hit=hits.find(h=>h.object.userData.workId);
- setHover(hit?hit.object.userData.workId:null,hit?WORKS.find(w=>w.id===hit.object.userData.workId):null);
+ const hit=hits.find(h=>h.object.userData.workId&&frontGlobeHit(h));
+ let work=null,place=null;
+ if(hit){
+  work=WORKS.find(w=>w.id===hit.object.userData.workId)||null;
+  if(work&&active==="globe"){
+   const mk=globeState&&globeState.markers.find(m=>m.work.id===work.id),city=mk&&mk.m;
+   place=city?(lang==="zh"?city.city:city.cityEn):null;
+  }
+ }
+ setHover(hit?hit.object.userData.workId:null,work,place);
 }
 function isFireworkWorld(){return active==="newyear"||active==="spring"||active==="national";}
 function showCharge(x,y){
@@ -1019,6 +1284,7 @@ function updateChargeUi(){
  audio.updateCharge(level);
 }
 function poke(clientX,clientY,power=1){
+ const t=THEMES[active];
  raycaster.setFromCamera(ndcFrom(clientX,clientY),camera);
  const ray=raycaster.ray;
  const point=new THREE.Vector3();
@@ -1029,8 +1295,22 @@ function poke(clientX,clientY,power=1){
   const hit=hits.find(h=>h.object.userData.workId);
   if(hit){openWorkCard(hit.object.userData.workId);return;}
  }
+ if(active==="globe"){
+  const hits=raycaster.intersectObjects(workPickables,false);
+  const hit=hits.find(h=>h.object.userData.workId&&frontGlobeHit(h));
+  if(hit){
+   bump("userPokes");bump("globePicks");
+   const mk=globeState&&globeState.markers.find(m=>m.work.id===hit.object.userData.workId);
+   if(mk){const wp=new THREE.Vector3();mk.holder.getWorldPosition(wp);spawnFlash(wp,mk.work.accent,3.2);spawnBurst(sparkFx.pool,[wp.x,wp.y,wp.z],54);}
+   audio.chime();openWorkCard(hit.object.userData.workId);return;
+  }
+  bump("userPokes");bump("globePings");
+  spawnBurst(sparkFx.pool,[hitPoint.x,hitPoint.y,hitPoint.z],46);
+  spawnFlash(hitPoint,t.accent,2.4);
+  audio.sonar(clamp(hitPoint.x/8,-.9,.9));
+  return;
+ }
  bump("userPokes");
- const t=THEMES[active];
  // Everyone gets a stardust burst right where they clicked.
  spawnBurst(sparkFx.pool,[hitPoint.x,hitPoint.y,hitPoint.z],56);
  spawnFlash(hitPoint,t.accent,2.6);
@@ -1106,7 +1386,7 @@ function onPointerMove(e){
   }
   return;
  }
- if(active==="works")updateHover(e.clientX,e.clientY);
+ if(active==="works"||active==="globe")updateHover(e.clientX,e.clientY);
 }
 function onPointerUp(e){
  if(!orbit.pointers.has(e.pointerId))return;
@@ -1135,7 +1415,8 @@ function clearScene(){
  root=new THREE.Group();scene.add(root);fxLayer=new THREE.Group();scene.add(fxLayer);
  targets.length=0;driftTargets.length=0;spinTargets.length=0;fallingLeaves.length=0;pickables.length=0;workNodes.length=0;workPickables.length=0;ripples.length=0;flashes.length=0;
  particles=null;particleVel=null;sparkFx=null;fireworksSystem=null;trailFx=null;waterSystem=null;flagSystem=null;treeState=null;gearsState=null;worksCore=null;treeAnchor=null;leafBurst=null;starField=null;sky=null;
- beamGroup=null;sheenMesh=null;shocks.length=0;burstLights.length=0;wind.x=0;wind.z=0;
+ if(globeState&&globeState.textures){for(const key in globeState.textures){try{globeState.textures[key].dispose();}catch{}}}
+ globeState=null;beamGroup=null;sheenMesh=null;shocks.length=0;burstLights.length=0;wind.x=0;wind.z=0;
  hoveredWork=null;flagBoost=0;trailClock=0;giftPickables.length=0;giftPops.length=0;hideCharge();
  delete document.body.dataset.activeWork;delete document.body.dataset.burstPower;setTooltip(null);closeWorkCard();
 }
@@ -1146,7 +1427,7 @@ function setScene(id){
  if(fade&&sceneBooted){fade.classList.add("on");clearTimeout(setScene.fadeTimer);setScene.fadeTimer=setTimeout(()=>fade.classList.remove("on"),120);}
  clearScene();
  resetOrbit();
- addLights(t);makeSky(t);addStars(t);makeGround(t);
+ addLights(t);makeSky(t);addStars(t);if(t.kind!=="globe")makeGround(t);else addBeams(t);
  initSparkFx();initTrail();
  if(t.kind==="maple"){addMaple(t);addFallingMapleLeaves(t);}
  else if(t.kind==="fireworks")addFireworksTown(t);
@@ -1157,6 +1438,7 @@ function setScene(id){
  else if(t.kind==="boat")addBoat(t);
  else if(t.kind==="gears")addGears(t);
  else if(t.kind==="flag")addFlag(t);
+ else if(t.kind==="globe")addGlobe(t);
  else if(t.kind==="works")addWorks(t);
  if(t.kind==="fireworks"||t.kind==="spring"||t.kind==="flag")initFireworks();
  makeParticles(t,t.kind==="christmas"?"snow":t.kind==="spring"?"petal":t.kind==="fireworks"?"fireworks":t.kind==="boat"?"spray":t.kind==="lantern"?"petal":"dust");
@@ -1164,6 +1446,7 @@ function setScene(id){
  document.body.dataset.theme=id;
  document.querySelectorAll(".theme-button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.theme===id)));
  $("scene-status").textContent=L().status(copyOf(t).label,renderer.info.render.calls);
+ audio.setScene(id);
  if(sceneBooted)audio.whoosh();else sceneBooted=true;
 }
 function baseDistForViewport(){return innerWidth<700?Math.hypot(3.35-2.15,18-(-1)):Math.hypot(3.05-.9,16.2-(-1));}
@@ -1221,6 +1504,7 @@ function animate(ms){
  }
  if(fireworksSystem)updateFireworks(dt);
  updateSparkFx(dt,2.05);updateFxPools(dt);updateShocks(dt);updateLeafBurst(dt);updateTrail(dt);updateGiftPops(dt);updateChargeUi();
+ updateGlobe(dt,time);
  // Shake: decaying wobble on the tree (maple / christmas).
  if(treeState&&treeState.shake>0){
   treeState.shake=Math.max(0,treeState.shake-dt*1.9);
@@ -1298,13 +1582,14 @@ function exposeDebugApi(){
    let obj=null;
    if(id==="tree")obj=treeAnchor;
    else if(id==="gift")obj=giftPickables[0]?giftPickables[0].children[0]:null;
-   else{const node=workNodes.find(n=>n.id===id);obj=node?node.hit:null;}
+   else{const node=workNodes.find(n=>n.id===id),mk=globeState&&globeState.markers.find(m=>m.work.id===id);obj=node?node.hit:(mk?mk.holder:null);}
    if(!obj)return null;
    obj.getWorldPosition(tmpV2);tmpV2.project(camera);
    return {x:(tmpV2.x*.5+.5)*innerWidth,y:(-tmpV2.y*.5+.5)*innerHeight};
   },
-  state(){return {theme:active,yaw:orbit.yaw,pitch:orbit.pitch,dist:orbit.dist,works:workNodes.map(n=>n.id),hovered:hoveredWork,lang,sound:audio.state().enabled};},
-  sound(){return audio.state();}
+  state(){return {theme:active,yaw:orbit.yaw,pitch:orbit.pitch,dist:orbit.dist,works:workNodes.map(n=>n.id),globe:!!globeState,globeMarkers:globeState?globeState.markers.map(m=>m.work.id):[],hovered:hoveredWork,lang,sound:audio.state().enabled,audio:audio.state(),voice:voice?voice.getState():null};},
+  sound(){return audio.state();},
+  voice(){return voice?voice.getState():null;}
  };
 }
 function boot(){
@@ -1322,6 +1607,8 @@ function boot(){
   scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,140);
   camera.position.set(0,3,15);clock=new THREE.Clock();
   orbit.baseDist=baseDistForViewport();orbit.dist=orbit.tDist=orbit.baseDist;
+  voice=createVoiceGuide({getLang:()=>lang,onState:onVoiceState,onError:onVoiceError});
+  buildVoiceUi();
   buildDock();exposeDebugApi();
   const requested=params.get("theme");
   if(ORDER.includes(requested)){auto=false;$("auto-theme").setAttribute("aria-pressed","false");setScene(requested);}
@@ -1342,7 +1629,12 @@ function boot(){
    if(paused){cancelAnimationFrame(raf);raf=0;clock.stop();}else{clock.start();lastFrame=0;if(!raf)animate(0);}
   });
   addEventListener("keydown",e=>{
-   if(e.key==="Escape"){closeWorkCard();return;}
+   if(e.key==="Escape"){
+    const backdropNow=$("work-card-backdrop");
+    if(backdropNow&&!backdropNow.hidden){closeWorkCard();return;}
+    if(voicePanelOpen){toggleVoicePanel(false);return;}
+    return;
+   }
    const backdrop=$("work-card-backdrop");
    if(backdrop&&!backdrop.hidden&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){navigateWork(e.key==="ArrowRight"?1:-1);return;}
    if(e.key==="ArrowLeft"||e.key==="ArrowRight"){

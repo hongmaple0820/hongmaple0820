@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="264" viewBox="0 0 600 264" role="img" aria-labelledby="title desc">
+<title id="title">鸿枫 HongMaple 的 GitHub 统计 — 30 个公开仓库、289 Star、1834 次年度贡献</title><desc id="desc">由 GitHub GraphQL API 真实数据生成的开源档案卡片，每日自动更新。</desc>
+<defs>
+ <linearGradient id="bgs" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#20262d"/><stop offset=".55" stop-color="#262c34"/><stop offset="1" stop-color="#1b2027"/></linearGradient>
+ <radialGradient id="g1s" cx=".88" cy=".12" r=".75"><stop stop-color="#e17b4a" stop-opacity=".26"/><stop offset="1" stop-color="#e17b4a" stop-opacity="0"/></radialGradient>
+ <radialGradient id="g2s" cx=".05" cy="1" r=".7"><stop stop-color="#f5b85c" stop-opacity=".1"/><stop offset="1" stop-color="#f5b85c" stop-opacity="0"/></radialGradient>
+ <linearGradient id="edges" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#f5b85c" stop-opacity=".75"/><stop offset=".5" stop-color="#e17b4a" stop-opacity=".35"/><stop offset="1" stop-color="#e17b4a" stop-opacity="0"/></linearGradient>
+ <linearGradient id="sheens" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <clipPath id="clips"><rect width="600" height="264" rx="22"/></clipPath>
+</defs>
+<style>
+ .sheens{animation:sheens 7s ease-in-out infinite}@keyframes sheens{0%{transform:translateX(-220px)}60%,100%{transform:translateX(680px)}}
+ .pulses{animation:pulses 3.2s ease-in-out infinite}@keyframes pulses{0%,100%{opacity:.65}50%{opacity:1}}
+ .bars{transform-origin:left center;animation:grows 1.4s cubic-bezier(.2,.8,.2,1) both}@keyframes grows{from{transform:scaleX(.2);opacity:.4}to{transform:scaleX(1);opacity:1}}
+ @media(prefers-reduced-motion:reduce){.sheens,.pulses,.bars{animation:none}}
+</style>
+<rect width="600" height="264" rx="22" fill="url(#bgs)"/>
+<rect width="600" height="264" rx="22" fill="url(#g1s)"/>
+<rect width="600" height="264" rx="22" fill="url(#g2s)"/>
+<g clip-path="url(#clips)"><rect class="sheens" x="0" y="0" width="150" height="264" fill="url(#sheens)" transform="skewX(-18)"/></g>
+<rect x="1" y="1" width="598" height="262" rx="21" fill="none" stroke="url(#edges)" stroke-width="1.4"/>
+
+<g transform="translate(32 30)">
+ <circle cx="12" cy="12" r="11" fill="none" stroke="#e17b4a" stroke-opacity=".55" stroke-width="2"/>
+ <circle class="pulses" cx="12" cy="12" r="4.2" fill="#e17b4a"/>
+ <text x="32" y="10" fill="#e17b4a" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="9.6" letter-spacing="2.2">OPEN SOURCE PROFILE</text>
+ <text x="32" y="28" fill="#f6efe5" font-family="'Noto Serif SC','Source Han Serif SC','Songti SC',SimSun,Georgia,serif" font-size="19" font-weight="600">鸿枫<tspan font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="10" font-weight="400" fill="#98a2ad" dx="10">@hongmaple0820</tspan></text>
+</g>
+<g transform="translate(376 30)">
+ <text x="0" y="10" fill="#98a2ad" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="8.8" letter-spacing="1.6">ACTIVE DAYS · LONGEST STREAK</text>
+ <text x="0" y="34" fill="#f6efe5" font-family="'Noto Serif SC','Source Han Serif SC','Songti SC',SimSun,Georgia,serif" font-size="20" font-weight="700">120<tspan font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="10" fill="#98a2ad" dx="4">天活跃</tspan><tspan font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="13" fill="#e17b4a" dx="12">/</tspan><tspan font-family="'Noto Serif SC','Source Han Serif SC','Songti SC',SimSun,Georgia,serif" font-size="20" font-weight="700" dx="10">29</tspan><tspan font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="10" fill="#98a2ad" dx="4">天连胜</tspan></text>
+</g>
+<path d="M32 84H568" stroke="#ffffff" stroke-opacity=".08"/>
+<g transform="translate(32 104)">
+ <text fill="#98a2ad" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="10.5" letter-spacing="1.2">公开仓库<tspan font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="8.6" fill="#737e8a" dx="6">REPOSITORIES</tspan></text>
+ <text y="31" fill="#f6efe5" font-family="'Noto Serif SC','Source Han Serif SC','Songti SC',SimSun,Georgia,serif" font-size="29" font-weight="700">30</text>
+</g><g transform="translate(192 104)">
+ <text fill="#98a2ad" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="10.5" letter-spacing="1.2">累计 Star<tspan font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="8.6" fill="#737e8a" dx="6">STARS EARNED</tspan></text>
+ <text y="31" fill="#f5b85c" font-family="'Noto Serif SC','Source Han Serif SC','Songti SC',SimSun,Georgia,serif" font-size="29" font-weight="700">289</text>
+</g><g transform="translate(32 166)">
+ <text fill="#98a2ad" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="10.5" letter-spacing="1.2">关注者<tspan font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="8.6" fill="#737e8a" dx="6">FOLLOWERS</tspan></text>
+ <text y="31" fill="#f6efe5" font-family="'Noto Serif SC','Source Han Serif SC','Songti SC',SimSun,Georgia,serif" font-size="29" font-weight="700">15</text>
+</g><g transform="translate(192 166)">
+ <text fill="#98a2ad" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="10.5" letter-spacing="1.2">年度贡献<tspan font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="8.6" fill="#737e8a" dx="6">CONTRIBUTIONS</tspan></text>
+ <text y="31" fill="#f6efe5" font-family="'Noto Serif SC','Source Han Serif SC','Songti SC',SimSun,Georgia,serif" font-size="29" font-weight="700">1834</text>
+</g>
+<g transform="translate(432 96)">
+ <text fill="#98a2ad" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="8.4" letter-spacing="1.4">LAST 12 WEEKS</text>
+ <rect x="0" y="101" width="7" height="3" rx="3.5" fill="#e17b4a" opacity="0.35"/><rect x="12.5" y="101" width="7" height="3" rx="3.5" fill="#e17b4a" opacity="0.40"/><rect x="25" y="101" width="7" height="3" rx="3.5" fill="#e17b4a" opacity="0.46"/><rect x="37.5" y="101" width="7" height="3" rx="3.5" fill="#e17b4a" opacity="0.51"/><rect x="50" y="91" width="7" height="13" rx="3.5" fill="#e17b4a" opacity="0.57"/><rect x="62.5" y="95" width="7" height="9" rx="3.5" fill="#e17b4a" opacity="0.62"/><rect x="75" y="93" width="7" height="11" rx="3.5" fill="#e17b4a" opacity="0.68"/><rect x="87.5" y="95" width="7" height="9" rx="3.5" fill="#e17b4a" opacity="0.73"/><rect x="100" y="98" width="7" height="6" rx="3.5" fill="#e17b4a" opacity="0.79"/><rect x="112.5" y="60" width="7" height="44" rx="3.5" fill="#e17b4a" opacity="0.84"/><rect x="125" y="85" width="7" height="19" rx="3.5" fill="#e17b4a" opacity="0.90"/><rect x="137.5" y="63" width="7" height="41" rx="3.5" fill="#f5b85c" opacity="0.95"/>
+ <text y="122" fill="#737e8a" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="8">2027-01-01 · AUTO</text>
+</g>
+<path d="M32 234H568" stroke="#ffffff" stroke-opacity=".06"/>
+<text x="32" y="250" fill="#8b95a1" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="8.6" letter-spacing="1.3">github.com/hongmaple0820 · 真实数据自动生成</text>
+</svg>
