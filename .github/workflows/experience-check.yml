@@ -1,31 +1,27 @@
-name: Interactive experience checks
+name: HongMaple v8 Studio checks
 on:
   pull_request:
     paths:
-      - "experience/**"
-      - "README.md"
-      - "scripts/experience.test.mjs"
-      - "scripts/globe.test.mjs"
-      - "scripts/live-metrics.test.mjs"
-      - "scripts/fireworks.test.mjs"
-      - "scripts/voice.test.mjs"
-      - "scripts/profile-stats.test.mjs"
-      - "scripts/star-map.test.mjs"
-      - "scripts/stage-cards.test.mjs"
-      - "scripts/holiday-theme.test.mjs"
+      - "content/**"
+      - "src/**"
+      - "public/**"
+      - "scripts/**"
+      - "index.html"
+      - "package.json"
+      - "vite.config.ts"
+      - "tsconfig.json"
       - ".github/workflows/experience-check.yml"
   push:
     branches: ["main"]
     paths:
-      - "experience/**"
-      - "README.md"
-      - "scripts/experience.test.mjs"
-      - "scripts/globe.test.mjs"
-      - "scripts/fireworks.test.mjs"
-      - "scripts/voice.test.mjs"
-      - "scripts/profile-stats.test.mjs"
-      - "scripts/star-map.test.mjs"
-      - "scripts/stage-cards.test.mjs"
+      - "content/**"
+      - "src/**"
+      - "public/**"
+      - "scripts/**"
+      - "index.html"
+      - "package.json"
+      - "vite.config.ts"
+      - "tsconfig.json"
       - ".github/workflows/experience-check.yml"
   workflow_dispatch:
 permissions:
@@ -41,23 +37,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run experience contract tests
-        run: node --test scripts/experience.test.mjs scripts/globe.test.mjs scripts/fireworks.test.mjs scripts/calendar.test.mjs scripts/holiday-theme.test.mjs scripts/contribution-city.test.mjs scripts/sync-profile.test.mjs scripts/capture-audit.test.mjs scripts/live-metrics.test.mjs scripts/voice.test.mjs scripts/profile-stats.test.mjs scripts/star-map.test.mjs scripts/stage-cards.test.mjs
-      - name: Validate HTML and JavaScript syntax
-        run: |
-          node --check experience/scene.js
-          node --check experience/calendar.mjs
-          node --check experience/globe-world.mjs
-          node --check experience/dioramas.mjs
-          node --check experience/seasonal-builders.mjs
-          node --check experience/audio.mjs
-          node --check experience/fireworks-core.mjs
-          node --check experience/voice.mjs
-          node --check experience/briefing-data.mjs
-          node --check experience/globe-data.mjs
-          node --check scripts/capture-audit.mjs
-          node --check scripts/contribution-city.mjs
-          node --check scripts/profile-stats.mjs
-          node --check scripts/star-map.mjs
-          node --check scripts/stage-cards.mjs
-          node --check scripts/experience-smoke.mjs
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Compile Markdown content
+        run: npm run content:build
+      - name: TypeScript typecheck
+        run: npm run typecheck
+      - name: Build production bundle
+        run: npm run build
+      - name: Run unit and contract tests
+        run: npm test

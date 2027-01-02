@@ -1,15 +1,21 @@
-name: Seasonal worlds visual smoke
+name: HongMaple v8 visual smoke
 on:
   pull_request:
     paths:
-      - "experience/**"
-      - "scripts/experience-smoke.mjs"
+      - "content/**"
+      - "src/**"
+      - "public/**"
+      - "scripts/v8-smoke.mjs"
+      - "scripts/stage2-smoke.mjs"
       - ".github/workflows/experience-visual.yml"
   push:
     branches: ["main"]
     paths:
-      - "experience/**"
-      - "scripts/experience-smoke.mjs"
+      - "content/**"
+      - "src/**"
+      - "public/**"
+      - "scripts/v8-smoke.mjs"
+      - "scripts/stage2-smoke.mjs"
       - ".github/workflows/experience-visual.yml"
   workflow_dispatch:
 permissions:
@@ -25,17 +31,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install Playwright and Chromium
+          cache: npm
+      - name: Install dependencies & Chromium
         run: |
-          npm install --no-save playwright@1.58.2
+          npm ci
           npx playwright install --with-deps chromium
-      - name: Run all eleven 3D worlds at desktop and mobile sizes (incl. globe + voice guide)
-        run: node scripts/experience-smoke.mjs
+      - name: Build production bundle
+        run: npm run build
+      - name: Run Stage 1 multi-viewport WebGL & UI smoke
+        run: node scripts/v8-smoke.mjs
+      - name: Run Stage 2 dual-track blog, moments & Giscus smoke
+        run: node scripts/stage2-smoke.mjs
       - name: Upload rendered evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: seasonal-worlds-webgl-smoke
-          path: artifacts/experience-smoke/
+          name: hongmaple-v8-visual-smoke
+          path: |
+            artifacts/v8-stage1-smoke/
+            artifacts/v8-stage2-smoke/
           if-no-files-found: warn
           retention-days: 14

@@ -1,9 +1,15 @@
-name: Deploy interactive seasonal worlds
+name: Deploy HongMaple v8 Studio
 on:
   push:
     branches: ["main"]
     paths:
-      - "experience/**"
+      - "content/**"
+      - "src/**"
+      - "public/**"
+      - "index.html"
+      - "package.json"
+      - "vite.config.ts"
+      - "tsconfig.json"
       - ".github/workflows/deploy-experience.yml"
   workflow_dispatch:
 permissions:
@@ -20,16 +26,23 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Check out profile repository
+      - name: Check out repository
         uses: actions/checkout@v4
-      # Enable Pages once in Settings > Pages > Source > GitHub Actions.
-      # Do not create/enable the site through the workflow token.
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build Vite + React site
+        run: npm run build
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-      - name: Upload interactive experience
+      - name: Upload built dist artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: experience
+          path: dist
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
