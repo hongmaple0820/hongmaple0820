@@ -1,7 +1,9 @@
-// Featured works shown as clickable stars in the "WORKS" world.
+// Featured works shown as clickable stars in the "WORKS" constellation and beacons on the 3D globe.
 // Content mirrors the canonical works catalogue on the author site
 // (https://scale-os.hongmaple.top/api/works?group=all) and the profile README.
-// Every work carries both Chinese (default) and English copy for the bilingual scene.
+// WORKS (7 open-source flagships) stays exported for compatibility; ONLINE_WORKS (7 live web apps)
+// and ALL_WORKS (14 total) power the expanded outer constellation ring and voice-guide cues.
+
 export const WORKS = [
   {
     id: "scale-engine",
@@ -116,3 +118,120 @@ export const WORKS = [
     githubUrl: "https://github.com/hongmaple0820/maple-strike"
   }
 ];
+
+export const ONLINE_WORKS = [
+  {
+    id: "maplesky",
+    name: "MapleSky · 枫境",
+    tagline: "360° Physics Weather Engine",
+    taglineZh: "360° 实景物理气象引擎",
+    summary: "360° 实景物理气象引擎 —— 融合大气光影渲染、实时预报、时光地球仪、自然声景与多模块语音播报。",
+    summaryEn: "A 360° physical weather engine combining atmospheric rendering, live forecasts, an interactive globe, layered soundscapes and multi-scope voice briefings.",
+    chips: ["Online", "360° 实景渲染", "物理气象引擎", "0 下载安装"],
+    chipsEn: ["Online", "360° scene", "Physics weather", "No install"],
+    tags: "在线应用 · 气象引擎 · WebGL",
+    tagsEn: "Online App · Weather Engine · WebGL",
+    accent: 0x6fb7ff,
+    emblem: "station",
+    siteUrl: "https://weather.hongmaple.top/",
+    githubUrl: null
+  },
+  {
+    id: "model-atlas",
+    name: "ModelAtlas · AI 作品盒子",
+    tagline: "AI Works Index · Demos & Prompts",
+    taglineZh: "收录可直接体验的 AI 作品与原版提示词",
+    summary: "发现 AI 作品，直接体验，带走原版提示词 —— 收录站内可玩静态 Demo、在线网站与多平台演示案例。",
+    summaryEn: "Discover AI works, run demos directly, and take away original prompts — covering playable static demos, live web apps and cross-platform showcases.",
+    chips: ["Online", "354 收录作品", "原版提示词", "多平台案例"],
+    chipsEn: ["Online", "354 works", "Original prompts", "Multi-platform"],
+    tags: "在线应用 · AI 作品 · 原版提示词",
+    tagsEn: "Online App · AI Works · Prompts",
+    accent: 0xa5e8c8,
+    emblem: "prism",
+    siteUrl: "https://atlas.hongmaple.top/",
+    githubUrl: null
+  },
+  {
+    id: "chessverse",
+    name: "ChessVerse · 弈界",
+    tagline: "Online Chess Platform · Human × Agent",
+    taglineZh: "人与 AI Agent 同席对弈的五棋类平台",
+    summary: "零注册、人与 AI Agent 同席对弈 —— 象棋、五子、围棋、国象、军棋五种棋类，观战聊天与复盘一应俱全。",
+    summaryEn: "Zero-registration online board-game arena where humans and AI agents play Chinese chess, Gomoku, Go, Chess and Luzhanqi together.",
+    chips: ["v2.0", "5 棋种对弈", "0 注册门槛", "实时对局同步"],
+    chipsEn: ["v2.0", "5 board games", "No signup", "Realtime sync"],
+    tags: "在线应用 · 棋类对弈 · Multi-Agent",
+    tagsEn: "Online App · Chess · Multi-Agent",
+    accent: 0xf7c580,
+    emblem: "cube",
+    siteUrl: "https://chessverse-bl8p.zai.site/",
+    githubUrl: null
+  },
+  {
+    id: "ai-game-vault",
+    name: "AI Game Vault",
+    tagline: "AI Game Collection · 503+ Games",
+    taglineZh: "503 款打开即玩的 AI 创意网页游戏",
+    summary: "在线 AI 游戏盒子 —— 503 款 AI 创意网页游戏集中收纳，独立域名直达即玩，无需下载安装。",
+    summaryEn: "An instant-play browser arcade gathering 503 AI-crafted web games on one fast domain with zero installation.",
+    chips: ["Online", "503 款游戏", "0 下载安装", "1 链接直达"],
+    chipsEn: ["Online", "503 games", "No install", "Direct play"],
+    tags: "在线应用 · AI 游戏 · 503+ Games",
+    tagsEn: "Online App · AI Games · 503+",
+    accent: 0xc5a8ff,
+    emblem: "gear",
+    siteUrl: "https://ai-game-vault.hongmaple.top/",
+    githubUrl: null
+  },
+  {
+    id: "beacon-of-ash",
+    name: "Beacon of Ash · 灰烬之光",
+    tagline: "3D Action-Roguelite · Three.js + AI Squad",
+    taglineZh: "Three.js 写实 3D 动作肉鸽与自主 AI 小队",
+    summary: "基于 Three.js 打造的写实 PBR 3D 动作肉鸽游戏 —— 41 骨骼动画、冷热双兵切换、自主认知 AI 战术小队与五幕编年史。",
+    summaryEn: "A PBR Three.js 3D action roguelite featuring 41 skeletal animations, dual melee/thermal weapons, an autonomous tactical AI squad and five chronicle acts.",
+    chips: ["3D 肉鸽", "41 骨骼动画", "5 幕编年史", "冷热双兵"],
+    chipsEn: ["3D roguelite", "41 animations", "5 acts", "Dual weapons"],
+    tags: "3D 游戏 · 动作肉鸽 · Three.js",
+    tagsEn: "3D Game · Roguelite · Three.js",
+    accent: 0xff936e,
+    emblem: "blade",
+    siteUrl: "https://beacon-of-ash.pages.dev/",
+    githubUrl: "https://gitee.com/hongmaple/beacon-of-ash"
+  },
+  {
+    id: "holiday-engine",
+    name: "2027 拼假计算器",
+    tagline: "2027 Holiday Planner · 3D Festival Stage",
+    taglineZh: "动态规划最优拼假与 9 套 3D 节日舞台",
+    summary: "依据官方 2027 放假安排打造的拼假与旅行决策应用 —— 年假最优解（春节请 4 休 13、国庆请 1 休 8）与 9 套 3D 节日舞台。",
+    summaryEn: "A 2027 holiday and travel planner powered by dynamic programming (4-day leave → 13-day Spring Festival break) paired with nine 3D festival stages.",
+    chips: ["2027 拼假", "29 天法定假", "9 套 3D 舞台", "请 4 休 13"],
+    chipsEn: ["2027 plan", "29 holidays", "9 3D stages", "Optimal leave"],
+    tags: "在线应用 · 2027 拼假 · 3D 舞台",
+    tagsEn: "Online App · Holiday Planner · 3D",
+    accent: 0xffd782,
+    emblem: "lantern",
+    siteUrl: "https://pinjia.hongmaple.top/",
+    githubUrl: null
+  },
+  {
+    id: "ai-news",
+    name: "AI 资讯",
+    tagline: "First-party AI Intelligence Digest",
+    taglineZh: "48+ 全球信源的一方 AI 资讯与日报",
+    summary: "自建一方 AI 资讯引擎 —— 汇聚 48+ 全球实验室、开源发布、论文与中文科技信源，提供热点 Top 10、时间线与杂志风报告。",
+    summaryEn: "A first-party AI news engine aggregating 48+ global labs, releases, papers and Chinese tech sources into Top 10 trends and magazine digests.",
+    chips: ["一方自研", "48+ 信源", "Top 10 热点", "日/周/月报"],
+    chipsEn: ["First-party", "48+ sources", "Top 10", "Daily digest"],
+    tags: "在线应用 · AI 资讯 · 每日简报",
+    tagsEn: "Online App · AI News · Digest",
+    accent: 0xe6a17c,
+    emblem: "scroll",
+    siteUrl: "https://scale-os.hongmaple.top/ai-news",
+    githubUrl: null
+  }
+];
+
+export const ALL_WORKS = [...WORKS, ...ONLINE_WORKS];

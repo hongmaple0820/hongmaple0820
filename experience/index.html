@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#10151d">
-  <meta name="description" content="鸿枫 HongMaple 四季 3D 交互世界 —— 可拖拽转动的 3D 地球仪、作品星图、烟花、枫树与语音导览，中英双语，本地 Three.js 渲染。">
+  <meta name="description" content="鸿枫 HongMaple 四季 3D 交互世界 —— 实时昼夜 3D 地球仪、14 星可拖拽作品星图、多弹型拖尾烟花、温润自然声景与智能语音导览，中英双语，本地 Three.js 渲染。">
   <title>鸿枫 HongMaple · 四季 3D 交互世界</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23c65f46'/%3E%3Ctext x='16' y='22' font-size='18' font-family='Georgia' text-anchor='middle' fill='%23fff'%3EH%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="./styles.css">
@@ -16,34 +16,77 @@
 <body>
   <main class="experience" id="experience">
     <canvas id="world" aria-label="可交互的三维四季场景 Interactive three-dimensional seasonal scene"></canvas>
+    <div class="globe-labels" id="globe-labels" aria-hidden="true"></div>
     <div class="vignette" aria-hidden="true"></div>
     <div class="scene-fade" id="scene-fade" aria-hidden="true"></div>
+
     <header class="topbar">
       <a class="wordmark" href="https://hongmaple.top/" aria-label="鸿枫官网 HongMaple homepage"><span class="mark">H</span><span>HONGMAPLE <i> / 数字世界</i></span></a>
       <div class="top-actions">
         <button id="voice-toggle" class="voice-button" type="button" aria-pressed="false" aria-expanded="false" aria-controls="voice-panel"><i class="voice-dot" aria-hidden="true"></i><span id="voice-toggle-label">语音导览</span></button>
         <button id="lang-toggle" class="lang-button" type="button" aria-label="切换语言 Switch language" aria-pressed="false">EN</button>
-        <button id="sound-toggle" class="sound-button" type="button" aria-pressed="true">SOUND ON</button>
-        <button id="works-button" class="works-button" type="button" aria-pressed="false">✦ WORKS</button>
+        <button id="sound-toggle" class="sound-button" type="button" aria-pressed="true">音效 开</button>
+        <button id="works-button" class="works-button" type="button" aria-pressed="false">✦ 作品</button>
         <span class="live"><span></span> LIVE SCENE</span>
       </div>
     </header>
+
     <section class="hero-copy" aria-live="polite">
       <p class="eyebrow" id="eyebrow">枫季 · 数字世界</p>
       <h1 id="headline">一叶知秋，<br><em>万象由此生长。</em></h1>
       <p class="description" id="description">一棵会呼吸的枫树，把季节、代码与光揉进同一片暮色。</p>
-      <div class="countdown" id="countdown" hidden><span id="count-label">COUNTDOWN</span><strong id="count-value">—</strong></div>
-      <div class="actions"><a class="primary" id="primary-link" href="https://hongmaple.top/">探索鸿枫官网 <span>↗</span></a><button id="motion-toggle" type="button" aria-pressed="false">暂停动效</button></div>
+      <div class="countdown" id="countdown" hidden><span id="count-label">COUNTDOWN</span><strong id="count-value">—</strong><em id="count-celebrate" hidden></em></div>
+      <div class="actions">
+        <a class="primary" id="primary-link" href="https://hongmaple.top/">探索鸿枫官网 <span>↗</span></a>
+        <button id="motion-toggle" type="button" aria-pressed="false">暂停动效</button>
+      </div>
     </section>
+
+    <div class="stage-bar" id="stage-bar">
+      <div class="globe-controls" id="globe-controls" hidden>
+        <button class="stage-pill active" type="button" data-globe-layer="daynight" id="layer-daynight">昼夜实景</button>
+        <button class="stage-pill" type="button" data-globe-layer="hdtopo" id="layer-hdtopo">山川地貌</button>
+        <button class="stage-pill" type="button" data-globe-layer="orbits" id="layer-orbits">星轨航线</button>
+        <button class="stage-pill" type="button" data-globe-layer="wind" id="layer-wind">大气风场</button>
+      </div>
+      <div class="globe-nav-hud" id="globe-hud" hidden>
+        <div class="globe-zoom-group" role="group" aria-label="地球仪缩放 Globe zoom">
+          <button class="stage-pill zoom-step" type="button" id="globe-zoom-out" aria-label="缩小">−</button>
+          <span class="globe-zoom-readout" id="globe-zoom-readout">1.0× · 全球</span>
+          <button class="stage-pill zoom-step" type="button" id="globe-zoom-in" aria-label="放大">+</button>
+        </div>
+        <button class="stage-pill" type="button" id="globe-tilt-btn" aria-pressed="false">低空俯瞰</button>
+        <button class="stage-pill" type="button" id="globe-solar-btn" aria-pressed="false">晨昏快进</button>
+        <button class="stage-pill" type="button" id="globe-tour-btn" aria-pressed="false">✦ 巡航漫游</button>
+      </div>
+      <button class="stage-pill finale-pill" type="button" id="finale-button" hidden>✦ 盛大烟花汇演</button>
+      <button class="stage-pill" type="button" id="reset-view">重置视角</button>
+    </div>
+
+    <aside class="globe-probe" id="globe-probe" hidden aria-live="polite">
+      <div class="globe-probe-head">
+        <strong id="globe-probe-place">地表坐标探测</strong>
+        <button type="button" id="globe-probe-close" aria-label="关闭探测卡">×</button>
+      </div>
+      <p class="globe-probe-coords" id="globe-probe-coords">31.23°N · 121.47°E</p>
+      <p class="globe-probe-meta" id="globe-probe-meta">地方太阳时 --:-- · 距最近城市 -- km</p>
+      <div class="globe-probe-actions">
+        <button type="button" id="globe-probe-zoom">✦ 拉近至此城市</button>
+        <button type="button" id="globe-probe-work" hidden>查看作品卡片 ↗</button>
+      </div>
+    </aside>
+
     <div class="hint" id="hint" role="status" aria-live="polite"></div>
     <div class="work-tip" id="work-tip" hidden></div>
     <div class="charge" id="charge" hidden aria-hidden="true"><i></i><span>×1.0</span></div>
+
     <nav class="theme-dock" aria-label="选择季节世界 Choose a seasonal world">
       <span class="dock-label" id="dock-label">世界</span>
       <div id="theme-list" class="theme-list"></div>
       <button id="auto-theme" class="auto-theme" type="button" aria-pressed="true">自动</button>
     </nav>
-    <footer class="footnote"><span id="scene-status">3D 场景 · 正在点亮</span><span id="interaction-hint">拖拽 · 滚轮 · 点击</span></footer>
+    <footer class="footnote"><span id="scene-status">3D 场景 · 正在点亮</span><span id="interaction-hint">自由拖拽 360° · 滚轮缩放 · 点击互动</span></footer>
+
     <section class="voice-panel" id="voice-panel" hidden aria-label="语音导览 Voice guide">
       <header class="voice-head">
         <div>
@@ -56,18 +99,36 @@
         <div class="voice-wave" id="voice-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <div class="voice-now-copy">
           <p class="voice-now-label" id="voice-now-label">准备就绪</p>
-          <p class="voice-subtitle" id="voice-subtitle">2026 年度总结 · 2027 年展望 · 一起做过的项目</p>
+          <p class="voice-subtitle" id="voice-subtitle">2026 年度总结 · 2027 年展望 · 做过的项目与作用</p>
           <div class="voice-progress" aria-hidden="true"><i id="voice-progress-bar"></i></div>
           <p class="voice-count" id="voice-count"></p>
         </div>
       </div>
+      <div class="voice-cue" id="voice-cue" hidden>
+        <span id="voice-cue-text"></span>
+        <button type="button" id="voice-cue-open">查看卡片 ↗</button>
+      </div>
       <div class="voice-chapters" id="voice-chapters"></div>
+      <div class="voice-settings">
+        <label class="voice-voice-wrap" for="voice-select">
+          <span id="voice-select-label">音色</span>
+          <select id="voice-select" aria-label="选择播报音色"></select>
+        </label>
+        <div class="voice-rates" role="group" aria-label="播报语速">
+          <button type="button" data-voice-rate="0.9">0.9×</button>
+          <button type="button" data-voice-rate="1.0" aria-pressed="true">1.0×</button>
+          <button type="button" data-voice-rate="1.15">1.15×</button>
+        </div>
+      </div>
       <div class="voice-controls">
+        <button class="voice-icon" id="voice-prev" type="button" aria-label="上一句" title="上一句">‹</button>
         <button class="voice-play" id="voice-play" type="button">▶ 播放全部</button>
+        <button class="voice-icon" id="voice-next" type="button" aria-label="下一句" title="下一句">›</button>
         <button class="voice-ghost" id="voice-stop" type="button" hidden>停止</button>
       </div>
-      <p class="voice-note" id="voice-note">由浏览器本地语音合成朗读 · 音色与语速随系统自动选择</p>
+      <p class="voice-note" id="voice-note">神经网络自然人声 · MapleSky 电台母带链 · 播报到项目自动联动 3D</p>
     </section>
+
     <div class="work-card-backdrop" id="work-card-backdrop" hidden>
       <article class="work-card" id="work-card" role="dialog" aria-modal="true" aria-labelledby="work-card-title">
         <button class="work-card-close" id="work-card-close" type="button" aria-label="关闭作品卡片">×</button>
@@ -79,19 +140,33 @@
         <div class="work-card-links" id="work-card-links"></div>
         <div class="work-card-nav">
           <button id="work-card-prev" type="button" aria-label="上一个作品">← 上一项</button>
-          <span id="work-card-index">1 / 7</span>
+          <span id="work-card-index">1 / 14</span>
           <button id="work-card-next" type="button" aria-label="下一个作品">下一项 →</button>
         </div>
       </article>
     </div>
+
     <div class="boot" id="boot" role="status" aria-live="polite">
       <div class="boot-mark">H</div>
       <p class="boot-name">HONGMAPLE</p>
       <p class="boot-sub" id="boot-sub">正在点亮 3D 世界…</p>
     </div>
+
     <div class="fallback" id="fallback" hidden>
       <div class="fallback-panel"><p class="eyebrow" id="fallback-eyebrow">HONGMAPLE / 四季世界</p><h1 id="fallback-title">一叶知秋，<em>万象由此生长。</em></h1><p id="fallback-text">当前浏览器未能启动 3D 渲染器，已切换到精简画面模式。</p><a href="https://hongmaple.top/">访问鸿枫官网 ↗</a></div>
     </div>
   </main>
+  <script>
+    if (location.protocol === "file:") {
+      var boot = document.getElementById("boot");
+      var fb = document.getElementById("fallback");
+      var ft = document.getElementById("fallback-title");
+      var fx = document.getElementById("fallback-text");
+      if (boot) boot.hidden = true;
+      if (fb) fb.hidden = false;
+      if (ft) ft.innerHTML = "请通过本地服务打开 <em>3D 世界</em>";
+      if (fx) fx.innerHTML = "浏览器安全策略禁止在 <code>file://</code> 下加载 ES 模块。请在项目根目录运行 <code>npx serve experience -l 4178</code>，然后访问 <code>http://localhost:4178</code>。";
+    }
+  </script>
 </body>
 </html>
