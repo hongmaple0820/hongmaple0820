@@ -1,0 +1,324 @@
+{
+  "generatedAt": "2027-01-02T12:10:05.673Z",
+  "posts": [
+    {
+      "slug": "hongmaple-v8-architecture",
+      "title": "从 11 个节日展厅回归克制：HongMaple v8 个人工作室架构笔记",
+      "titleEn": "Returning to Restraint: HongMaple v8 Studio Architecture Notes",
+      "date": "2027-01-02",
+      "updated": "",
+      "category": "工程架构",
+      "tags": [
+        "Vite",
+        "React",
+        "Three.js",
+        "Markdown",
+        "个人站"
+      ],
+      "series": "HongMaple v8 构建手记",
+      "seriesOrder": 1,
+      "featured": true,
+      "summary": "为什么砍掉 9 套节日场景与烟花音效，只留下 4K 物理地球仪与 14 星作品星图，并用编译期 Shiki、双轨 Markdown 与 Giscus 重建个人旗舰站。",
+      "summaryEn": "Why I retired nine seasonal themes and synthetic fireworks, preserved the 4K Earth Globe and 14-star constellation, and rebuilt my studio around build-time Markdown and Giscus.",
+      "words": 955,
+      "readingMinutes": 3,
+      "toc": [
+        {
+          "id": "为什么选择编译期-markdown-管线",
+          "text": "为什么选择编译期 Markdown 管线",
+          "level": 2
+        },
+        {
+          "id": "3d-资产的克制复用与显存治理",
+          "text": "3D 资产的克制复用与显存治理",
+          "level": 2
+        },
+        {
+          "id": "零运维互动闭环",
+          "text": "零运维互动闭环",
+          "level": 2
+        }
+      ],
+      "hasMermaid": true,
+      "html": "<p>在做上一版主页时，我一度沉迷于给每个节假日单独写一套 Three.js 场景：枫树、圣诞极光、春节宫灯、端午龙舟、多弹型拖尾烟花，甚至还用 WebAudio 手搓了整套合成声景。</p>\n<p>从技术试验的角度看，它确实够热闹；但退后一步重新审视，它反而掩盖了一个独立开发者个人站最该有的灵魂——<strong>清晰的作品档案、可持续写作的博客、克制的视觉秩序，以及能真正展开对话的交流闭环</strong>。</p>\n<aside class=\"callout callout-note\"><div class=\"callout-title\"><span class=\"callout-badge\">NOTE</span><span>本次重构的核心边界</span></div><div class=\"callout-body\"><p>开源社区主站继续留在 <code>scale-os.hongmaple.top</code>，本仓库聚焦于个人数字工作室与技术博客（<code>blog.hongmaple.top</code>）。作品清单保持单源同步，避免两头维护。</p></div></aside>\n<h2 id=\"为什么选择编译期-markdown-管线\" class=\"md-heading\"><a class=\"heading-anchor\" href=\"#为什么选择编译期-markdown-管线\" aria-label=\"Link to 为什么选择编译期 Markdown 管线\">#</a>为什么选择编译期 Markdown 管线</h2>\n<p>很多人把博客搭得很华丽，最后却因为“写文章太麻烦”而慢慢长草。对我而言，最顺手的写作流永远是本地编辑器（VS Code 或 Obsidian）直接写 <code>content/posts/*.md</code>，保存后一条 <code>git push</code> 自动上线。</p>\n<p>因此 v8 放弃了在浏览器里动态解析 Markdown 和加载高亮器的做法，改为在构建期通过 <code>scripts/build-content.mjs</code> 一次性完成编译：</p>\n<div class=\"mermaid-block\" data-mermaid-b64=\"Zmxvd2NoYXJ0IExSCiAgQVsiT2JzaWRpYW4gLyBWUyBDb2RlXG5jb250ZW50L3Bvc3RzLyoubWRcbmNvbnRlbnQvbW9tZW50cy8qLm1kIl0gLS0+IEJbImJ1aWxkLWNvbnRlbnQubWpzXG5HcmF5LU1hdHRlciArIE1hcmtlZCArIFNoaWtpIl0KICBCIC0tPiBDWyJzcmMvZ2VuZXJhdGVkL2NvbnRlbnQuanNvblxu5q2j5paHIEhUTUwgwrcgVE9DIMK3IOWFqOaWh+ajgOe0ouivreaWmSJdCiAgQiAtLT4gRFsicHVibGljL3Jzcy54bWxcbnB1YmxpYy9zaXRlbWFwLnhtbCJdCiAgQyAtLT4gRVsiVml0ZSArIFJlYWN0IFNQQVxu6Zu26L+Q6KGM5pe26auY5Lqu5byA6ZSAIMK3IOi3qOmhtemfs+S5kOS4jeaWreaSrSJd\"><pre class=\"mermaid\">flowchart LR\n  A[&quot;Obsidian / VS Code\\ncontent/posts/*.md\\ncontent/moments/*.md&quot;] --&gt; B[&quot;build-content.mjs\\nGray-Matter + Marked + Shiki&quot;]\n  B --&gt; C[&quot;src/generated/content.json\\n正文 HTML · TOC · 全文检索语料&quot;]\n  B --&gt; D[&quot;public/rss.xml\\npublic/sitemap.xml&quot;]\n  C --&gt; E[&quot;Vite + React SPA\\n零运行时高亮开销 · 跨页音乐不断播&quot;]</pre></div>\n<p>这样带来三个直接收益：</p>\n<ol>\n<li><strong>零运行时代码高亮开销</strong>：Shiki 在 Node 构建期直接输出带 <code>--shiki-dark</code> 与 <code>--shiki-light</code> 双 CSS 变量的静态 HTML，切换深色曜石蓝与暖纸白主题时零闪烁、零 WASM 体积。</li>\n<li><strong>原生兼容 Obsidian 写作习惯</strong>：直接支持 <code>&gt; [!note]</code>、<code>&gt; [!tip]</code>、<code>&gt; [!warning]</code> 等 Callout 语法，以及带文件名的代码块与 Mermaid 架构图。</li>\n<li><strong>双轨写作降低心理门槛</strong>：深度架构文章放进 <code>content/posts/</code>，日常构建日志、灵感碎片和版本随记放进 <code>content/moments/</code>，不用为了三句话硬凑一篇长文。</li>\n</ol>\n<aside class=\"callout callout-tip\"><div class=\"callout-title\"><span class=\"callout-badge\">TIP</span><span>双主题 Shiki CSS 切换技巧</span></div><div class=\"callout-body\"><p>构建期配置 <code>defaultColor: false</code>，让 Shiki 同时输出明暗两套颜色变量，前端只需要两行 CSS 就能实现零重渲染换肤。</p></div></aside>\n<div class=\"code-block\" data-lang=\"css\"><div class=\"code-block-head\"><span class=\"code-block-title\">src/styles/content.css</span><button type=\"button\" class=\"code-copy-btn\" data-copy-b64=\"OnJvb3RbZGF0YS10aGVtZT0iZGFyayJdIC5zaGlraSwKOnJvb3RbZGF0YS10aGVtZT0iZGFyayJdIC5zaGlraSBzcGFuIHsKICBjb2xvcjogdmFyKC0tc2hpa2ktZGFyaykgIWltcG9ydGFudDsKICBiYWNrZ3JvdW5kLWNvbG9yOiB0cmFuc3BhcmVudCAhaW1wb3J0YW50Owp9Cgo6cm9vdFtkYXRhLXRoZW1lPSJsaWdodCJdIC5zaGlraSwKOnJvb3RbZGF0YS10aGVtZT0ibGlnaHQiXSAuc2hpa2kgc3BhbiB7CiAgY29sb3I6IHZhcigtLXNoaWtpLWxpZ2h0KSAhaW1wb3J0YW50OwogIGJhY2tncm91bmQtY29sb3I6IHRyYW5zcGFyZW50ICFpbXBvcnRhbnQ7Cn0=\">Copy</button></div><pre class=\"shiki shiki-themes github-dark-default github-light-default\" style=\"--shiki-dark:#f0f6fc;--shiki-light:#1f2328;--shiki-dark-bg:#0d1117;--shiki-light-bg:#ffffff\" tabindex=\"0\"><code><span class=\"line\"><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\">:root</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">[</span><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\">data-theme</span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">=</span><span style=\"--shiki-dark:#A5D6FF;--shiki-light:#0A3069\">\"dark\"</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">] </span><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\">.shiki</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">,</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\">:root</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">[</span><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\">data-theme</span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">=</span><span style=\"--shiki-dark:#A5D6FF;--shiki-light:#0A3069\">\"dark\"</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">] </span><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\">.shiki</span><span style=\"--shiki-dark:#7EE787;--shiki-light:#0550AE\"> span</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\"> {</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\">  color</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">: </span><span style=\"--shiki-dark:#D2A8FF;--shiki-light:#6639BA\">var</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">(</span><span style=\"--shiki-dark:#FFA657;--shiki-light:#953800\">--shiki-dark</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">) </span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">!important</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">;</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\">  background-color</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">: transparent </span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">!important</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">;</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">}</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\">:root</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">[</span><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\">data-theme</span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">=</span><span style=\"--shiki-dark:#A5D6FF;--shiki-light:#0A3069\">\"light\"</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">] </span><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\">.shiki</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">,</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\">:root</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">[</span><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\">data-theme</span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">=</span><span style=\"--shiki-dark:#A5D6FF;--shiki-light:#0A3069\">\"light\"</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">] </span><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\">.shiki</span><span style=\"--shiki-dark:#7EE787;--shiki-light:#0550AE\"> span</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\"> {</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\">  color</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">: </span><span style=\"--shiki-dark:#D2A8FF;--shiki-light:#6639BA\">var</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">(</span><span style=\"--shiki-dark:#FFA657;--shiki-light:#953800\">--shiki-light</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">) </span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">!important</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">;</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\">  background-color</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">: transparent </span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">!important</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">;</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">}</span></span></code></pre></div>\n<h2 id=\"3d-资产的克制复用与显存治理\" class=\"md-heading\"><a class=\"heading-anchor\" href=\"#3d-资产的克制复用与显存治理\" aria-label=\"Link to 3D 资产的克制复用与显存治理\">#</a>3D 资产的克制复用与显存治理</h2>\n<p>砍掉 9 套低质节日场景不代表放弃 3D，而是把算力和注意力留给真正耐看的两个核心资产：</p>\n<ul>\n<li><strong>4K 物理 3D 地球仪</strong>：保留实时太阳晨昏线、1024 动态矢量瓦片（24× 城市缩放不糊）与独立光效开关，并新增东八区构建坐标脉冲，让地球仪成为个人叙事的一部分。</li>\n<li><strong>14 星双环作品星图</strong>：不再强行作为首页入口，而是收进作品展厅的「3D 星图视图」切换项；默认展示高可读性的 Editorial 卡片墙，想玩 3D 时一键切入。</li>\n</ul>\n<p>同时，我们在 React 宿主组件里加了严格的性能护栏：</p>\n<div class=\"code-block\" data-lang=\"ts\"><div class=\"code-block-head\"><span class=\"code-block-title\">src/components/GlobeStage.tsx</span><button type=\"button\" class=\"code-copy-btn\" data-copy-b64=\"Y29uc3QgaW8gPSBuZXcgSW50ZXJzZWN0aW9uT2JzZXJ2ZXIoCiAgZW50cmllcyA9PiB7CiAgICBpblZpZXdwb3J0ID0gZW50cmllc1swXT8uaXNJbnRlcnNlY3RpbmcgPz8gdHJ1ZTsKICB9LAogIHsgdGhyZXNob2xkOiAwLjA1IH0KKTsKCi8vIOa7muemu+mmluWxj+aIluWIh+aNoua1j+iniOWZqOagh+etvumhteaXtuiHquWKqOaaguWBnCBXZWJHTCDmuLLmn5Plvqrnjq8KY29uc3QgdGljayA9IChub3c6IG51bWJlcikgPT4gewogIHJhZklkID0gcmVxdWVzdEFuaW1hdGlvbkZyYW1lKHRpY2spOwogIGlmICghcGFnZVZpc2libGUgfHwgKCFpblZpZXdwb3J0ICYmICFmc1JlZi5jdXJyZW50KSkgewogICAgbGFzdFQgPSBub3c7CiAgICByZXR1cm47CiAgfQogIHJlbmRlcmVyLnJlbmRlcihzY2VuZSwgY2FtZXJhKTsKfTs=\">Copy</button></div><pre class=\"shiki shiki-themes github-dark-default github-light-default\" style=\"--shiki-dark:#f0f6fc;--shiki-light:#1f2328;--shiki-dark-bg:#0d1117;--shiki-light-bg:#ffffff\" tabindex=\"0\"><code><span class=\"line\"><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">const</span><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\"> io</span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\"> =</span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\"> new</span><span style=\"--shiki-dark:#D2A8FF;--shiki-light:#6639BA\"> IntersectionObserver</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">(</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#FFA657;--shiki-light:#953800\">  entries</span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\"> =></span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\"> {</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">    inViewport </span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">=</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\"> entries[</span><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\">0</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">]?.isIntersecting </span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">??</span><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\"> true</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">;</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">  },</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">  { threshold: </span><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\">0.05</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\"> }</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">);</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"--shiki-dark:#9198A1;--shiki-light:#59636E\">// 滚离首屏或切换浏览器标签页时自动暂停 WebGL 渲染循环</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">const</span><span style=\"--shiki-dark:#D2A8FF;--shiki-light:#6639BA\"> tick</span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\"> =</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\"> (</span><span style=\"--shiki-dark:#FFA657;--shiki-light:#953800\">now</span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">:</span><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\"> number</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">) </span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">=></span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\"> {</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">  rafId </span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">=</span><span style=\"--shiki-dark:#D2A8FF;--shiki-light:#6639BA\"> requestAnimationFrame</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">(tick);</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">  if</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\"> (</span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">!</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">pageVisible </span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">||</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\"> (</span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">!</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">inViewport </span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">&#x26;&#x26;</span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\"> !</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">fsRef.current)) {</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">    lastT </span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">=</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\"> now;</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">    return</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">;</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">  }</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">  renderer.</span><span style=\"--shiki-dark:#D2A8FF;--shiki-light:#6639BA\">render</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">(scene, camera);</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">};</span></span></code></pre></div>\n<aside class=\"callout callout-warning\"><div class=\"callout-title\"><span class=\"callout-badge\">WARNING</span><span>WebGL 组件卸载时的常见内存泄漏</span></div><div class=\"callout-body\"><p>单页应用切页时如果只销毁 <code>renderer</code> 而不手动 <code>dispose()</code> 4K CanvasTexture、ShaderMaterial 和 BufferGeometry，在多次来回切换后显存会持续攀升。我们在 <code>disposeGlobeWorld</code> 与 <code>disposeStarMapWorld</code> 中对所有纹理与子网格做了递归回收。</p></div></aside>\n<h2 id=\"零运维互动闭环\" class=\"md-heading\"><a class=\"heading-anchor\" href=\"#零运维互动闭环\" aria-label=\"Link to 零运维互动闭环\">#</a>零运维互动闭环</h2>\n<p>评论区与留言板统一接入基于 GitHub Discussions 的 <strong>Giscus</strong>：</p>\n<div class=\"md-table-wrap\"><table><thead><tr><th>场景</th><th>映射方式</th><th>优势</th></tr></thead><tbody><tr><td>文章底部评论</td><td><code>pathname</code> 自动匹配</td><td>每篇新文章首次互动自动建串，无需手动维护映射表</td></tr><tr><td>独立留言板</td><td>专属 <code>Guestbook</code> 分类</td><td>独立空间沉淀访客对话，零数据库、零垃圾广告</td></tr><tr><td>主题与语言</td><td><code>postMessage</code> 实时同步</td><td>切换站内深浅色与中英文时，评论区同步变色与切语</td></tr></tbody></table></div>\n<p>下一步（阶段 3），我们会在同域下接入轻量 Cloudflare Worker，把网易云全网搜歌/歌单播放器与神经语音导览收进统一的 <code>AudioBus</code> 音频总线，同时把 Umami 访问曲线和 GitHub 开源生态数据合流到 <code>/stats</code> 数据看板。</p>\n",
+      "searchText": "从 11 个节日展厅回归克制：hongmaple v8 个人工作室架构笔记 returning to restraint: hongmaple v8 studio architecture notes 工程架构 vite react three.js markdown 个人站 为什么砍掉 9 套节日场景与烟花音效，只留下 4k 物理地球仪与 14 星作品星图，并用编译期 shiki、双轨 markdown 与 giscus 重建个人旗舰站。 在做上一版主页时，我一度沉迷于给每个节假日单独写一套 three.js 场景：枫树、圣诞极光、春节宫灯、端午龙舟、多弹型拖尾烟花，甚至还用 webaudio 手搓了整套合成声景。 从技术试验的角度看，它确实够热闹；但退后一步重新审视，它反而掩盖了一个独立开发者个人站最该有的灵魂—— 清晰的作品档案、可持续写作的博客、克制的视觉秩序，以及能真正展开对话的交流闭环 。 本次重构的核心边界 开源社区主站继续留在 ，本仓库聚焦于个人数字工作室与技术博客（ ）。作品清单保持单源同步，避免两头维护。 为什么选择编译期 markdown 管线 很多人把博客搭得很华丽，最后却因为“写文章太麻烦”而慢慢长草。对我而言，最顺手的写作流永远是本地编辑器（vs code 或 obsidian）直接写 ，保存后一条 自动上线。 因此 v8 放弃了在浏览器里动态解析 markdown 和加载高亮器的做法，改为在构建期通过 一次性完成编译： 这样带来三个直接收益： 1. 零运行时代码高亮开销 ：shiki 在 node 构建期直接输出带 与 双 css 变量的静态 html，切换深色曜石蓝与暖纸白主题时零闪烁、零 wasm 体积。 2. 原生兼容 obsidian 写作习惯 ：直接支持 、 、 等 callout 语法，以及带文件名的代码块与 mermaid 架构图。 3. 双轨写作降低心理门槛 ：深度架构文章放进 ，日常构建日志、灵感碎片和版本随记放进 ，不用为了三句话硬凑一篇长文。 双主题 shiki css 切换技巧 构建期配置 ，让 shiki 同时输出明暗两套颜色变量，前端只需要两行 css 就能实现零重渲染换肤。 3d 资产的克制复用与显存治理 砍掉 9 套低质节日场景不代表放弃 3d，而是把算力和注意力留给真正耐看的两个核心资产： - 4k 物理 3d 地球仪 ：保留实时太阳晨昏线、1024 动态矢量瓦片（24× 城市缩放不糊）与独立光效开关，并新增东八区构建坐标脉冲，让地球仪成为个人叙事的一部分。 - 14 星双环作品星图 ：不再强行作为首页入口，而是收进作品展厅的「3d 星图视图」切换项；默认展示高可读性的 editorial 卡片墙，想玩 3d 时一键切入。 同时，我们在 react 宿主组件里加了严格的性能护栏： webgl 组件卸载时的常见内存泄漏 单页应用切页时如果只销毁 而不手动 4k canvastexture、shadermaterial 和 buffergeometry，在多次来回切换后显存会持续攀升。我们在 与 中对所有纹理与子网格做了递归回收。 零运维互动闭环 评论区与留言板统一接入基于 github discussions 的 giscus ： 场景 映射方式 优势 --- --- --- 文章底部评论 自动匹配 每篇新文章首次互动自动建串，无需手动维护映射表 独立留言板 专属 分类 独立空间沉淀访客对话，零数据库、零垃圾广告 主题与语言 实时同步 切换站内深浅色与中英文时，评论区同步变色与切语 下一步（阶段 3），我们会在同域下接入轻量 cloudflare worker，把网易云全网搜歌/歌单播放器与神经语音导览收进统一的 音频总线，同时把 umami 访问曲线和 github 开源生态数据合流到 数据看板。"
+    },
+    {
+      "slug": "year-in-review",
+      "title": "2026 年度复盘：把想做的事，做成上线的事",
+      "titleEn": "2026 Year in Review: Turning Ideas into Shipped Work",
+      "date": "2026-12-31",
+      "updated": "",
+      "category": "年度复盘",
+      "tags": [
+        "年度总结",
+        "独立开发",
+        "开源",
+        "AI Agent"
+      ],
+      "series": "年度观察与复盘",
+      "seriesOrder": 1,
+      "featured": true,
+      "summary": "超过 1,830 次真实提交、30 个公开仓库与 14 件核心作品。回顾 2026 年在 AI Agent 工程治理、本地优先工作站与交互式 Web 产品两条主线上的真实交付与教训。",
+      "summaryEn": "Over 1,830 real commits, 30 public repositories, and 14 shipped works across AI Agent governance, local-first workstations, and interactive web applications.",
+      "words": 928,
+      "readingMinutes": 3,
+      "toc": [
+        {
+          "id": "两条并行推进的产品主线",
+          "text": "两条并行推进的产品主线",
+          "level": 2
+        },
+        {
+          "id": "这一年最深的三个工程共识",
+          "text": "这一年最深的三个工程共识",
+          "level": 2
+        },
+        {
+          "id": "1-门禁必须物理化不能只靠提示词自觉",
+          "text": "1. 门禁必须物理化，不能只靠提示词自觉",
+          "level": 3
+        },
+        {
+          "id": "2-记忆系统的前提是轻量化与可移植",
+          "text": "2. 记忆系统的前提是轻量化与可移植",
+          "level": 3
+        },
+        {
+          "id": "3-技术最终要落到人的感受上",
+          "text": "3. 技术最终要落到人的感受上",
+          "level": 3
+        },
+        {
+          "id": "2027-年的三个发力点",
+          "text": "2027 年的三个发力点",
+          "level": 2
+        }
+      ],
+      "hasMermaid": false,
+      "html": "<p>2026 年，是我把时间真正交还给创造的一年。这一年，我没有急着追逐喧闹的概念包装，而是把一个个想做的东西，老老实实做成可以打开、可以点击、可以天天使用的真实产品。</p>\n<p>过去十二个月，在 GitHub 上留下了超过 <strong>1,830 次真实提交</strong>、<strong>30 个公开仓库</strong>与 <strong>289+ 颗 Star</strong>。数字不算宏大，但每一行代码背后都有清楚的边界和真实运行环境。</p>\n<h2 id=\"两条并行推进的产品主线\" class=\"md-heading\"><a class=\"heading-anchor\" href=\"#两条并行推进的产品主线\" aria-label=\"Link to 两条并行推进的产品主线\">#</a>两条并行推进的产品主线</h2>\n<p>回顾全年交付，14 件核心作品自然分成了两个环：内环是面向开发者的开源工程底座，外环是面向日常体验的在线交互产品。</p>\n<div class=\"md-table-wrap\"><table><thead><tr><th>赛道</th><th>代表作品</th><th>解决的核心问题</th></tr></thead><tbody><tr><td><strong>开源工程底座</strong></td><td>SCALE Engine · Memloom · MapleOS · Maple Skills</td><td>当 AI 写代码越来越快，如何保证每一次交付可审计、可记忆、可复用</td></tr><tr><td><strong>插件与协作工具</strong></td><td>Magpie Plugin Pack · DSH Plugin Pack</td><td>为本地代理补充多通道路由、配额 HUD、公众号雷达与本地 CI/CD</td></tr><tr><td><strong>交互与生活应用</strong></td><td>MapleSky · ModelAtlas · ChessVerse · 2027 拼假计算器</td><td>把物理渲染、动态规划与多 Agent 协作做成零安装门槛的实用工具</td></tr></tbody></table></div>\n<aside class=\"callout callout-info\"><div class=\"callout-title\"><span class=\"callout-badge\">INFO</span><span>为什么坚持“从想法到上线自己走完”</span></div><div class=\"callout-body\"><p>只有亲自处理过构建体积、移动端 390px 表格防溢出、多平台安装包签名校验、以及上线后的真实报错，才会明白哪些架构设计是真护城河，哪些只是纸面上的过度抽象。</p></div></aside>\n<h2 id=\"这一年最深的三个工程共识\" class=\"md-heading\"><a class=\"heading-anchor\" href=\"#这一年最深的三个工程共识\" aria-label=\"Link to 这一年最深的三个工程共识\">#</a>这一年最深的三个工程共识</h2>\n<h3 id=\"1-门禁必须物理化不能只靠提示词自觉\" class=\"md-heading\"><a class=\"heading-anchor\" href=\"#1-门禁必须物理化不能只靠提示词自觉\" aria-label=\"Link to 1. 门禁必须物理化，不能只靠提示词自觉\">#</a>1. 门禁必须物理化，不能只靠提示词自觉</h3>\n<p>早期的多 Agent 协作最大的问题不是模型不够聪明，而是“模型以为自己做完了”。在推进 <strong>SCALE Engine</strong> 的过程中，我把质量规范从软约束改成了物理门禁——类型检查、静态审计、多视口无头浏览器回归、以及提交前的校验脚本必须真实跑通并输出证据，状态机才允许推进到下一阶段。</p>\n<h3 id=\"2-记忆系统的前提是轻量化与可移植\" class=\"md-heading\"><a class=\"heading-anchor\" href=\"#2-记忆系统的前提是轻量化与可移植\" aria-label=\"Link to 2. 记忆系统的前提是轻量化与可移植\">#</a>2. 记忆系统的前提是轻量化与可移植</h3>\n<p>开发 <strong>Memloom</strong> 时，我刻意放弃了重型原生数据库依赖，转向纯文件零 SQLite 架构。分层记忆（L0/L1/L2/L3）、抗衰减活力曲线和 Git 锚点自愈跑在纯文本与 JSON 之上，换来的是跨 Windows/macOS/Linux 零编译折腾、随时可以 <code>git diff</code> 审计、以及任意 Agent 平台一键接入。</p>\n<h3 id=\"3-技术最终要落到人的感受上\" class=\"md-heading\"><a class=\"heading-anchor\" href=\"#3-技术最终要落到人的感受上\" aria-label=\"Link to 3. 技术最终要落到人的感受上\">#</a>3. 技术最终要落到人的感受上</h3>\n<p>在打磨 <strong>MapleSky（枫境）</strong> 跨六端发布与 <strong>4K 物理 3D 地球仪</strong> 的过程中，最花时间的往往不是核心算法，而是 300 毫秒的过渡阻尼、移动端安全区适配、弱网降级与声音母带响度平衡。用户未必能说出背后的 Shader 数学公式，但能在一秒内感知到作品是否用心。</p>\n<h2 id=\"2027-年的三个发力点\" class=\"md-heading\"><a class=\"heading-anchor\" href=\"#2027-年的三个发力点\" aria-label=\"Link to 2027 年的三个发力点\">#</a>2027 年的三个发力点</h2>\n<ol>\n<li><strong>工程级 Agent 可靠性</strong>：继续打磨 SCALE Engine、Memloom 与 MapleOS，让多 Agent 协作从“能写 Demo”稳步走向“可长期托管复杂仓库”。</li>\n<li><strong>持续写作与公开复盘</strong>：用新版 <code>blog.hongmaple.top</code> 把踩过的坑、跑通的流水线和架构权衡完整记录下来，不再只留代码不留思路。</li>\n<li><strong>更克制、更有灵魂的产品交互</strong>：少堆花哨特效，把每一次点击、滚动和阅读的细节做到耐看。</li>\n</ol>\n<aside class=\"callout callout-quote\"><div class=\"callout-title\"><span class=\"callout-badge\">QUOTE</span><span>写给新一年的备忘</span></div><div class=\"callout-body\"><p>2027 年不求一下子走很远，只希望每一步都算数。认真做过的事，真的会在光里留下来。</p></div></aside>\n",
+      "searchText": "2026 年度复盘：把想做的事，做成上线的事 2026 year in review: turning ideas into shipped work 年度复盘 年度总结 独立开发 开源 ai agent 超过 1,830 次真实提交、30 个公开仓库与 14 件核心作品。回顾 2026 年在 ai agent 工程治理、本地优先工作站与交互式 web 产品两条主线上的真实交付与教训。 2026 年，是我把时间真正交还给创造的一年。这一年，我没有急着追逐喧闹的概念包装，而是把一个个想做的东西，老老实实做成可以打开、可以点击、可以天天使用的真实产品。 过去十二个月，在 github 上留下了超过 1,830 次真实提交 、 30 个公开仓库 与 289+ 颗 star 。数字不算宏大，但每一行代码背后都有清楚的边界和真实运行环境。 两条并行推进的产品主线 回顾全年交付，14 件核心作品自然分成了两个环：内环是面向开发者的开源工程底座，外环是面向日常体验的在线交互产品。 赛道 代表作品 解决的核心问题 --- --- --- 开源工程底座 scale engine · memloom · mapleos · maple skills 当 ai 写代码越来越快，如何保证每一次交付可审计、可记忆、可复用 插件与协作工具 magpie plugin pack · dsh plugin pack 为本地代理补充多通道路由、配额 hud、公众号雷达与本地 ci/cd 交互与生活应用 maplesky · modelatlas · chessverse · 2027 拼假计算器 把物理渲染、动态规划与多 agent 协作做成零安装门槛的实用工具 为什么坚持“从想法到上线自己走完” 只有亲自处理过构建体积、移动端 390px 表格防溢出、多平台安装包签名校验、以及上线后的真实报错，才会明白哪些架构设计是真护城河，哪些只是纸面上的过度抽象。 这一年最深的三个工程共识 1. 门禁必须物理化，不能只靠提示词自觉 早期的多 agent 协作最大的问题不是模型不够聪明，而是“模型以为自己做完了”。在推进 scale engine 的过程中，我把质量规范从软约束改成了物理门禁——类型检查、静态审计、多视口无头浏览器回归、以及提交前的校验脚本必须真实跑通并输出证据，状态机才允许推进到下一阶段。 2. 记忆系统的前提是轻量化与可移植 开发 memloom 时，我刻意放弃了重型原生数据库依赖，转向纯文件零 sqlite 架构。分层记忆（l0/l1/l2/l3）、抗衰减活力曲线和 git 锚点自愈跑在纯文本与 json 之上，换来的是跨 windows/macos/linux 零编译折腾、随时可以 审计、以及任意 agent 平台一键接入。 3. 技术最终要落到人的感受上 在打磨 maplesky（枫境） 跨六端发布与 4k 物理 3d 地球仪 的过程中，最花时间的往往不是核心算法，而是 300 毫秒的过渡阻尼、移动端安全区适配、弱网降级与声音母带响度平衡。用户未必能说出背后的 shader 数学公式，但能在一秒内感知到作品是否用心。 2027 年的三个发力点 1. 工程级 agent 可靠性 ：继续打磨 scale engine、memloom 与 mapleos，让多 agent 协作从“能写 demo”稳步走向“可长期托管复杂仓库”。 2. 持续写作与公开复盘 ：用新版 把踩过的坑、跑通的流水线和架构权衡完整记录下来，不再只留代码不留思路。 3. 更克制、更有灵魂的产品交互 ：少堆花哨特效，把每一次点击、滚动和阅读的细节做到耐看。 写给新一年的备忘 2027 年不求一下子走很远，只希望每一步都算数。认真做过的事，真的会在光里留下来。"
+    },
+    {
+      "slug": "ai-agent-governance-pipeline",
+      "title": "构建工程级 AI Agent 治理流水线：物理门禁、状态机与纯文件记忆",
+      "titleEn": "Engineering-Grade AI Agent Governance: Physical Gates, State Machines & File-Native Memory",
+      "date": "2026-12-20",
+      "updated": "",
+      "category": "AI 工程化",
+      "tags": [
+        "AI Agent",
+        "SCALE Engine",
+        "Memloom",
+        "MCP",
+        "工作流"
+      ],
+      "series": "AI 工程治理实战",
+      "seriesOrder": 1,
+      "featured": false,
+      "summary": "当 AI 编码速度远超人工审查时，仅靠 System Prompt 约束很快失效。本文拆解如何通过声明式工作流契约、物理验证门禁与分层文件记忆，把随机生成变成可复现的工程交付。",
+      "summaryEn": "When AI writes code faster than humans review it, prompt-only guardrails fail quickly. Here is how declarative contracts, physical gates, and tiered file-native memory make delivery reproducible.",
+      "words": 623,
+      "readingMinutes": 2,
+      "toc": [
+        {
+          "id": "三层治理架构",
+          "text": "三层治理架构",
+          "level": 2
+        },
+        {
+          "id": "1-用声明式契约替代口头约定",
+          "text": "1. 用声明式契约替代口头约定",
+          "level": 3
+        },
+        {
+          "id": "2-纯文件记忆与代码锚点自愈",
+          "text": "2. 纯文件记忆与代码锚点自愈",
+          "level": 3
+        },
+        {
+          "id": "3-技能skills与原子提交收口",
+          "text": "3. 技能（Skills）与原子提交收口",
+          "level": 3
+        }
+      ],
+      "hasMermaid": true,
+      "html": "<p>过去一年里，我在日常开发中深度使用多类本地与云端编码 Agent，最明显的体感变化是：<strong>瓶颈早已不在“写代码的速度”，而在“上下文漂移”和“虚假完成”</strong>。</p>\n<p>当一个复杂仓库跨越多轮会话、涉及多端构建和静态审计时，单靠一段长长的 Prompt 叮嘱模型“请务必仔细检查”几乎必然在 15 轮之后失效。解决这个问题的根本方法，是把软件工程里成熟的<strong>确定性约束</strong>重新装回 Agent 执行回路。</p>\n<h2 id=\"三层治理架构\" class=\"md-heading\"><a class=\"heading-anchor\" href=\"#三层治理架构\" aria-label=\"Link to 三层治理架构\">#</a>三层治理架构</h2>\n<p>在实际落地的工具链中，我把治理能力拆成相互正交的三层：</p>\n<div class=\"mermaid-block\" data-mermaid-b64=\"Zmxvd2NoYXJ0IFRCCiAgTVsi6K6w5b+G5bGCIMK3IE1lbWxvb21cbkwwL0wxL0wyIOWIhuWxguS6i+WuniDCtyDku6PnoIHplJrngrkgQW50aS1Sb3QiXSAtLT4gV1si5aWR57qm5LiO54q25oCB5py6IMK3IFNDQUxFIEVuZ2luZVxuWUFNTCDpmLbmrrXlrprkuYkgwrcgMjIg6aG554mp55CG6Zeo56aBIl0KICBXIC0tPiBFWyLmiafooYzkuI7ljY/kvZzlsYIgwrcgTWFwbGVPUyAmIFNraWxsc1xu5Y6f55SfIE1DUCDnvZHlhbMgwrcg5aSa6KeG5Y+jIEUyRSDlm57lvZIiXQogIEUgLS0+fCLpqozmlLbor4Hmja4gLyDouKnlnZHmj5DngrwifCBN\"><pre class=\"mermaid\">flowchart TB\n  M[&quot;记忆层 · Memloom\\nL0/L1/L2 分层事实 · 代码锚点 Anti-Rot&quot;] --&gt; W[&quot;契约与状态机 · SCALE Engine\\nYAML 阶段定义 · 22 项物理门禁&quot;]\n  W --&gt; E[&quot;执行与协作层 · MapleOS &amp; Skills\\n原生 MCP 网关 · 多视口 E2E 回归&quot;]\n  E --&gt;|&quot;验收证据 / 踩坑提炼&quot;| M</pre></div>\n<h3 id=\"1-用声明式契约替代口头约定\" class=\"md-heading\"><a class=\"heading-anchor\" href=\"#1-用声明式契约替代口头约定\" aria-label=\"Link to 1. 用声明式契约替代口头约定\">#</a>1. 用声明式契约替代口头约定</h3>\n<p>与其每次任务都手写冗长提示词，不如把研发阶段（需求澄清 → 架构锁定 → 实现 → 静态审计 → 浏览器回归 → 原子提交）固化为机器可读的契约：</p>\n<div class=\"code-block\" data-lang=\"yaml\"><div class=\"code-block-head\"><span class=\"code-block-title\">scale.workflow.yaml</span><button type=\"button\" class=\"code-copy-btn\" data-copy-b64=\"d29ya2Zsb3c6IHJlbGVhc2UtZ3VhcmQKc3RhZ2VzOgogIC0gaWQ6IHZlcmlmeS10eXBlcwogICAgZ2F0ZTogY29tbWFuZAogICAgcnVuOiAibnB4IHRzYyAtLW5vRW1pdCIKICAgIHJlcXVpcmVkOiB0cnVlCiAgLSBpZDogdmVyaWZ5LXRlc3RzCiAgICBnYXRlOiBjb21tYW5kCiAgICBydW46ICJucG0gdGVzdCIKICAgIHJlcXVpcmVkOiB0cnVlCiAgLSBpZDogdmVyaWZ5LXZpZXdwb3J0cwogICAgZ2F0ZTogcGxheXdyaWdodC1zbW9rZQogICAgdmlld3BvcnRzOiBbIjE0NDB4OTAwIiwgIjgyMHg5MDAiLCAiMzkweDg0NCJdCiAgICB6ZXJvSG9yaXpvbnRhbE92ZXJmbG93OiB0cnVl\">Copy</button></div><pre class=\"shiki shiki-themes github-dark-default github-light-default\" style=\"--shiki-dark:#f0f6fc;--shiki-light:#1f2328;--shiki-dark-bg:#0d1117;--shiki-light-bg:#ffffff\" tabindex=\"0\"><code><span class=\"line\"><span style=\"--shiki-dark:#7EE787;--shiki-light:#0550AE\">workflow</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">: </span><span style=\"--shiki-dark:#A5D6FF;--shiki-light:#0A3069\">release-guard</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#7EE787;--shiki-light:#0550AE\">stages</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">:</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">  - </span><span style=\"--shiki-dark:#7EE787;--shiki-light:#0550AE\">id</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">: </span><span style=\"--shiki-dark:#A5D6FF;--shiki-light:#0A3069\">verify-types</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#7EE787;--shiki-light:#0550AE\">    gate</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">: </span><span style=\"--shiki-dark:#A5D6FF;--shiki-light:#0A3069\">command</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#7EE787;--shiki-light:#0550AE\">    run</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">: </span><span style=\"--shiki-dark:#A5D6FF;--shiki-light:#0A3069\">\"npx tsc --noEmit\"</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#7EE787;--shiki-light:#0550AE\">    required</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">: </span><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\">true</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">  - </span><span style=\"--shiki-dark:#7EE787;--shiki-light:#0550AE\">id</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">: </span><span style=\"--shiki-dark:#A5D6FF;--shiki-light:#0A3069\">verify-tests</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#7EE787;--shiki-light:#0550AE\">    gate</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">: </span><span style=\"--shiki-dark:#A5D6FF;--shiki-light:#0A3069\">command</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#7EE787;--shiki-light:#0550AE\">    run</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">: </span><span style=\"--shiki-dark:#A5D6FF;--shiki-light:#0A3069\">\"npm test\"</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#7EE787;--shiki-light:#0550AE\">    required</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">: </span><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\">true</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">  - </span><span style=\"--shiki-dark:#7EE787;--shiki-light:#0550AE\">id</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">: </span><span style=\"--shiki-dark:#A5D6FF;--shiki-light:#0A3069\">verify-viewports</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#7EE787;--shiki-light:#0550AE\">    gate</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">: </span><span style=\"--shiki-dark:#A5D6FF;--shiki-light:#0A3069\">playwright-smoke</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#7EE787;--shiki-light:#0550AE\">    viewports</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">: [</span><span style=\"--shiki-dark:#A5D6FF;--shiki-light:#0A3069\">\"1440x900\"</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">, </span><span style=\"--shiki-dark:#A5D6FF;--shiki-light:#0A3069\">\"820x900\"</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">, </span><span style=\"--shiki-dark:#A5D6FF;--shiki-light:#0A3069\">\"390x844\"</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">]</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#7EE787;--shiki-light:#0550AE\">    zeroHorizontalOverflow</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">: </span><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\">true</span></span></code></pre></div>\n<aside class=\"callout callout-tip\"><div class=\"callout-title\"><span class=\"callout-badge\">TIP</span><span>物理门禁的核心原则</span></div><div class=\"callout-body\"><p>任何“已完成”的声明，都必须附带可验证的客观退出码或产物校验（例如 <code>exit_code=0</code>、构建产物体积、多视口截图与零 <code>console.error</code>），而非模型自述。</p></div></aside>\n<h3 id=\"2-纯文件记忆与代码锚点自愈\" class=\"md-heading\"><a class=\"heading-anchor\" href=\"#2-纯文件记忆与代码锚点自愈\" aria-label=\"Link to 2. 纯文件记忆与代码锚点自愈\">#</a>2. 纯文件记忆与代码锚点自愈</h3>\n<p>跨会话协作最大的痛点不是“记不住”，而是**“记住了已经过时的旧结论”**。代码重构之后，如果记忆库里还留着旧文件路径或废弃接口，反而会误导下一位接手的 Agent。</p>\n<p>在 Memloom 的设计中，每条工程决策都可以附带代码文件与符号锚点（例如 <code>src/engines/globe-world.mjs#disposeGlobeWorld</code>）。当 Git 历史发生文件重命名或高频变更时，Anti-Rot 扫描器会自动标记漂移记录，提示更新或自动修复路径，避免陈旧记忆污染上下文。</p>\n<h3 id=\"3-技能skills与原子提交收口\" class=\"md-heading\"><a class=\"heading-anchor\" href=\"#3-技能skills与原子提交收口\" aria-label=\"Link to 3. 技能（Skills）与原子提交收口\">#</a>3. 技能（Skills）与原子提交收口</h3>\n<p>当某类排障流程（例如移动端 390px 布局校验、发布前 SHA-256 校验和生成、或者静默降级检查）在三个项目里重复出现时，就应该从记忆中结晶为标准化的 <code>SKILL.md</code>：</p>\n<div class=\"code-block\" data-lang=\"ts\"><div class=\"code-block-head\"><span class=\"code-block-title\">verify-release.ts</span><button type=\"button\" class=\"code-copy-btn\" data-copy-b64=\"ZXhwb3J0IGludGVyZmFjZSBHYXRlUmVzdWx0IHsKICBuYW1lOiBzdHJpbmc7CiAgcGFzc2VkOiBib29sZWFuOwogIGR1cmF0aW9uTXM6IG51bWJlcjsKICBldmlkZW5jZVBhdGg/OiBzdHJpbmc7Cn0KCmV4cG9ydCBmdW5jdGlvbiBhbGxHYXRlc1Bhc3NlZChyZXN1bHRzOiBHYXRlUmVzdWx0W10pOiBib29sZWFuIHsKICByZXR1cm4gcmVzdWx0cy5sZW5ndGggPiAwICYmIHJlc3VsdHMuZXZlcnkoaXRlbSA9PiBpdGVtLnBhc3NlZCk7Cn0=\">Copy</button></div><pre class=\"shiki shiki-themes github-dark-default github-light-default\" style=\"--shiki-dark:#f0f6fc;--shiki-light:#1f2328;--shiki-dark-bg:#0d1117;--shiki-light-bg:#ffffff\" tabindex=\"0\"><code><span class=\"line\"><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">export</span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\"> interface</span><span style=\"--shiki-dark:#FFA657;--shiki-light:#953800\"> GateResult</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\"> {</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#FFA657;--shiki-light:#953800\">  name</span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">:</span><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\"> string</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">;</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#FFA657;--shiki-light:#953800\">  passed</span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">:</span><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\"> boolean</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">;</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#FFA657;--shiki-light:#953800\">  durationMs</span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">:</span><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\"> number</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">;</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#FFA657;--shiki-light:#953800\">  evidencePath</span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">?:</span><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\"> string</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">;</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">}</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">export</span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\"> function</span><span style=\"--shiki-dark:#D2A8FF;--shiki-light:#6639BA\"> allGatesPassed</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">(</span><span style=\"--shiki-dark:#FFA657;--shiki-light:#953800\">results</span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">:</span><span style=\"--shiki-dark:#FFA657;--shiki-light:#953800\"> GateResult</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">[])</span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">:</span><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\"> boolean</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\"> {</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\">  return</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\"> results.</span><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\">length</span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\"> ></span><span style=\"--shiki-dark:#79C0FF;--shiki-light:#0550AE\"> 0</span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\"> &#x26;&#x26;</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\"> results.</span><span style=\"--shiki-dark:#D2A8FF;--shiki-light:#6639BA\">every</span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">(</span><span style=\"--shiki-dark:#FFA657;--shiki-light:#953800\">item</span><span style=\"--shiki-dark:#FF7B72;--shiki-light:#CF222E\"> =></span><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\"> item.passed);</span></span>\n<span class=\"line\"><span style=\"--shiki-dark:#F0F6FC;--shiki-light:#1F2328\">}</span></span></code></pre></div>\n<aside class=\"callout callout-important\"><div class=\"callout-title\"><span class=\"callout-badge\">IMPORTANT</span><span>给独立开发者的落地建议</span></div><div class=\"callout-body\"><p>不需要一开始就引入庞杂的编排平台。先从三条最便宜的物理门禁做起：<strong>类型检查零报错、核心逻辑纯 Node 单元测试、以及三视口无头浏览器零溢出冒烟</strong>。仅这三步就能挡掉 80% 以上的低级回归。</p></div></aside>\n",
+      "searchText": "构建工程级 ai agent 治理流水线：物理门禁、状态机与纯文件记忆 engineering-grade ai agent governance: physical gates, state machines & file-native memory ai 工程化 ai agent scale engine memloom mcp 工作流 当 ai 编码速度远超人工审查时，仅靠 system prompt 约束很快失效。本文拆解如何通过声明式工作流契约、物理验证门禁与分层文件记忆，把随机生成变成可复现的工程交付。 过去一年里，我在日常开发中深度使用多类本地与云端编码 agent，最明显的体感变化是： 瓶颈早已不在“写代码的速度”，而在“上下文漂移”和“虚假完成” 。 当一个复杂仓库跨越多轮会话、涉及多端构建和静态审计时，单靠一段长长的 prompt 叮嘱模型“请务必仔细检查”几乎必然在 15 轮之后失效。解决这个问题的根本方法，是把软件工程里成熟的 确定性约束 重新装回 agent 执行回路。 三层治理架构 在实际落地的工具链中，我把治理能力拆成相互正交的三层： 1. 用声明式契约替代口头约定 与其每次任务都手写冗长提示词，不如把研发阶段（需求澄清 → 架构锁定 → 实现 → 静态审计 → 浏览器回归 → 原子提交）固化为机器可读的契约： 物理门禁的核心原则 任何“已完成”的声明，都必须附带可验证的客观退出码或产物校验（例如 、构建产物体积、多视口截图与零 ），而非模型自述。 2. 纯文件记忆与代码锚点自愈 跨会话协作最大的痛点不是“记不住”，而是 “记住了已经过时的旧结论” 。代码重构之后，如果记忆库里还留着旧文件路径或废弃接口，反而会误导下一位接手的 agent。 在 memloom 的设计中，每条工程决策都可以附带代码文件与符号锚点（例如 ）。当 git 历史发生文件重命名或高频变更时，anti-rot 扫描器会自动标记漂移记录，提示更新或自动修复路径，避免陈旧记忆污染上下文。 3. 技能（skills）与原子提交收口 当某类排障流程（例如移动端 390px 布局校验、发布前 sha-256 校验和生成、或者静默降级检查）在三个项目里重复出现时，就应该从记忆中结晶为标准化的 ： 给独立开发者的落地建议 不需要一开始就引入庞杂的编排平台。先从三条最便宜的物理门禁做起： 类型检查零报错、核心逻辑纯 node 单元测试、以及三视口无头浏览器零溢出冒烟 。仅这三步就能挡掉 80% 以上的低级回归。"
+    }
+  ],
+  "moments": [
+    {
+      "id": "m-202701022030-1",
+      "date": "2027-01-02 20:30",
+      "tags": [
+        "构建日志",
+        "HongMaple"
+      ],
+      "html": "<p>HongMaple v8 阶段 1 全部跑通：清掉了 9 套旧节日场景、烟花粒子和合成音效，把 4K 物理地球仪与 14 星作品星图无损迁进了 Vite + React 架构。三视口（<code>1440×900</code> / <code>820×900</code> / <code>390×844</code>）零横向溢出，48 条单元测试全绿。</p>\n<p>接下来直接推进阶段 2：本地双轨 Markdown 管线 + 编译期 Shiki + Giscus 评论与留言板。</p>\n",
+      "plainText": "HongMaple v8 阶段 1 全部跑通：清掉了 9 套旧节日场景、烟花粒子和合成音效，把 4K 物理地球仪与 14 星作品星图无损迁进了 Vite + React 架构。三视口（ / / ）零横向溢出，48 条单元测试全绿。 接下来直接推进阶段 2：本地双轨 Markdown 管线 + 编译期 Shiki + Giscus 评论与留言板。",
+      "sourceFile": "2027-01.md"
+    },
+    {
+      "id": "m-202701021510-2",
+      "date": "2027-01-02 15:10",
+      "tags": [
+        "工程随记",
+        "排障"
+      ],
+      "html": "<p>抓到一个很有意思的暗坑：Playwright 默认无 <code>localStorage</code> 时会命中 <code>prefers-color-scheme: light</code>，导致首次打开自动切去了浅色主题，和我们设定的默认曜石深蓝不一致。显式以暗色作为默认主视觉后，首屏观感和 3D 地球仪的光照衔接瞬间稳了。</p>\n",
+      "plainText": "抓到一个很有意思的暗坑：Playwright 默认无 时会命中 ，导致首次打开自动切去了浅色主题，和我们设定的默认曜石深蓝不一致。显式以暗色作为默认主视觉后，首屏观感和 3D 地球仪的光照衔接瞬间稳了。",
+      "sourceFile": "2027-01.md"
+    },
+    {
+      "id": "m-202701012340-3",
+      "date": "2027-01-01 23:40",
+      "tags": [
+        "开源日常",
+        "MapleSky"
+      ],
+      "html": "<p>MapleSky v9.6.2 六端发布链路跑通。坚持把每个平台的 <code>SHA256SUMS.txt</code> 和二进制签名校验写进脚本，虽然前期多花两小时，但发版时心里彻底踏实。</p>\n",
+      "plainText": "MapleSky v9.6.2 六端发布链路跑通。坚持把每个平台的 和二进制签名校验写进脚本，虽然前期多花两小时，但发版时心里彻底踏实。",
+      "sourceFile": "2027-01.md"
+    },
+    {
+      "id": "m-202612311920-4",
+      "date": "2026-12-31 19:20",
+      "tags": [
+        "架构思考",
+        "写作流"
+      ],
+      "html": "<p>越发觉得个人站最重要的指标不是特效多酷，而是“想到一句话或一篇复盘时，从打开编辑器到发布上线需要几秒”。把博客拆成「工程长文 + 随笔微记录」双轨，就是为了彻底消除写作的心理包袱。</p>\n",
+      "plainText": "越发觉得个人站最重要的指标不是特效多酷，而是“想到一句话或一篇复盘时，从打开编辑器到发布上线需要几秒”。把博客拆成「工程长文 + 随笔微记录」双轨，就是为了彻底消除写作的心理包袱。",
+      "sourceFile": "2027-01.md"
+    }
+  ],
+  "categories": [
+    {
+      "name": "工程架构",
+      "count": 1
+    },
+    {
+      "name": "年度复盘",
+      "count": 1
+    },
+    {
+      "name": "AI 工程化",
+      "count": 1
+    }
+  ],
+  "tags": [
+    {
+      "name": "AI Agent",
+      "count": 2
+    },
+    {
+      "name": "独立开发",
+      "count": 1
+    },
+    {
+      "name": "个人站",
+      "count": 1
+    },
+    {
+      "name": "工作流",
+      "count": 1
+    },
+    {
+      "name": "开源",
+      "count": 1
+    },
+    {
+      "name": "年度总结",
+      "count": 1
+    },
+    {
+      "name": "Markdown",
+      "count": 1
+    },
+    {
+      "name": "MCP",
+      "count": 1
+    },
+    {
+      "name": "Memloom",
+      "count": 1
+    },
+    {
+      "name": "React",
+      "count": 1
+    },
+    {
+      "name": "SCALE Engine",
+      "count": 1
+    },
+    {
+      "name": "Three.js",
+      "count": 1
+    },
+    {
+      "name": "Vite",
+      "count": 1
+    }
+  ],
+  "momentTags": [
+    {
+      "name": "工程随记",
+      "count": 1
+    },
+    {
+      "name": "构建日志",
+      "count": 1
+    },
+    {
+      "name": "架构思考",
+      "count": 1
+    },
+    {
+      "name": "开源日常",
+      "count": 1
+    },
+    {
+      "name": "排障",
+      "count": 1
+    },
+    {
+      "name": "写作流",
+      "count": 1
+    },
+    {
+      "name": "HongMaple",
+      "count": 1
+    },
+    {
+      "name": "MapleSky",
+      "count": 1
+    }
+  ],
+  "series": {
+    "HongMaple v8 构建手记": [
+      {
+        "slug": "hongmaple-v8-architecture",
+        "title": "从 11 个节日展厅回归克制：HongMaple v8 个人工作室架构笔记",
+        "order": 1,
+        "date": "2027-01-02"
+      }
+    ],
+    "年度观察与复盘": [
+      {
+        "slug": "year-in-review",
+        "title": "2026 年度复盘：把想做的事，做成上线的事",
+        "order": 1,
+        "date": "2026-12-31"
+      }
+    ],
+    "AI 工程治理实战": [
+      {
+        "slug": "ai-agent-governance-pipeline",
+        "title": "构建工程级 AI Agent 治理流水线：物理门禁、状态机与纯文件记忆",
+        "order": 1,
+        "date": "2026-12-20"
+      }
+    ]
+  }
+}

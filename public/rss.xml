@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>鸿枫 · HongMaple Studio</title>
+    <link>https://blog.hongmaple.top</link>
+    <description>鸿枫个人数字工作室与技术博客 — AI Agent 工程化、本地优先工作站与交互式 Web 产品。</description>
+    <language>zh-cn</language>
+    <atom:link href="https://blog.hongmaple.top/rss.xml" rel="self" type="application/rss+xml" />
+    <lastBuildDate>Sat, 02 Jan 2027 12:10:05 GMT</lastBuildDate>
+    <item>
+      <title>从 11 个节日展厅回归克制：HongMaple v8 个人工作室架构笔记</title>
+      <link>https://blog.hongmaple.top/posts/hongmaple-v8-architecture</link>
+      <guid isPermaLink="true">https://blog.hongmaple.top/posts/hongmaple-v8-architecture</guid>
+      <pubDate>Fri, 01 Jan 2027 16:00:00 GMT</pubDate>
+      <description>为什么砍掉 9 套节日场景与烟花音效，只留下 4K 物理地球仪与 14 星作品星图，并用编译期 Shiki、双轨 Markdown 与 Giscus 重建个人旗舰站。</description>
+      <category>工程架构</category>
+      <category>Vite</category>
+      <category>React</category>
+      <category>Three.js</category>
+      <category>Markdown</category>
+      <category>个人站</category>
+    </item>
+    <item>
+      <title>2026 年度复盘：把想做的事，做成上线的事</title>
+      <link>https://blog.hongmaple.top/posts/year-in-review</link>
+      <guid isPermaLink="true">https://blog.hongmaple.top/posts/year-in-review</guid>
+      <pubDate>Wed, 30 Dec 2026 16:00:00 GMT</pubDate>
+      <description>超过 1,830 次真实提交、30 个公开仓库与 14 件核心作品。回顾 2026 年在 AI Agent 工程治理、本地优先工作站与交互式 Web 产品两条主线上的真实交付与教训。</description>
+      <category>年度复盘</category>
+      <category>年度总结</category>
+      <category>独立开发</category>
+      <category>开源</category>
+      <category>AI Agent</category>
+    </item>
+    <item>
+      <title>构建工程级 AI Agent 治理流水线：物理门禁、状态机与纯文件记忆</title>
+      <link>https://blog.hongmaple.top/posts/ai-agent-governance-pipeline</link>
+      <guid isPermaLink="true">https://blog.hongmaple.top/posts/ai-agent-governance-pipeline</guid>
+      <pubDate>Sat, 19 Dec 2026 16:00:00 GMT</pubDate>
+      <description>当 AI 编码速度远超人工审查时，仅靠 System Prompt 约束很快失效。本文拆解如何通过声明式工作流契约、物理验证门禁与分层文件记忆，把随机生成变成可复现的工程交付。</description>
+      <category>AI 工程化</category>
+      <category>AI Agent</category>
+      <category>SCALE Engine</category>
+      <category>Memloom</category>
+      <category>MCP</category>
+      <category>工作流</category>
+    </item>
+  </channel>
+</rss>
