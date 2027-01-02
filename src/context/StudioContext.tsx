@@ -87,10 +87,15 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     return readStorage("hm_lang") === "en" ? "en" : "zh";
   });
 
-  const initialLoc = useMemo(
-    () => (typeof window === "undefined" ? { route: "/" as RoutePath, postSlug: null } : parseLocation(window.location.pathname)),
-    []
-  );
+  const initialLoc = useMemo(() => {
+    if (typeof window === "undefined") return { route: "/" as RoutePath, postSlug: null };
+    const parsed = parseLocation(window.location.pathname);
+    const params = new URLSearchParams(window.location.search);
+    if (parsed.route === "/" && params.get("theme") === "works") {
+      return { route: "/works" as RoutePath, postSlug: null };
+    }
+    return parsed;
+  }, []);
 
   const [route, setRoute] = useState<RoutePath>(initialLoc.route);
   const [postSlug, setPostSlug] = useState<string | null>(initialLoc.postSlug);
@@ -98,15 +103,27 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   const [worksView, setWorksView] = useState<"cards" | "starmap">(() => {
     if (typeof window === "undefined") return "cards";
     const params = new URLSearchParams(window.location.search);
-    return params.get("view") === "starmap" ? "starmap" : "cards";
+    return params.get("view") === "starmap" || params.get("theme") === "works" ? "starmap" : "cards";
   });
 
   const [cmdOpen, setCmdOpen] = useState(false);
   const [selectedWorkId, setSelectedWorkId] = useState<string | null>(null);
-  const [globeFullscreen, setGlobeFullscreen] = useState(false);
+  const [globeFullscreen, setGlobeFullscreen] = useState(() => {
+    if (typeof window === "undefined") return false;
+    const params = new URLSearchParams(window.location.search);
+    return initialLoc.route === "/" && params.get("globe") === "full";
+  });
   const [globeFocus, setGlobeFocus] = useState<GlobeFocusRequest | null>(null);
-  const [audioDockOpen, setAudioDockOpen] = useState(false);
-  const [audioDockTab, setAudioDockTab] = useState<"music" | "voice">("music");
+  const [audioDockOpen, setAudioDockOpen] = useState(() => {
+    if (typeof window === "undefined") return false;
+    const params = new URLSearchParams(window.location.search);
+    return Boolean(params.get("voice"));
+  });
+  const [audioDockTab, setAudioDockTab] = useState<"music" | "voice">(() => {
+    if (typeof window === "undefined") return "music";
+    const params = new URLSearchParams(window.location.search);
+    return params.get("voice") ? "voice" : "music";
+  });
 
   const langRef = useRef<Lang>(lang);
   langRef.current = lang;
@@ -135,6 +152,21 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     return () => {
       unsub();
     };
+  }, [audioBus]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const voiceParam = params.get("voice");
+    if (voiceParam) {
+      const allowed = new Set(["all", "summary2026", "outlook2027", "projects"]);
+      const chapter = allowed.has(voiceParam) ? voiceParam : "all";
+      try {
+        audioBus.playVoice(chapter);
+      } catch {
+        // Browser autoplay policy may block until user click; dock stays open on Voice tab
+      }
+    }
   }, [audioBus]);
 
   const atmosphere = useMemo(() => getSeasonalAtmosphere(new Date()), []);

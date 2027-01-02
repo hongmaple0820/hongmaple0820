@@ -244,3 +244,82 @@ declare module "@/engines/voice.mjs" {
     onCue?: (cue: { workId: string; label: string }) => void;
   }): VoiceGuideHandle;
 }
+
+declare module "@/engines/dual-telemetry.mjs" {
+  export type TelemetryStatus = "loading" | "ready" | "offline";
+  export type VercountStatus = "loading" | "ready" | "offline" | "mirror";
+  export type WorkerMode = "stats" | "hit" | "ping";
+  export type TelemetryAccessMode = "read-write" | "read-only";
+
+  export interface WorkerHudSnapshot {
+    site: string;
+    online: number | null;
+    todayUv: number | null;
+    onlineCapped: boolean;
+    heartbeat: number;
+  }
+
+  export interface TelemetryEnv {
+    protocol?: string;
+    hostname?: string;
+    prerendering?: boolean;
+    webdriver?: boolean;
+    userAgent?: string;
+    nativeShell?: boolean;
+  }
+
+  export interface ResolveTelemetryResult {
+    status: "ready" | "offline";
+    snapshot: WorkerHudSnapshot | null;
+    fromCache: boolean;
+    usedHit: boolean;
+    accessMode: TelemetryAccessMode;
+  }
+
+  export const TELEMETRY_API: string;
+  export const TELEMETRY_SITE: string;
+  export const VERCOUNT_PRIMARY_SCRIPT: string;
+  export const VERCOUNT_FALLBACK_SCRIPT: string;
+  export const TELEMETRY_TIMEOUT_MS: number;
+  export const TELEMETRY_CACHE_TTL_MS: number;
+  export const VERCOUNT_TIMEOUT_MS: number;
+  export const TELEMETRY_CACHE_KEY: string;
+  export const TELEMETRY_HIT_KEY: string;
+  export const TELEMETRY_VID_KEY: string;
+
+  export function isNativeAppShell(env?: TelemetryEnv): boolean;
+  export function isLocalPreviewHost(protocol?: string, hostname?: string): boolean;
+  export function isSharedMirrorHost(hostname?: string): boolean;
+  export function shouldCountVisit(env?: TelemetryEnv): boolean;
+  export function canCountWorkerHit(env?: TelemetryEnv): boolean;
+  export function getTelemetryAccessMode(env?: TelemetryEnv): TelemetryAccessMode;
+  export function getOrCreateTelemetryVisitorId(storage?: Storage | null): string;
+  export function parseWorkerSnapshot(raw: unknown, expectedSite?: string): WorkerHudSnapshot | null;
+  export function formatOnlineDisplay(online: number | null | undefined, onlineCapped?: boolean): string;
+  export function formatTodayUvDisplay(todayUv: number | null | undefined): string;
+  export function hasLandedVercountText(text: string | null | undefined): boolean;
+  export function readTelemetryCache(storage?: Storage | null, now?: number, expectedSite?: string): WorkerHudSnapshot | null;
+  export function writeTelemetryCache(snapshot: WorkerHudSnapshot, storage?: Storage | null, now?: number): void;
+  export function buildWorkerTelemetryUrl(mode: WorkerMode, apiBase?: string, site?: string): string;
+  export function fetchWorkerTelemetry(
+    mode: WorkerMode,
+    options?: {
+      apiBase?: string;
+      site?: string;
+      vid?: string;
+      timeoutMs?: number;
+      fetchImpl?: typeof fetch;
+    }
+  ): Promise<WorkerHudSnapshot | null>;
+  export function resolveWorkerTelemetry(options?: {
+    apiBase?: string;
+    site?: string;
+    vid?: string;
+    timeoutMs?: number;
+    fetchImpl?: typeof fetch;
+    env?: TelemetryEnv;
+    sessionStorage?: Storage | null;
+    localStorage?: Storage | null;
+    now?: number;
+  }): Promise<ResolveTelemetryResult>;
+}

@@ -1,4 +1,5 @@
 import { StudioProvider, useStudio } from "@/context/StudioContext";
+import { TelemetryProvider } from "@/context/TelemetryContext";
 import { NowLabBar } from "@/components/NowLabBar";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -38,7 +39,9 @@ function StudioRouter() {
 export function App() {
   return (
     <StudioProvider>
-      <StudioRouter />
+      <TelemetryProvider>
+        <StudioRouter />
+      </TelemetryProvider>
     </StudioProvider>
   );
 }

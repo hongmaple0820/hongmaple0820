@@ -15,6 +15,7 @@ import { TELEMETRY } from "@/data/telemetry-types";
 import { CONTENT, MOMENTS, POSTS } from "@/data/content-types";
 import { STUDIO_API_BASE } from "@/data/api-config";
 import { useStudio } from "@/context/StudioContext";
+import { SiteTelemetryHud } from "@/components/SiteTelemetryHud";
 
 interface UmamiState {
   loading: boolean;
@@ -129,8 +130,8 @@ export function StatsPage() {
             <h1 className="section-title">{zh ? "开源生态与站点数据看板" : "Open Source & Site Telemetry"}</h1>
             <p className="section-sub">
               {zh
-                ? `开源数据由 GitHub GraphQL 真实同步（更新于 ${TELEMETRY.generatedAt.slice(0, 10)}），站点访问统计通过 Cloudflare Worker 隐私代理 Umami。`
-                : `Real GitHub GraphQL open-source metrics (synced ${TELEMETRY.generatedAt.slice(0, 10)}) paired with edge-proxied Umami analytics.`}
+                ? `开源数据由 GitHub GraphQL 真实同步（更新于 ${TELEMETRY.generatedAt.slice(0, 10)}），站点访问采用零 Cookie 双源实时统计（Vercount + stats.hongmaple.top）。`
+                : `Real GitHub GraphQL open-source metrics (synced ${TELEMETRY.generatedAt.slice(0, 10)}) paired with cookieless dual-source live telemetry.`}
             </p>
           </div>
           <a
@@ -143,6 +144,9 @@ export function StatsPage() {
             <ExternalLink size={14} />
           </a>
         </div>
+
+        {/* 0. Cookieless Dual-Source Live Telemetry Panel (Vercount + First-Party Worker) */}
+        <SiteTelemetryHud variant="panel" />
 
         {/* 1. Open Source KPI Row */}
         <div className="stats-kpi-grid" data-testid="stats-kpi-grid">
@@ -398,8 +402,8 @@ export function StatsPage() {
               <h2 className="stats-panel-title">{zh ? "站点访问统计（Umami 边缘代理）" : "Site Traffic (Umami Edge Proxy)"}</h2>
               <p className="stats-panel-sub">
                 {zh
-                  ? "零 Cookie 隐私友好统计，密钥托管在 Cloudflare Worker (api.blog.hongmaple.top)"
-                  : "Cookieless privacy analytics proxied via Cloudflare Worker (api.blog.hongmaple.top)"}
+                  ? "零 Cookie 隐私友好统计，密钥托管在 Cloudflare Worker (blog-api.hongmaple.top)"
+                  : "Cookieless privacy analytics proxied via Cloudflare Worker (blog-api.hongmaple.top)"}
               </p>
             </div>
             <div className="segmented" role="group" aria-label="Umami range">
