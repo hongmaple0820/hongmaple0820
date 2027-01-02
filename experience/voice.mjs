@@ -157,7 +157,7 @@ export function createVoiceGuide({
   // Tier 1 Studio Neural Audio state
   let manifest = null, manifestPromise = null;
   let audioEl = null, activeMode = "none"; // "studio" | "speech" | "none"
-  let studioChapters = [], studioChapterIdx = -1, lastCueKey = "";
+  let studioChapters = [], studioChapterIdx = -1, loadedTrackIdx = -1, lastCueKey = "";
   const radioChain = createRadioMasteringChain();
 
   try {
@@ -277,6 +277,7 @@ export function createVoiceGuide({
     }
     studioChapters = [];
     studioChapterIdx = -1;
+    loadedTrackIdx = -1;
     lastCueKey = "";
   }
   function fail(message) {
@@ -380,6 +381,7 @@ export function createVoiceGuide({
     };
 
     audioEl.src = tr.src;
+    loadedTrackIdx = trackIdx;
     audioEl.playbackRate = clamp(speechRate, 0.75, 1.5);
     const applySeekAndPlay = () => {
       if (tok !== token || paused) return;
@@ -594,6 +596,32 @@ export function createVoiceGuide({
   function setVoiceName(name) {
     selectedVoiceName = String(name || "");
     try { localStorage.setItem(voiceStorageKey, selectedVoiceName); } catch {}
+    if (speaking && !paused) {
+      const wantStudio = wantsStudioVoice();
+      if (wantStudio && activeMode !== "studio") {
+        play(lastScope);
+        return selectedVoiceName;
+      }
+      if (!wantStudio && activeMode === "studio") {
+        const curChapter = current()?.chapterId || lastScope;
+        stopStudioAudio();
+        if (synth) {
+          const tok = ++token;
+          queue = buildQueue(BRIEFING_CHAPTERS, curChapter, langKeyOf());
+          cursor = 0;
+          activeMode = "speech";
+          emit();
+          launchSpeech(0, tok);
+          return selectedVoiceName;
+        }
+      }
+      if (activeMode === "speech" && synth) {
+        const tok = ++token;
+        clearTimers(); cancelSynth();
+        chunkTimer = setTimeout(() => launchSpeech(Math.max(0, cursor), tok), 60);
+        return selectedVoiceName;
+      }
+    }
     emit();
     return selectedVoiceName;
   }
@@ -616,7 +644,8 @@ export function createVoiceGuide({
     if (activeMode === "studio" && audioEl) {
       radioChain.resume();
       const item = current();
-      if (audioEl.src) {
+      const needReload = !audioEl.src || (item && typeof item.chapterTrackIdx === "number" && item.chapterTrackIdx !== loadedTrackIdx);
+      if (!needReload) {
         audioEl.playbackRate = speechRate;
         audioEl.play().catch(() => {});
       } else if (item && typeof item.chapterTrackIdx === "number") {

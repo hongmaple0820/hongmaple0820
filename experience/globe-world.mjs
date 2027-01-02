@@ -1,13 +1,17 @@
-// Ultra-HD 4K Hand-Turned Physical Earth & Day/Night Globe ("鸿枫星球").
+// Ultra-HD 4K Hand-Turned Physical Earth & Day/Night Globe ("鸿枫星球" v7).
 // Inspired by MapleSky's Time Globe, NASA Blue Marble & CesiumJS multi-tier LOD:
 //   · 4096×2048 procedural physical cartography (desktop) with bathymetric continental shelves,
 //     organic terrain micro-grain, 11 biome relief patches, 15 mountain ranges with snow crests,
 //     22 smooth spline rivers, 18 lakes, 32 national borders & 55 metropolitan hubs
-//   · 2048×1024 elevation bump + water-specular + border detail map driving real-time GLSL
-//     tangent-space relief hillshading, sunlit ocean/river glints & Rayleigh/Mie twilight scattering
-//   · 2048×1024 ISS-style golden night city lights with inter-city highway corridors
+//   · Dynamic Viewport-Centered HD Vector Detail Tile (1024×1024 desktop / 768×768 mobile)
+//     re-rasterized on demand past 1.85× zoom with deterministic coastline/river refinement
+//     so coastlines, rivers, borders & city footprints stay razor-sharp up to 24× zoom
+//   · Real-time GLSL tangent-space relief hillshading + multi-octave ridged micro-relief,
+//     analytical anti-aliased degree graticule, sunlit ocean/river glints & Rayleigh twilight
+//   · Granular independent optics switches: lighting mode (daynight / daylight / night),
+//     city lights, clouds, atmosphere glow, orbital rings/arcs, labels/beacons & borders/grid
 //   · Four live layers: daynight (昼夜实景) · hdtopo (山川地貌) · orbits (星轨航线) · wind (大气风场)
-//   · Extreme 1.0x -> 12.0x city-level zoom, ±85° polar-free 360° spin, horizon tilt, surface
+//   · Extreme 1.0x -> 24.0x city-level zoom, ±85° polar-free 360° spin, horizon tilt, surface
 //     coordinate probe ripple, 24h solar timelapse & cinematic 7-city Fly Tour.
 
 import * as THREE from "three";
@@ -26,6 +30,16 @@ import { WORKS } from "./works-data.mjs";
 
 export const GLOBE_MIN_ZOOM = 1.0;
 export const GLOBE_MAX_ZOOM = 24.0;
+
+export const DEFAULT_GLOBE_OPTS = Object.freeze({
+  lighting: "daynight", // "daynight" | "daylight" | "night"
+  lights: true,
+  clouds: true,
+  atmosphere: true,
+  orbits: true,
+  labels: true,
+  borders: true
+});
 
 export const GLOBE_CITIES = [
   { workId: "scale-engine", lat: 39.9, lon: 116.4, city: "北京", cityEn: "Beijing" },
@@ -48,6 +62,22 @@ const METROPOLITAN_CORRIDORS = [
   [[40.71, -74.01], [39.95, -75.16], [38.90, -77.04], [42.36, -71.06]], // US Northeast
   [[37.77, -122.42], [34.05, -118.24]] // California
 ];
+
+const BIOME_COLORS = {
+  temperate: "#4fb484",
+  tropical: "#35ae74",
+  arid: "#d8b97e",
+  boreal: "#5e9e8e",
+  polar: "#eaf3fb"
+};
+
+const PATCH_STYLE = {
+  plateau: { fill: "rgba(182, 148, 108, 0.72)", bump: "rgba(142, 0, 0, 0.92)" },
+  desert: { fill: "rgba(226, 192, 128, 0.70)", bump: "rgba(92, 0, 0, 0.92)" },
+  rainforest: { fill: "rgba(28, 134, 82, 0.72)", bump: "rgba(74, 0, 0, 0.92)" },
+  taiga: { fill: "rgba(44, 104, 88, 0.62)", bump: "rgba(80, 0, 0, 0.92)" },
+  steppe: { fill: "rgba(148, 174, 108, 0.52)", bump: "rgba(82, 0, 0, 0.92)" }
+};
 
 export function globeVec(lat, lon, r) {
   const phi = (90 - lat) * Math.PI / 180;
@@ -119,7 +149,51 @@ function drawSmoothPolyline(ctx, pts, W, H) {
   ctx.lineTo(last[0], last[1]);
 }
 
-// Fast deterministic terrain micro-grain tile so 8x-12x city zooms feel organic and high-res.
+// Deterministic Chaikin + subtle organic shoreline/river subdivision for ultra-crisp deep zooms.
+function refineGeoPolyline(pts, closed = false, passes = 2, jitterScale = 0.032) {
+  if (!pts || pts.length < 2) return pts || [];
+  let cur = pts;
+  for (let p = 0; p < passes; p++) {
+    const next = [];
+    const n = cur.length;
+    const limit = closed ? n - 1 : n - 1;
+    for (let i = 0; i < limit; i++) {
+      const a = cur[i], b = cur[i + 1];
+      if (!a || !b) continue;
+      // Avoid subdividing antimeridian wrap jumps
+      if (Math.abs(b[0] - a[0]) > 90) {
+        next.push(a);
+        continue;
+      }
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const len = Math.hypot(dx, dy);
+      if (len < 0.04) {
+        next.push(a);
+        continue;
+      }
+      const qx = a[0] + dx * 0.25, qy = a[1] + dy * 0.25;
+      const rx = a[0] + dx * 0.75, ry = a[1] + dy * 0.75;
+      const seed = Math.sin((a[0] * 12.9898 + a[1] * 78.233 + p * 37.7) * 1.13) * 43758.5453;
+      const h = (seed - Math.floor(seed)) - 0.5;
+      const nx = -dy / len, ny = dx / len;
+      const amp = Math.min(0.28, len * jitterScale) * h;
+      if (i === 0 && !closed) next.push(a);
+      next.push([qx + nx * amp, qy + ny * amp]);
+      next.push([rx - nx * amp * 0.7, ry - ny * amp * 0.7]);
+    }
+    if (closed && next.length) next.push(next[0]);
+    else if (!closed) next.push(cur[n - 1]);
+    cur = next;
+  }
+  return cur;
+}
+
+const REFINED_CONTINENTS = CONTINENTS.map(c => ({ ...c, hdPts: refineGeoPolyline(c.pts, true, 2, 0.028) }));
+const REFINED_RIVERS = WORLD_RIVERS.map(r => ({ ...r, hdPts: refineGeoPolyline(r.pts, false, 2, 0.038) }));
+const REFINED_MOUNTAINS = WORLD_MOUNTAIN_RANGES.map(m => ({ ...m, hdPts: refineGeoPolyline(m.pts, false, 1, 0.022) }));
+const REFINED_BORDERS = COUNTRY_BORDERS.map(b => refineGeoPolyline(b, false, 1, 0.015));
+
+// Fast deterministic terrain micro-grain tile so close-ups feel organic and high-res.
 function createTerrainGrainPattern(ctx) {
   const tile = document.createElement("canvas");
   tile.width = tile.height = 128;
@@ -132,27 +206,41 @@ function createTerrainGrainPattern(ctx) {
     const n = next();
     const v = n > 0.5 ? 255 : 0;
     d[i] = v; d[i + 1] = v; d[i + 2] = v;
-    d[i + 3] = Math.round(Math.abs(n - 0.5) * 34);
+    d[i + 3] = Math.round(Math.abs(n - 0.5) * 32);
   }
   tg.putImageData(img, 0, 0);
   return ctx.createPattern(tile, "repeat");
 }
 
+function isSoftwareWebGL(renderer) {
+  try {
+    const gl = renderer?.getContext?.();
+    if (!gl) return false;
+    let info = String(gl.getParameter(gl.RENDERER) || "");
+    const dbg = gl.getExtension?.("WEBGL_debug_renderer_info");
+    if (dbg) info += " " + String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "");
+    return /swiftshader|llvmpipe|software|mesa offscreen/i.test(info);
+  } catch {
+    return false;
+  }
+}
+
 function createGlobeTextures(renderer, mobile) {
   const maxTex = renderer?.capabilities?.maxTextureSize || 4096;
-  const W = !mobile && maxTex >= 4096 ? 4096 : 2048;
+  const software = isSoftwareWebGL(renderer);
+  const W = !mobile && !software && maxTex >= 4096 ? 4096 : 2048;
   const H = W / 2;
-  const S = W / 2048; // scale factor (2.0 on 4K desktop, 1.0 on 2K mobile)
+  const S = W / 2048; // scale factor (2.0 on 4K desktop, 1.0 on 2K mobile/software)
 
-  // 1. Albedo Canvas (Physical Earth)
+  // 1. Albedo Canvas (Physical Earth — clean, zero baked grid/border ghosts so optics toggles stay pure)
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const g = c.getContext("2d");
 
-  // 2. Bump (R = elevation, G = water specular mask, B = borders/tectonic detail)
+  // 2. Bump (R = elevation, G = water specular mask, B = crisp national borders)
   const BW = Math.min(2048, W), BH = BW / 2, BS = BW / 2048;
   const bc = document.createElement("canvas"); bc.width = BW; bc.height = BH;
   const bg = bc.getContext("2d");
-  bg.fillStyle = "rgb(0, 255, 0)"; // ocean: elev=0, water=255, detail=0
+  bg.fillStyle = "rgb(0, 255, 0)"; // ocean: elev=0, water=255, border=0
   bg.fillRect(0, 0, BW, BH);
 
   // --- Deep Bathymetric Ocean ---
@@ -170,13 +258,12 @@ function createGlobeTextures(renderer, mobile) {
   for (let i = 0; i < 90; i++) {
     const y = (i / 90) * H;
     const wave = Math.sin(i * 0.7) * 0.5 + 0.5;
-    g.fillStyle = `rgba(128,214,255,${(0.014 + wave * 0.022).toFixed(3)})`;
+    g.fillStyle = `rgba(128,214,255,${(0.012 + wave * 0.018).toFixed(3)})`;
     g.fillRect(0, y, W, (3 + wave * 12) * S);
   }
-  // Subtle bathymetric tectonic ridges in ocean floor
   g.save();
-  g.strokeStyle = "rgba(74, 172, 232, 0.16)";
-  g.lineWidth = 10 * S;
+  g.strokeStyle = "rgba(74, 172, 232, 0.14)";
+  g.lineWidth = 9 * S;
   g.lineCap = "round";
   for (const bnd of TECTONIC_BOUNDARIES) {
     drawSmoothPolyline(g, bnd.pts, W, H);
@@ -184,34 +271,9 @@ function createGlobeTextures(renderer, mobile) {
   }
   g.restore();
 
-  // Clean cartographic graticule (every 15 deg)
-  for (let lon = -180; lon <= 180; lon += 15) {
-    const x = (lon + 180) / 360 * W;
-    g.strokeStyle = lon % 30 === 0 ? "rgba(195,235,255,0.13)" : "rgba(195,235,255,0.055)";
-    g.lineWidth = (lon % 30 === 0 ? 1.1 : 0.7) * S;
-    g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke();
-  }
-  for (let lat = -75; lat <= 75; lat += 15) {
-    const y = (90 - lat) / 180 * H;
-    const isEq = lat === 0;
-    const isTropic = Math.abs(lat) === 30 || Math.abs(lat) === 60;
-    g.strokeStyle = isEq ? "rgba(218,246,255,0.28)" : isTropic ? "rgba(195,235,255,0.13)" : "rgba(195,235,255,0.055)";
-    g.lineWidth = (isEq ? 1.6 : 0.9) * S;
-    g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
-  }
-
-  // --- Landmasses with 3-Pass Bathymetric Coastal Shelf Glow ---
-  const BIOME = {
-    temperate: "#4fb484",
-    tropical: "#35ae74",
-    arid: "#d8b97e",
-    boreal: "#5e9e8e",
-    polar: "#eaf3fb"
-  };
-
-  const traceCont = (ctx, cont, w, h) => {
+  const traceCont = (ctx, pts, w, h) => {
     ctx.beginPath();
-    cont.pts.forEach(([lon, lat], i) => {
+    pts.forEach(([lon, lat], i) => {
       const x = (lon + 180) / 360 * w;
       const y = (90 - lat) / 180 * h;
       i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
@@ -219,98 +281,86 @@ function createGlobeTextures(renderer, mobile) {
     ctx.closePath();
   };
 
-  // Pass 1: Coastal shelf glow under all landmasses
-  for (const cont of CONTINENTS) {
-    traceCont(g, cont, W, H);
+  // Pass 1: Coastal shelf bathymetry glow under all landmasses
+  for (const cont of REFINED_CONTINENTS) {
+    traceCont(g, cont.hdPts, W, H);
     g.save();
     g.lineJoin = "round";
-    g.strokeStyle = "rgba(42, 186, 240, 0.22)"; g.lineWidth = 22 * S; g.stroke();
-    g.strokeStyle = "rgba(86, 224, 255, 0.34)"; g.lineWidth = 10 * S; g.stroke();
+    g.strokeStyle = "rgba(42, 186, 240, 0.22)"; g.lineWidth = 20 * S; g.stroke();
+    g.strokeStyle = "rgba(86, 224, 255, 0.34)"; g.lineWidth = 8.5 * S; g.stroke();
     g.restore();
   }
 
   // Pass 2: Base continent fill + bump lowland elevation (R=68, G=0)
   const grain = createTerrainGrainPattern(g);
-  for (const cont of CONTINENTS) {
-    traceCont(g, cont, W, H);
+  for (const cont of REFINED_CONTINENTS) {
+    traceCont(g, cont.hdPts, W, H);
     let minY = H, maxY = 0;
-    for (const [, lat] of cont.pts) {
+    for (const [, lat] of cont.hdPts) {
       const y = (90 - lat) / 180 * H;
       if (y < minY) minY = y;
       if (y > maxY) maxY = y;
     }
     const shade = g.createLinearGradient(0, minY, 0, maxY);
-    shade.addColorStop(0, "rgba(255,255,255,0.22)");
+    shade.addColorStop(0, "rgba(255,255,255,0.20)");
     shade.addColorStop(0.5, "rgba(255,255,255,0)");
     shade.addColorStop(1, "rgba(8,24,18,0.22)");
-    g.fillStyle = BIOME[cont.biome] || BIOME.temperate;
+    g.fillStyle = BIOME_COLORS[cont.biome] || BIOME_COLORS.temperate;
     g.fill();
     g.fillStyle = shade;
     g.fill();
     if (grain) {
       g.save(); g.clip(); g.fillStyle = grain; g.fillRect(0, minY, W, maxY - minY); g.restore();
     }
-    g.strokeStyle = cont.biome === "polar" ? "rgba(240,250,255,0.9)" : "rgba(204,244,232,0.82)";
-    g.lineWidth = 1.6 * S;
+    g.strokeStyle = cont.biome === "polar" ? "rgba(240,250,255,0.9)" : "rgba(204,244,232,0.85)";
+    g.lineWidth = 1.5 * S;
     g.stroke();
 
-    // Bump map land base
-    traceCont(bg, cont, BW, BH);
+    traceCont(bg, cont.hdPts, BW, BH);
     bg.fillStyle = cont.biome === "polar" ? "rgb(112, 0, 0)" : "rgb(68, 0, 0)";
     bg.fill();
   }
 
-  // --- Biome & Elevation Relief Patches (Plateaus, Deserts, Rainforests, Taiga) ---
-  const PATCH_STYLE = {
-    plateau: { fill: "rgba(182, 148, 108, 0.72)", bump: "rgb(142, 0, 0)" },
-    desert: { fill: "rgba(226, 192, 128, 0.70)", bump: "rgb(92, 0, 0)" },
-    rainforest: { fill: "rgba(28, 134, 82, 0.72)", bump: "rgb(74, 0, 0)" },
-    taiga: { fill: "rgba(44, 104, 88, 0.62)", bump: "rgb(80, 0, 0)" },
-    steppe: { fill: "rgba(148, 174, 108, 0.52)", bump: "rgb(82, 0, 0)" }
-  };
+  // --- Biome & Elevation Relief Patches (low-res bilinear feathering — zero CPU blur stall) ---
+  const PW = 512, PH = 256;
+  const pc = document.createElement("canvas"); pc.width = PW; pc.height = PH;
+  const pg = pc.getContext("2d");
+  const pbc = document.createElement("canvas"); pbc.width = PW; pbc.height = PH;
+  const pbg = pbc.getContext("2d");
   for (const patch of BIOME_RELIEF_PATCHES) {
     const st = PATCH_STYLE[patch.kind] || PATCH_STYLE.plateau;
-    g.save();
-    g.filter = `blur(${Math.round(5 * S)}px)`;
-    traceCont(g, patch, W, H);
-    g.fillStyle = st.fill;
-    g.fill();
-    g.restore();
-
-    bg.save();
-    bg.filter = `blur(${Math.round(4 * BS)}px)`;
-    traceCont(bg, patch, BW, BH);
-    bg.fillStyle = st.bump;
-    bg.fill();
-    bg.restore();
+    traceCont(pg, patch.pts, PW, PH);
+    pg.fillStyle = st.fill;
+    pg.fill();
+    traceCont(pbg, patch.pts, PW, PH);
+    pbg.fillStyle = st.bump;
+    pbg.fill();
   }
+  g.save(); g.imageSmoothingEnabled = true; g.drawImage(pc, 0, 0, W, H); g.restore();
+  bg.save(); bg.imageSmoothingEnabled = true; bg.drawImage(pbc, 0, 0, BW, BH); bg.restore();
 
   // --- 15 Major Mountain Ranges: Multi-Pass Hypsometric Ridges + Alpine Snow Crests + Bump Heights ---
   g.save();
   g.lineCap = "round";
   g.lineJoin = "round";
-  for (const mt of WORLD_MOUNTAIN_RANGES) {
+  for (const mt of REFINED_MOUNTAINS) {
     const e = mt.elev || 0.7;
-    // Broad foothill relief shadow
-    drawSmoothPolyline(g, mt.pts, W, H);
-    g.strokeStyle = "rgba(86, 62, 42, 0.56)";
-    g.lineWidth = (11 + e * 12) * S;
+    drawSmoothPolyline(g, mt.hdPts, W, H);
+    g.strokeStyle = "rgba(86, 62, 42, 0.54)";
+    g.lineWidth = (10.5 + e * 11.5) * S;
     g.stroke();
 
-    // Ochre/stone highland slope
     g.strokeStyle = "rgba(162, 132, 98, 0.68)";
-    g.lineWidth = (6 + e * 6.5) * S;
+    g.lineWidth = (5.6 + e * 6.2) * S;
     g.stroke();
 
-    // Crisp sunlit snow-capped alpine crest
-    g.strokeStyle = e >= 0.75 ? "rgba(250, 250, 246, 0.88)" : "rgba(232, 224, 206, 0.65)";
-    g.lineWidth = (2.0 + e * 2.4) * S;
+    g.strokeStyle = e >= 0.75 ? "rgba(250, 250, 246, 0.9)" : "rgba(232, 224, 206, 0.68)";
+    g.lineWidth = (1.8 + e * 2.2) * S;
     g.stroke();
 
-    // Peak triangle marker
     const px = (mt.peakLon + 180) / 360 * W;
     const py = (90 - mt.peakLat) / 180 * H;
-    const sz = (3.8 + e * 2.6) * S;
+    const sz = (3.4 + e * 2.2) * S;
     g.fillStyle = "#fff9e6";
     g.beginPath();
     g.moveTo(px, py - sz);
@@ -319,17 +369,18 @@ function createGlobeTextures(renderer, mobile) {
     g.closePath();
     g.fill();
 
-    // Bump height ridge (drives real-time GLSL hillshading!)
+    // Multi-pass conical bump ridge (zero CPU blur)
     bg.save();
     bg.lineCap = "round";
     bg.lineJoin = "round";
-    bg.filter = `blur(${Math.round(3 * BS)}px)`;
-    drawSmoothPolyline(bg, mt.pts, BW, BH);
+    drawSmoothPolyline(bg, mt.hdPts, BW, BH);
     const hBase = Math.round(135 + e * 70);
-    bg.strokeStyle = `rgb(${hBase}, 0, 0)`;
-    bg.lineWidth = (12 + e * 10) * BS;
+    bg.strokeStyle = `rgba(${hBase}, 0, 0, 0.36)`;
+    bg.lineWidth = (18 + e * 13) * BS;
     bg.stroke();
-    bg.filter = "none";
+    bg.strokeStyle = `rgba(${hBase}, 0, 0, 0.72)`;
+    bg.lineWidth = (11 + e * 8.5) * BS;
+    bg.stroke();
     const hPeak = Math.min(255, Math.round(185 + e * 70));
     bg.strokeStyle = `rgb(${hPeak}, 0, 0)`;
     bg.lineWidth = (4 + e * 3.5) * BS;
@@ -338,33 +389,29 @@ function createGlobeTextures(renderer, mobile) {
   }
   g.restore();
 
-  // --- 22 Major World Rivers (Valley Green Glow + Luminous Sapphire Watercourses + Water Specular) ---
+  // --- 22 Major World Rivers ---
   g.save();
   g.lineCap = "round";
   g.lineJoin = "round";
-  for (const rv of WORLD_RIVERS) {
-    // Lush river valley halo
-    drawSmoothPolyline(g, rv.pts, W, H);
-    g.strokeStyle = "rgba(42, 168, 120, 0.34)";
-    g.lineWidth = 5.5 * S;
+  for (const rv of REFINED_RIVERS) {
+    drawSmoothPolyline(g, rv.hdPts, W, H);
+    g.strokeStyle = "rgba(42, 168, 120, 0.32)";
+    g.lineWidth = 4.8 * S;
     g.stroke();
 
-    // Crisp sapphire river channel
-    g.strokeStyle = "rgba(66, 206, 255, 0.92)";
-    g.lineWidth = 2.2 * S;
+    g.strokeStyle = "rgba(66, 206, 255, 0.94)";
+    g.lineWidth = 1.9 * S;
     g.stroke();
 
-    // Bright center reflection line
-    g.strokeStyle = "rgba(196, 244, 255, 0.65)";
-    g.lineWidth = 0.85 * S;
+    g.strokeStyle = "rgba(205, 246, 255, 0.7)";
+    g.lineWidth = 0.75 * S;
     g.stroke();
 
-    // Mark rivers in Bump map's Green water specular channel + slight valley dip
     bg.save();
     bg.lineCap = "round";
-    drawSmoothPolyline(bg, rv.pts, BW, BH);
+    drawSmoothPolyline(bg, rv.hdPts, BW, BH);
     bg.strokeStyle = "rgb(48, 220, 0)";
-    bg.lineWidth = 2.4 * BS;
+    bg.lineWidth = 2.1 * BS;
     bg.stroke();
     bg.restore();
   }
@@ -375,11 +422,11 @@ function createGlobeTextures(renderer, mobile) {
   for (const lk of WORLD_LAKES) {
     const lx = (lk.lon + 180) / 360 * W;
     const ly = (90 - lk.lat) / 180 * H;
-    const rx = Math.max(2.2 * S, (lk.rx / 360) * W);
-    const ry = Math.max(1.8 * S, (lk.ry / 180) * H);
-    g.fillStyle = "rgba(38, 198, 242, 0.9)";
-    g.strokeStyle = "rgba(196, 242, 255, 0.88)";
-    g.lineWidth = 1.0 * S;
+    const rx = Math.max(2.0 * S, (lk.rx / 360) * W);
+    const ry = Math.max(1.6 * S, (lk.ry / 180) * H);
+    g.fillStyle = "rgba(38, 198, 242, 0.92)";
+    g.strokeStyle = "rgba(196, 242, 255, 0.9)";
+    g.lineWidth = 0.95 * S;
     g.beginPath(); g.ellipse(lx, ly, rx, ry, 0, 0, Math.PI * 2); g.fill(); g.stroke();
 
     bg.fillStyle = "rgb(40, 240, 0)";
@@ -389,28 +436,18 @@ function createGlobeTextures(renderer, mobile) {
   }
   g.restore();
 
-  // --- 32 National & Regional Borders (Subtle on Day Map, Sharp in Bump Blue Channel for hdtopo boost) ---
-  g.save();
-  g.strokeStyle = "rgba(255, 242, 206, 0.42)";
-  g.lineWidth = 1.15 * S;
-  g.setLineDash([4 * S, 3 * S]);
-  for (const border of COUNTRY_BORDERS) {
-    drawSmoothPolyline(g, border, W, H);
-    g.stroke();
-  }
-  g.restore();
-
+  // --- 32 National & Regional Borders encoded in Bump Blue Channel (toggled cleanly by uBorderStrength) ---
   bg.save();
   bg.globalCompositeOperation = "lighter";
-  bg.strokeStyle = "rgb(0, 0, 220)";
-  bg.lineWidth = 1.4 * BS;
-  for (const border of COUNTRY_BORDERS) {
+  bg.strokeStyle = "rgb(0, 0, 235)";
+  bg.lineWidth = 1.35 * BS;
+  for (const border of REFINED_BORDERS) {
     drawSmoothPolyline(bg, border, BW, BH);
     bg.stroke();
   }
   bg.restore();
 
-  // --- Daytime Metropolitan Urban Dots (Crisp When Zoomed 6x-12x Into Cities!) ---
+  // --- Daytime Metropolitan Urban Dots ---
   g.save();
   const allUrban = [
     ...GLOBE_CITIES.map(x => ({ lat: x.lat, lon: x.lon, big: true })),
@@ -419,15 +456,15 @@ function createGlobeTextures(renderer, mobile) {
   for (const u of allUrban) {
     const ux = (u.lon + 180) / 360 * W;
     const uy = (90 - u.lat) / 180 * H;
-    const r = (u.big ? 3.2 : 2.1) * S;
-    const ug = g.createRadialGradient(ux, uy, 0, ux, uy, r * 3.0);
-    ug.addColorStop(0, u.big ? "rgba(255, 232, 168, 0.78)" : "rgba(255, 236, 190, 0.55)");
-    ug.addColorStop(0.5, "rgba(240, 198, 128, 0.22)");
+    const r = (u.big ? 2.6 : 1.7) * S;
+    const ug = g.createRadialGradient(ux, uy, 0, ux, uy, r * 2.6);
+    ug.addColorStop(0, u.big ? "rgba(255, 236, 178, 0.78)" : "rgba(255, 240, 200, 0.56)");
+    ug.addColorStop(0.55, "rgba(240, 198, 128, 0.18)");
     ug.addColorStop(1, "rgba(240, 198, 128, 0)");
     g.fillStyle = ug;
-    g.beginPath(); g.arc(ux, uy, r * 3.0, 0, Math.PI * 2); g.fill();
-    g.fillStyle = u.big ? "#fff4d2" : "rgba(255,244,216,0.85)";
-    g.beginPath(); g.arc(ux, uy, r * 0.55, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(ux, uy, r * 2.6, 0, Math.PI * 2); g.fill();
+    g.fillStyle = u.big ? "#fff4d2" : "rgba(255,244,216,0.88)";
+    g.beginPath(); g.arc(ux, uy, r * 0.52, 0, Math.PI * 2); g.fill();
   }
   g.restore();
 
@@ -446,11 +483,10 @@ function createGlobeTextures(renderer, mobile) {
   const n = document.createElement("canvas"); n.width = NW; n.height = NH;
   const ng = n.getContext("2d"); ng.fillStyle = "#000"; ng.fillRect(0, 0, NW, NH);
 
-  // Inter-city glowing highway corridors
   ng.save();
   ng.lineCap = "round";
-  ng.strokeStyle = "rgba(255, 186, 92, 0.45)";
-  ng.lineWidth = 2.6;
+  ng.strokeStyle = "rgba(255, 186, 92, 0.42)";
+  ng.lineWidth = 2.2;
   for (const corr of METROPOLITAN_CORRIDORS) {
     ng.beginPath();
     corr.forEach(([lat, lon], idx) => {
@@ -469,22 +505,21 @@ function createGlobeTextures(renderer, mobile) {
   for (const [lat, lon, power = 0.85] of lightPts) {
     const x = (lon + 180) / 360 * NW;
     const y = (90 - lat) / 180 * NH;
-    const coreR = (9 + power * 9);
+    const coreR = (7.5 + power * 7.5);
     const coreG = ng.createRadialGradient(x, y, 0, x, y, coreR);
     coreG.addColorStop(0, "rgba(255,248,214,1)");
-    coreG.addColorStop(0.32, "rgba(255,200,104,0.78)");
+    coreG.addColorStop(0.32, "rgba(255,200,104,0.74)");
     coreG.addColorStop(1, "rgba(255,140,48,0)");
     ng.fillStyle = coreG; ng.fillRect(x - coreR, y - coreR, coreR * 2, coreR * 2);
-    // Radiating suburban spokes
     for (let k = 0; k < 10; k++) {
       const ang = (k / 10) * Math.PI * 2 + (lat * 0.13);
-      const dist = 3 + ((k * 37) % 14) * power;
+      const dist = 2.5 + ((k * 37) % 12) * power;
       const px = x + Math.cos(ang) * dist;
       const py = y + Math.sin(ang) * dist * 0.72;
-      const rr = 2.4 + (k % 4) * 1.4;
+      const rr = 2.0 + (k % 4) * 1.15;
       const rg = ng.createRadialGradient(px, py, 0, px, py, rr);
       rg.addColorStop(0, "rgba(255,234,168,0.88)");
-      rg.addColorStop(0.5, "rgba(255,174,82,0.36)");
+      rg.addColorStop(0.5, "rgba(255,174,82,0.34)");
       rg.addColorStop(1, "rgba(255,140,48,0)");
       ng.fillStyle = rg; ng.fillRect(px - rr, py - rr, rr * 2, rr * 2);
     }
@@ -494,30 +529,294 @@ function createGlobeTextures(renderer, mobile) {
   night.wrapS = THREE.RepeatWrapping;
   night.anisotropy = aniso;
 
-  // --- 4. Swirling Weather Clouds ---
+  // --- 4. Clean Swirling Weather Clouds (less hazy, crisp wisps) ---
   const cl = document.createElement("canvas"); cl.width = 2048; cl.height = 1024;
   const cg = cl.getContext("2d");
-  for (let i = 0; i < 180; i++) {
+  for (let i = 0; i < 150; i++) {
     const x = Math.random() * 2048;
     const y = Math.random() * 1024;
-    const r = 28 + Math.random() * 105;
+    const r = 24 + Math.random() * 92;
     const rg = cg.createRadialGradient(x, y, 0, x, y, r);
-    const a = 0.055 + Math.random() * 0.15;
+    const a = 0.045 + Math.random() * 0.13;
     rg.addColorStop(0, `rgba(255,255,255,${a.toFixed(3)})`);
-    rg.addColorStop(0.55, `rgba(240,248,255,${(a * 0.45).toFixed(3)})`);
+    rg.addColorStop(0.52, `rgba(240,248,255,${(a * 0.4).toFixed(3)})`);
     rg.addColorStop(1, "rgba(255,255,255,0)");
     cg.fillStyle = rg;
     cg.save();
     cg.translate(x, y);
-    cg.rotate((Math.random() - 0.5) * 0.45);
-    cg.beginPath(); cg.ellipse(0, 0, r * 2.1, r * 0.46, 0, 0, Math.PI * 2); cg.fill();
+    cg.rotate((Math.random() - 0.5) * 0.42);
+    cg.beginPath(); cg.ellipse(0, 0, r * 2.1, r * 0.42, 0, 0, Math.PI * 2); cg.fill();
     cg.restore();
   }
   const clouds = new THREE.CanvasTexture(cl);
   clouds.wrapS = THREE.RepeatWrapping;
   clouds.anisotropy = aniso;
 
-  return { map, bump, night, clouds };
+  // --- 5. Dynamic Viewport-Centered Local HD Vector Detail Tile (razor-sharp 2× -> 24×) ---
+  const D = !mobile && !software ? 1024 : 768;
+  const detailCanvas = document.createElement("canvas"); detailCanvas.width = detailCanvas.height = D;
+  const detailBumpCanvas = document.createElement("canvas"); detailBumpCanvas.width = detailBumpCanvas.height = D;
+  const detailMap = new THREE.CanvasTexture(detailCanvas);
+  detailMap.colorSpace = THREE.SRGBColorSpace;
+  detailMap.minFilter = THREE.LinearFilter;
+  detailMap.magFilter = THREE.LinearFilter;
+  detailMap.generateMipmaps = false;
+  detailMap.anisotropy = aniso;
+
+  const detailBump = new THREE.CanvasTexture(detailBumpCanvas);
+  detailBump.minFilter = THREE.LinearFilter;
+  detailBump.magFilter = THREE.LinearFilter;
+  detailBump.generateMipmaps = false;
+  detailBump.anisotropy = aniso;
+
+  return { map, bump, night, clouds, detailMap, detailBump, detailCanvas, detailBumpCanvas, detailSize: D };
+}
+
+// Re-rasterize high-resolution local vector geography around (centerLon, centerLat) when zoomed in.
+function renderLocalDetailTile(gs, centerLon, centerLat, zoom) {
+  const { detailCanvas, detailBumpCanvas, detailMap, detailBump, detailSize: D } = gs.textures;
+  const g = detailCanvas.getContext("2d");
+  const bg = detailBumpCanvas.getContext("2d");
+  const cosLat = Math.max(0.32, Math.cos(THREE.MathUtils.degToRad(centerLat)));
+  const halfLat = THREE.MathUtils.clamp(56 / Math.pow(zoom, 0.92), 2.2, 34);
+  const halfLon = THREE.MathUtils.clamp(halfLat / cosLat, 2.4, 52);
+
+  const toXY = (lon, lat) => {
+    const relLon = ((((lon - centerLon) + 540) % 360) - 180);
+    return [
+      (relLon / (halfLon * 2) + 0.5) * D,
+      (0.5 - (lat - centerLat) / (halfLat * 2)) * D
+    ];
+  };
+  const inBox = (pts, pad = 6) => {
+    for (let i = 0; i < pts.length; i++) {
+      const [lon, lat] = pts[i];
+      const relLon = ((((lon - centerLon) + 540) % 360) - 180);
+      if (Math.abs(relLon) <= halfLon + pad && Math.abs(lat - centerLat) <= halfLat + pad) return true;
+    }
+    return false;
+  };
+  const traceLocal = (ctx, pts, closed = false) => {
+    ctx.beginPath();
+    let started = false, prevLon = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const [lon, lat] = pts[i];
+      if (started && Math.abs(lon - prevLon) > 90) {
+        started = false;
+      }
+      const [x, y] = toXY(lon, lat);
+      if (!started) { ctx.moveTo(x, y); started = true; }
+      else ctx.lineTo(x, y);
+      prevLon = lon;
+    }
+    if (closed) ctx.closePath();
+  };
+
+  // Bathymetric ocean base matched to latitude
+  const latNormTop = THREE.MathUtils.clamp((90 - (centerLat + halfLat)) / 180, 0, 1);
+  const latNormBot = THREE.MathUtils.clamp((90 - (centerLat - halfLat)) / 180, 0, 1);
+  const oceanTone = t => {
+    const eq = 1 - Math.abs(t - 0.5) * 2;
+    const r = Math.round(12 + eq * 19);
+    const gr = Math.round(44 + eq * 71);
+    const b = Math.round(82 + eq * 102);
+    return `rgb(${r},${gr},${b})`;
+  };
+  const og = g.createLinearGradient(0, 0, 0, D);
+  og.addColorStop(0, oceanTone(latNormTop));
+  og.addColorStop(1, oceanTone(latNormBot));
+  g.fillStyle = og;
+  g.fillRect(0, 0, D, D);
+
+  bg.fillStyle = "rgb(0, 255, 0)";
+  bg.fillRect(0, 0, D, D);
+
+  // Coastal shelf + crisp vector continents
+  const pxPerDeg = D / (halfLat * 2);
+  const shelfW = THREE.MathUtils.clamp(pxPerDeg * 0.55, 4, 24);
+  for (const cont of REFINED_CONTINENTS) {
+    if (!inBox(cont.hdPts, 32)) continue;
+    traceLocal(g, cont.hdPts, true);
+    g.save();
+    g.lineJoin = "round";
+    g.strokeStyle = "rgba(42, 186, 240, 0.24)"; g.lineWidth = shelfW * 1.9; g.stroke();
+    g.strokeStyle = "rgba(86, 224, 255, 0.36)"; g.lineWidth = shelfW * 0.85; g.stroke();
+    g.restore();
+
+    g.fillStyle = BIOME_COLORS[cont.biome] || BIOME_COLORS.temperate;
+    g.fill();
+    g.strokeStyle = cont.biome === "polar" ? "rgba(244,252,255,0.92)" : "rgba(208,248,236,0.88)";
+    g.lineWidth = THREE.MathUtils.clamp(1.3 + zoom * 0.08, 1.4, 2.8);
+    g.stroke();
+
+    traceLocal(bg, cont.hdPts, true);
+    bg.fillStyle = cont.biome === "polar" ? "rgb(112, 0, 0)" : "rgb(68, 0, 0)";
+    bg.fill();
+  }
+
+  // Biome relief patches
+  for (const patch of BIOME_RELIEF_PATCHES) {
+    if (!inBox(patch.pts, 18)) continue;
+    const st = PATCH_STYLE[patch.kind] || PATCH_STYLE.plateau;
+    const hdPatch = refineGeoPolyline(patch.pts, true, 1, 0.02);
+    traceLocal(g, hdPatch, true);
+    g.fillStyle = st.fill;
+    g.fill();
+    traceLocal(bg, hdPatch, true);
+    bg.fillStyle = st.bump;
+    bg.fill();
+  }
+
+  // Crisp mountain ridges & contour bands
+  g.save(); g.lineCap = "round"; g.lineJoin = "round";
+  bg.save(); bg.lineCap = "round"; bg.lineJoin = "round";
+  for (const mt of REFINED_MOUNTAINS) {
+    if (!inBox(mt.hdPts, 14)) continue;
+    const e = mt.elev || 0.7;
+    const wBase = THREE.MathUtils.clamp(pxPerDeg * (0.48 + e * 0.42), 7, 46);
+    traceLocal(g, mt.hdPts, false);
+    g.strokeStyle = "rgba(86, 62, 42, 0.52)"; g.lineWidth = wBase; g.stroke();
+    g.strokeStyle = "rgba(164, 134, 100, 0.68)"; g.lineWidth = wBase * 0.54; g.stroke();
+    g.strokeStyle = e >= 0.75 ? "rgba(252, 252, 248, 0.92)" : "rgba(234, 226, 208, 0.72)";
+    g.lineWidth = Math.max(1.8, wBase * 0.2); g.stroke();
+
+    // Alpine peak triangle
+    const [px, py] = toXY(mt.peakLon, mt.peakLat);
+    if (px > -20 && px < D + 20 && py > -20 && py < D + 20) {
+      const sz = THREE.MathUtils.clamp(4.5 + zoom * 0.3, 5, 11);
+      g.fillStyle = "#fff9e6";
+      g.beginPath(); g.moveTo(px, py - sz); g.lineTo(px + sz * 0.85, py + sz * 0.7); g.lineTo(px - sz * 0.85, py + sz * 0.7); g.closePath(); g.fill();
+    }
+
+    traceLocal(bg, mt.hdPts, false);
+    const hBase = Math.round(138 + e * 68);
+    bg.strokeStyle = `rgba(${hBase}, 0, 0, 0.38)`; bg.lineWidth = wBase * 1.15; bg.stroke();
+    bg.strokeStyle = `rgba(${hBase}, 0, 0, 0.75)`; bg.lineWidth = wBase * 0.65; bg.stroke();
+    const hPeak = Math.min(255, Math.round(188 + e * 67));
+    bg.strokeStyle = `rgb(${hPeak}, 0, 0)`; bg.lineWidth = Math.max(2.2, wBase * 0.24); bg.stroke();
+  }
+  g.restore();
+  bg.restore();
+
+  // Razor-sharp vector rivers & lakes
+  g.save(); g.lineCap = "round"; g.lineJoin = "round";
+  bg.save(); bg.lineCap = "round"; bg.lineJoin = "round";
+  for (const rv of REFINED_RIVERS) {
+    if (!inBox(rv.hdPts, 10)) continue;
+    traceLocal(g, rv.hdPts, false);
+    g.strokeStyle = "rgba(42, 168, 120, 0.34)"; g.lineWidth = THREE.MathUtils.clamp(pxPerDeg * 0.16, 4.5, 13); g.stroke();
+    g.strokeStyle = "rgba(66, 208, 255, 0.96)"; g.lineWidth = THREE.MathUtils.clamp(pxPerDeg * 0.065, 2.0, 5.2); g.stroke();
+    g.strokeStyle = "rgba(218, 248, 255, 0.78)"; g.lineWidth = 1.0; g.stroke();
+
+    traceLocal(bg, rv.hdPts, false);
+    bg.strokeStyle = "rgb(48, 224, 0)";
+    bg.lineWidth = THREE.MathUtils.clamp(pxPerDeg * 0.07, 2.2, 5.5);
+    bg.stroke();
+  }
+  for (const lk of WORLD_LAKES) {
+    const relLon = ((((lk.lon - centerLon) + 540) % 360) - 180);
+    if (Math.abs(relLon) > halfLon + 4 || Math.abs(lk.lat - centerLat) > halfLat + 4) continue;
+    const [lx, ly] = toXY(lk.lon, lk.lat);
+    const rx = Math.max(3.2, (lk.rx / (halfLon * 2)) * D);
+    const ry = Math.max(2.6, (lk.ry / (halfLat * 2)) * D);
+    g.fillStyle = "rgba(38, 198, 242, 0.94)";
+    g.strokeStyle = "rgba(206, 246, 255, 0.92)";
+    g.lineWidth = 1.25;
+    g.beginPath(); g.ellipse(lx, ly, rx, ry, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+
+    bg.fillStyle = "rgb(40, 244, 0)";
+    bg.beginPath(); bg.ellipse(lx, ly, rx, ry, 0, 0, Math.PI * 2); bg.fill();
+  }
+  g.restore();
+  bg.restore();
+
+  // Sharp national borders in blue bump channel (controlled by uBorderStrength)
+  bg.save();
+  bg.globalCompositeOperation = "lighter";
+  bg.strokeStyle = "rgb(0, 0, 245)";
+  bg.lineWidth = 1.65;
+  for (const border of REFINED_BORDERS) {
+    if (!inBox(border, 8)) continue;
+    traceLocal(bg, border, false);
+    bg.stroke();
+  }
+  bg.restore();
+
+  // Crisp urban metropolitan cores & arterial ring-road patterns when zoomed into cities
+  g.save();
+  const allUrban = [
+    ...GLOBE_CITIES.map(x => ({ lat: x.lat, lon: x.lon, big: true })),
+    ...WORLD_CITIES.map(x => ({ lat: x.lat, lon: x.lon, big: false }))
+  ];
+  for (const u of allUrban) {
+    const relLon = ((((u.lon - centerLon) + 540) % 360) - 180);
+    if (Math.abs(relLon) > halfLon + 2 || Math.abs(u.lat - centerLat) > halfLat + 2) continue;
+    const [ux, uy] = toXY(u.lon, u.lat);
+    const r = THREE.MathUtils.clamp((u.big ? 0.24 : 0.15) * pxPerDeg, u.big ? 4.2 : 2.6, u.big ? 22 : 14);
+    const ug = g.createRadialGradient(ux, uy, 0, ux, uy, r * 2.1);
+    ug.addColorStop(0, u.big ? "rgba(255, 240, 192, 0.85)" : "rgba(255, 242, 208, 0.68)");
+    ug.addColorStop(0.5, "rgba(240, 198, 128, 0.26)");
+    ug.addColorStop(1, "rgba(240, 198, 128, 0)");
+    g.fillStyle = ug;
+    g.beginPath(); g.arc(ux, uy, r * 2.1, 0, Math.PI * 2); g.fill();
+
+    // Subtle concentric urban ring roads & radial spokes at city zoom (>= 4.5x)
+    if (zoom >= 4.5 && r >= 6) {
+      g.strokeStyle = "rgba(255, 236, 184, 0.44)";
+      g.lineWidth = 0.9;
+      g.beginPath(); g.arc(ux, uy, r * 0.65, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.arc(ux, uy, r * 1.12, 0, Math.PI * 2); g.stroke();
+      for (let k = 0; k < 6; k++) {
+        const ang = (k / 6) * Math.PI * 2 + (u.lat * 0.17);
+        g.beginPath();
+        g.moveTo(ux + Math.cos(ang) * r * 0.3, uy + Math.sin(ang) * r * 0.3);
+        g.lineTo(ux + Math.cos(ang) * r * 1.35, uy + Math.sin(ang) * r * 1.35);
+        g.stroke();
+      }
+    }
+    g.fillStyle = u.big ? "#fff7de" : "rgba(255,246,220,0.92)";
+    g.beginPath(); g.arc(ux, uy, Math.max(1.8, r * 0.26), 0, Math.PI * 2); g.fill();
+  }
+  g.restore();
+
+  detailMap.needsUpdate = true;
+  detailBump.needsUpdate = true;
+
+  gs.earthMat.uniforms.uDetailBounds.value.set(centerLon, centerLat, halfLon, halfLat);
+  gs.detailState.centerLon = centerLon;
+  gs.detailState.centerLat = centerLat;
+  gs.detailState.halfLon = halfLon;
+  gs.detailState.halfLat = halfLat;
+  gs.detailState.zoom = zoom;
+  gs.detailState.ready = true;
+  gs.detailState.renders += 1;
+}
+
+export function refreshGlobeDetailTile(gs, force = false) {
+  if (!gs?.textures?.detailCanvas) return false;
+  const z = gs.zoom || 1;
+  if (z < 1.85) {
+    gs.earthMat.uniforms.uDetailAlpha.value = 0.0;
+    return false;
+  }
+  const centerLon = (((-THREE.MathUtils.radToDeg(gs.rotY) - 90) % 360) + 540) % 360 - 180;
+  const centerLat = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(gs.rotX), -82, 82);
+  const now = performance.now();
+  const st = gs.detailState;
+  const dLon = Math.abs((((centerLon - st.centerLon) + 540) % 360) - 180);
+  const dLat = Math.abs(centerLat - st.centerLat);
+  const movedEnough = !st.ready
+    || dLon > st.halfLon * 0.22
+    || dLat > st.halfLat * 0.22
+    || Math.abs(z - st.zoom) / Math.max(1, st.zoom) > 0.24;
+
+  if (force || (movedEnough && now - st.lastMs >= 180)) {
+    st.lastMs = now;
+    renderLocalDetailTile(gs, centerLon, centerLat, z);
+  }
+  const targetAlpha = st.ready ? THREE.MathUtils.clamp((z - 1.8) / 1.1, 0, 1) : 0;
+  gs.earthMat.uniforms.uDetailAlpha.value = targetAlpha;
+  return st.ready;
 }
 
 function createEarthShader(textures) {
@@ -527,8 +826,17 @@ function createEarthShader(textures) {
       uDayMap: { value: textures.map },
       uBumpMap: { value: textures.bump },
       uNightMap: { value: textures.night },
+      uDetailMap: { value: textures.detailMap },
+      uDetailBump: { value: textures.detailBump },
+      uDetailBounds: { value: new THREE.Vector4(112.0, 20.0, 25.0, 20.0) },
+      uDetailAlpha: { value: 0.0 },
+      uDetailTexel: { value: 1.0 / (textures.detailSize || 768) },
       uSunDir: { value: sunDir },
       uMode: { value: 0.0 }, // 0 = daynight, 1 = orbits, 2 = wind, 3 = hdtopo
+      uLightingMode: { value: 0.0 }, // 0 = live day/night, 1 = pure daylight, 2 = pure night
+      uCityLights: { value: 1.0 },
+      uAtmoStrength: { value: 1.0 },
+      uBorderStrength: { value: 1.0 },
       uZoom: { value: 1.0 }
     },
     vertexShader: `
@@ -549,15 +857,24 @@ function createEarthShader(textures) {
       uniform sampler2D uDayMap;
       uniform sampler2D uBumpMap;
       uniform sampler2D uNightMap;
+      uniform sampler2D uDetailMap;
+      uniform sampler2D uDetailBump;
+      uniform vec4 uDetailBounds;
+      uniform float uDetailAlpha;
+      uniform float uDetailTexel;
       uniform vec3 uSunDir;
       uniform float uMode;
+      uniform float uLightingMode;
+      uniform float uCityLights;
+      uniform float uAtmoStrength;
+      uniform float uBorderStrength;
       uniform float uZoom;
       varying vec2 vUv;
       varying vec3 vObjNormal;
       varying vec3 vViewNormal;
       varying vec3 vViewDir;
 
-      // Infinite-resolution GPU procedural spherical micro-detail so 8x-18x city zooms stay crisp
+      // Infinite-resolution GPU procedural spherical micro-detail so 8x-24x city zooms stay crisp
       float hash3(vec3 p) {
         p = fract(p * 0.3183099 + 0.1);
         p *= 17.0;
@@ -577,10 +894,29 @@ function createEarthShader(textures) {
       }
       float fbm3(vec3 p) {
         float v = 0.0;
-        v += 0.55 * vnoise(p); p *= 2.07;
+        v += 0.54 * vnoise(p); p *= 2.07;
         v += 0.30 * vnoise(p); p *= 2.03;
-        v += 0.15 * vnoise(p);
+        v += 0.16 * vnoise(p);
         return v;
+      }
+      float ridgedFbm(vec3 p) {
+        float v = 0.0;
+        v += 0.56 * (1.0 - abs(vnoise(p) * 2.0 - 1.0)); p *= 2.12;
+        v += 0.29 * (1.0 - abs(vnoise(p) * 2.0 - 1.0)); p *= 2.08;
+        v += 0.15 * (1.0 - abs(vnoise(p) * 2.0 - 1.0));
+        return v;
+      }
+
+      // Analytical zoom-adaptive hairline graticule (never blurs at 24x, toggles cleanly with uBorderStrength)
+      float graticuleMask(float lon, float lat, float zoom) {
+        float stepDeg = zoom > 10.0 ? 2.0 : (zoom > 4.2 ? 5.0 : (zoom > 2.0 ? 10.0 : 15.0));
+        float lineW = clamp(0.11 / pow(max(1.0, zoom), 0.85), 0.006, 0.12);
+        float lonDist = abs(fract((lon + 180.0) / stepDeg + 0.5) - 0.5) * stepDeg;
+        float latDist = abs(fract((lat + 90.0) / stepDeg + 0.5) - 0.5) * stepDeg;
+        float gx = 1.0 - smoothstep(lineW * 0.45, lineW * 1.45, lonDist);
+        float gy = 1.0 - smoothstep(lineW * 0.45, lineW * 1.45, latDist);
+        float eq = 1.0 - smoothstep(lineW * 0.7, lineW * 2.2, abs(lat));
+        return clamp(max(max(gx, gy) * 0.55, eq * 0.9), 0.0, 1.0);
       }
 
       void main() {
@@ -588,68 +924,128 @@ function createEarthShader(textures) {
         vec3 bumpSample = texture2D(uBumpMap, vUv).rgb;
         vec3 nightCol = texture2D(uNightMap, vUv).rgb;
 
+        float lon = vUv.x * 360.0 - 180.0;
+        float lat = vUv.y * 180.0 - 90.0;
+
+        // Seamless Dynamic Local HD Vector Tile blend for razor-sharp close-ups (2x -> 24x)
+        float detailMask = 0.0;
+        vec2 localUv = vec2(0.5);
+        if (uDetailAlpha > 0.01) {
+          float dLon = mod(lon - uDetailBounds.x + 540.0, 360.0) - 180.0;
+          float dLat = lat - uDetailBounds.y;
+          localUv = vec2(
+            dLon / (uDetailBounds.z * 2.0) + 0.5,
+            dLat / (uDetailBounds.w * 2.0) + 0.5
+          );
+          float edge = min(min(localUv.x, 1.0 - localUv.x), min(localUv.y, 1.0 - localUv.y));
+          detailMask = smoothstep(0.0, 0.14, edge) * uDetailAlpha;
+          if (detailMask > 0.005) {
+            vec3 dCol = texture2D(uDetailMap, localUv).rgb;
+            vec3 dBump = texture2D(uDetailBump, localUv).rgb;
+            dayCol = mix(dayCol, dCol, detailMask);
+            bumpSample = mix(bumpSample, dBump, detailMask);
+          }
+        }
+
         float hC = bumpSample.r;
         float waterMask = bumpSample.g;
         float borderMask = bumpSample.b;
 
-        // Analytical UV finite-difference relief normal perturbation + GPU micro-fBm detail on close-up
+        // Analytical UV finite-difference relief normal perturbation + GPU micro-relief on close-up
         vec2 texel = vec2(1.0 / 2048.0, 1.0 / 1024.0);
         float hR = texture2D(uBumpMap, vUv + vec2(texel.x, 0.0)).r;
         float hU = texture2D(uBumpMap, vUv + vec2(0.0, texel.y)).r;
-        float zoomDetail = clamp((uZoom - 1.8) / 6.0, 0.0, 1.0);
+        if (detailMask > 0.005) {
+          float dhR = texture2D(uDetailBump, clamp(localUv + vec2(uDetailTexel, 0.0), 0.0, 1.0)).r;
+          float dhU = texture2D(uDetailBump, clamp(localUv + vec2(0.0, uDetailTexel), 0.0, 1.0)).r;
+          hR = mix(hR, dhR, detailMask);
+          hU = mix(hU, dhU, detailMask);
+        }
+
+        float zoomDetail = clamp((uZoom - 1.65) / 5.0, 0.0, 1.0);
         vec3 N = normalize(vObjNormal);
-        float micro = (fbm3(N * 58.0) - 0.5) * zoomDetail * (1.0 - waterMask * 0.72);
-        float microFine = (vnoise(N * 170.0) - 0.5) * zoomDetail * (0.4 + hC * 0.9);
-        float reliefGain = (uMode > 2.5 ? 6.4 : 3.8) * (1.0 + clamp((uZoom - 1.0) * 0.12, 0.0, 1.2));
+        float micro = 0.0;
+        float microFine = 0.0;
+        float ridge = 0.0;
+        if (zoomDetail > 0.001) {
+          micro = (fbm3(N * 68.0) - 0.5) * zoomDetail * (1.0 - waterMask * 0.72);
+          ridge = (ridgedFbm(N * 145.0) - 0.55) * zoomDetail * smoothstep(0.22, 0.72, hC);
+          microFine = (vnoise(N * 240.0) - 0.5) * zoomDetail * (0.35 + hC * 0.85);
+        }
+        float reliefGain = (uMode > 2.5 ? 6.8 : 4.2) * (1.0 + clamp((uZoom - 1.0) * 0.14, 0.0, 1.4));
         vec3 upRef = abs(N.y) < 0.98 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
         vec3 T = normalize(cross(upRef, N));
         vec3 B = cross(N, T);
-        vec3 reliefN = normalize(N - T * ((hR - hC) * reliefGain + microFine * 0.24) - B * ((hU - hC) * reliefGain - micro * 0.28));
+        vec3 reliefN = normalize(
+          N - T * ((hR - hC) * reliefGain + microFine * 0.28 + ridge * 0.22)
+            - B * ((hU - hC) * reliefGain - micro * 0.30 + ridge * 0.18)
+        );
 
-        // Modulate daytime albedo subtly with crisp terrain/water micro-grain at city zoom
-        dayCol *= (1.0 + micro * 0.16 + microFine * 0.07);
+        // Crisp terrain/water micro-grain & subtle contrast boost at high zoom
+        dayCol *= (1.0 + micro * 0.15 + ridge * 0.16 + microFine * 0.07);
+        dayCol = mix(dayCol, clamp((dayCol - 0.45) * 1.12 + 0.45, 0.0, 1.0), zoomDetail * 0.45);
 
         vec3 sun = normalize(uSunDir);
         float ndlSmooth = dot(N, sun);
         float ndlRelief = dot(reliefN, sun);
-        float dayMix = smoothstep(-0.20, 0.22, ndlSmooth);
-        float twilight = exp(-pow(ndlSmooth * 4.5, 2.0));
-        float fresnel = pow(1.0 - max(0.0, dot(normalize(vViewNormal), normalize(vViewDir))), 2.35);
+
+        // Lighting mode override: 0 = live day/night, 1 = pure crisp daylight, 2 = pure night lights
+        float dayMix = smoothstep(-0.18, 0.20, ndlSmooth);
+        float twilight = exp(-pow(ndlSmooth * 4.8, 2.0));
+        if (uLightingMode > 0.5 && uLightingMode < 1.5) {
+          dayMix = 1.0;
+          twilight = 0.0;
+          ndlRelief = dot(reliefN, normalize(vec3(0.42, 0.52, 0.74)));
+        } else if (uLightingMode > 1.5) {
+          dayMix = 0.0;
+          twilight = 0.0;
+        }
+
+        float fresnel = pow(1.0 - max(0.0, dot(normalize(vViewNormal), normalize(vViewDir))), 2.55);
 
         // Specular glint over oceans, lakes & major rivers
-        float spec = pow(max(0.0, ndlRelief), 14.0) * waterMask * 0.42;
+        float spec = pow(max(0.0, ndlRelief), 16.0) * waterMask * 0.38;
 
-        // Rich physical day hemisphere with directional mountain shading
-        float hillshade = mix(0.62 + 0.72 * max(0.0, ndlRelief), 0.76 + 0.56 * max(0.0, ndlRelief), waterMask);
+        // Crisp physical day hemisphere with directional mountain shading
+        float hillshade = mix(0.64 + 0.70 * max(0.0, ndlRelief), 0.78 + 0.52 * max(0.0, ndlRelief), waterMask);
         vec3 dayBase = dayCol * hillshade + vec3(0.56, 0.86, 1.0) * spec;
 
-        // Night hemisphere: deep cobalt indigo + warm ISS golden metropolitan lights + urban micro-grid sparkle
-        float cityGrid = (0.78 + 0.44 * vnoise(N * 240.0)) * mix(1.0, 1.35, zoomDetail);
-        vec3 nightBase = dayCol * 0.38 + vec3(0.025, 0.075, 0.17) + nightCol * vec3(1.26, 0.98, 0.66) * (1.95 * cityGrid);
+        // Night hemisphere: deep cobalt indigo + toggleable ISS golden metropolitan lights
+        float cityGrid = mix(1.0, 1.42, zoomDetail);
+        if (zoomDetail > 0.001 && uCityLights > 0.01 && (nightCol.r + nightCol.g) > 0.02) {
+          cityGrid *= (0.76 + 0.48 * vnoise(N * 280.0));
+        }
+        vec3 nightBase = dayCol * 0.34 + vec3(0.022, 0.068, 0.16)
+          + nightCol * vec3(1.26, 0.98, 0.66) * (1.92 * cityGrid * uCityLights);
 
         vec3 color = mix(nightBase, dayBase, dayMix);
 
-        // Golden-crimson Rayleigh/Mie sunset band along the real-time terminator
-        color += vec3(1.0, 0.58, 0.26) * twilight * 0.42 * (1.0 - step(0.5, uMode));
+        // Golden-crimson Rayleigh/Mie sunset band along live terminator (suppressed when atmosphere off)
+        color += vec3(1.0, 0.56, 0.24) * twilight * 0.34 * (1.0 - step(0.5, uMode)) * (0.35 + 0.65 * uAtmoStrength);
 
         if (uMode > 2.5) {
-          // Mode 3: HD Physical Topography ("山川地貌") — full daylight, boosted relief, borders & rivers
+          // Mode 3: HD Physical Topography ("山川地貌")
           vec3 topoSun = normalize(vec3(0.45, 0.55, 0.70));
           float topoNdl = dot(reliefN, topoSun);
-          float topoShade = 0.68 + 0.58 * max(0.0, topoNdl);
+          float topoShade = 0.70 + 0.56 * max(0.0, topoNdl);
           vec3 topoCol = dayCol * topoShade + vec3(0.46, 0.84, 1.0) * waterMask * 0.14;
-          // Crisp golden-cream national borders become sharper as zoom deepens
-          topoCol += vec3(1.0, 0.92, 0.70) * borderMask * (0.28 + clamp((uZoom - 1.0) * 0.08, 0.0, 0.45));
           color = topoCol;
         } else if (uMode > 0.5) {
-          // Mode 1 (orbits) / Mode 2 (wind): sleek dark analytical telemetry globe
-          vec3 darkGeo = dayCol * 0.42 + nightCol * 1.75 + vec3(0.04, 0.14, 0.29);
-          darkGeo += vec3(0.45, 0.82, 1.0) * borderMask * 0.25;
-          color = mix(color, darkGeo, uMode > 1.5 ? 0.76 : 0.48);
+          // Mode 1 (orbits) / Mode 2 (wind): sleek analytical telemetry globe
+          vec3 darkGeo = dayCol * 0.42 + nightCol * (1.65 * uCityLights) + vec3(0.04, 0.14, 0.28);
+          color = mix(color, darkGeo, uMode > 1.5 ? 0.72 : 0.42);
         }
 
-        // Crisp atmospheric rim scatter (subtly softens at extreme close-up so horizon stays realistic)
-        float rimFade = mix(0.74, 0.42, clamp((uZoom - 2.0) / 10.0, 0.0, 1.0));
+        // Toggleable crisp national borders + razor-sharp analytical graticule
+        if (uBorderStrength > 0.01) {
+          float bGain = (uMode > 2.5 ? 0.34 : 0.22) + clamp((uZoom - 1.0) * 0.06, 0.0, 0.38);
+          color += vec3(1.0, 0.93, 0.72) * borderMask * bGain * uBorderStrength;
+          float gLine = graticuleMask(lon, lat, uZoom);
+          color += vec3(0.76, 0.92, 1.0) * gLine * (0.14 * uBorderStrength);
+        }
+
+        // Toggleable atmospheric rim scatter (cleanly fades at deep zoom to preserve crystal clarity)
+        float rimFade = mix(0.58, 0.22, clamp((uZoom - 1.8) / 8.0, 0.0, 1.0)) * uAtmoStrength;
         color += vec3(0.46, 0.84, 1.0) * fresnel * rimFade;
         gl_FragColor = vec4(color, 1.0);
       }
@@ -658,7 +1054,7 @@ function createEarthShader(textures) {
 }
 
 function buildWindStreams(spin, R, mobile) {
-  const count = mobile ? 280 : 560;
+  const count = mobile ? 260 : 520;
   const pos = new Float32Array(count * 3);
   const segPos = new Float32Array(count * 6);
   const segCol = new Float32Array(count * 6);
@@ -707,7 +1103,6 @@ function buildWindStreams(spin, R, mobile) {
   const lines = new THREE.LineSegments(lineGeo, lineMat);
   spin.add(lines);
 
-  // Planetary pressure belt rings (ITCZ 0°, Subtropical ±30°, Subpolar ±60°)
   const belts = new THREE.Group();
   belts.visible = false;
   [
@@ -746,28 +1141,28 @@ function buildCityBeacons(spin, R, mobile, workPickables, glowSprite) {
     holder.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), pos.clone().normalize());
     spin.add(holder);
 
-    const glow = glowSprite(work.accent, mobile ? 0.78 : 1.05, 0.62);
+    const glow = glowSprite(work.accent, mobile ? 0.68 : 0.88, 0.52);
     holder.add(glow);
     const stem = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.014, 0.026, mobile ? 0.16 : 0.22, 6),
+      new THREE.CylinderGeometry(0.013, 0.024, mobile ? 0.14 : 0.19, 6),
       new THREE.MeshBasicMaterial({ color: work.accent, transparent: true, opacity: 0.92, toneMapped: false })
     );
     stem.rotation.x = Math.PI / 2;
-    stem.position.z = mobile ? 0.08 : 0.11;
+    stem.position.z = mobile ? 0.07 : 0.095;
     holder.add(stem);
 
     const core = new THREE.Mesh(
-      new THREE.SphereGeometry(mobile ? 0.058 : 0.078, 12, 10),
+      new THREE.SphereGeometry(mobile ? 0.052 : 0.068, 12, 10),
       new THREE.MeshBasicMaterial({ color: 0xfffaf0, toneMapped: false })
     );
-    core.position.z = mobile ? 0.16 : 0.22;
+    core.position.z = mobile ? 0.14 : 0.19;
     holder.add(core);
 
     const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(mobile ? 0.15 : 0.2, 0.015, 8, 40),
-      new THREE.MeshBasicMaterial({ color: work.accent, transparent: true, opacity: 0.86, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })
+      new THREE.TorusGeometry(mobile ? 0.14 : 0.18, 0.014, 8, 40),
+      new THREE.MeshBasicMaterial({ color: work.accent, transparent: true, opacity: 0.82, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })
     );
-    ring.position.z = 0.035;
+    ring.position.z = 0.03;
     holder.add(ring);
 
     const hit = new THREE.Mesh(
@@ -786,12 +1181,12 @@ function buildCityBeacons(spin, R, mobile, workPickables, glowSprite) {
       const mid = hqVec.clone().add(end).multiplyScalar(0.5).normalize()
         .multiplyScalar(R * (1.20 + 0.18 * hqVec.distanceTo(end) / (2 * R)));
       const curve = new THREE.QuadraticBezierCurve3(hqVec.clone(), mid, end);
-      const lineMat = new THREE.LineBasicMaterial({ color: work.accent, transparent: true, opacity: 0.58, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false });
+      const lineMat = new THREE.LineBasicMaterial({ color: work.accent, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false });
       const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(56)), lineMat);
       spin.add(line);
-      const pulse = glowSprite(work.accent, mobile ? 0.26 : 0.36, 1.0);
+      const pulse = glowSprite(work.accent, mobile ? 0.24 : 0.32, 0.92);
       spin.add(pulse);
-      arcs.push({ curve, pulse, lineMat, speed: 0.22 + Math.random() * 0.12, offset: Math.random() });
+      arcs.push({ curve, line, pulse, lineMat, speed: 0.22 + Math.random() * 0.12, offset: Math.random() });
     }
   }
   return { markers, arcs };
@@ -806,58 +1201,145 @@ function buildSurfaceProbe(spin, glowSprite) {
   const pulseMat = new THREE.MeshBasicMaterial({ color: 0x7be8ff, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   const pulseRing = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.01, 8, 48), pulseMat);
   holder.add(pulseRing);
-  const pin = glowSprite(0xffdf9e, 0.52, 0.95);
+  const pin = glowSprite(0xffdf9e, 0.48, 0.95);
   pin.position.z = 0.04;
   holder.add(pin);
   spin.add(holder);
   return { holder, ring, ringMat, pulseRing, pulseMat, active: false, lat: 0, lon: 0, age: 0 };
 }
 
+function syncOpticsUniforms(gs) {
+  if (!gs?.earthMat?.uniforms) return;
+  const u = gs.earthMat.uniforms;
+  u.uLightingMode.value = gs.opts.lighting === "daylight" ? 1.0 : gs.opts.lighting === "night" ? 2.0 : 0.0;
+  u.uCityLights.value = gs.opts.lights ? 1.0 : 0.0;
+  u.uAtmoStrength.value = gs.opts.atmosphere ? 1.0 : 0.0;
+  u.uBorderStrength.value = gs.opts.borders ? 1.0 : 0.0;
+  if (gs.atmo) gs.atmo.visible = !!gs.opts.atmosphere;
+  if (gs.halo) gs.halo.visible = !!gs.opts.atmosphere;
+  if (gs.neb1) gs.neb1.visible = !!gs.opts.atmosphere;
+  if (gs.neb2) gs.neb2.visible = !!gs.opts.atmosphere;
+  for (const a of gs.arcs) {
+    if (a.line) a.line.visible = !!gs.opts.orbits;
+    if (a.pulse) a.pulse.visible = !!gs.opts.orbits;
+  }
+  for (const mk of gs.markers) {
+    mk.holder.visible = !!gs.opts.labels;
+  }
+  document.body.dataset.globeLighting = gs.opts.lighting;
+  document.body.dataset.globeLights = String(!!gs.opts.lights);
+  document.body.dataset.globeClouds = String(!!gs.opts.clouds);
+  document.body.dataset.globeAtmo = String(!!gs.opts.atmosphere);
+  document.body.dataset.globeOrbits = String(!!gs.opts.orbits);
+  document.body.dataset.globeLabels = String(!!gs.opts.labels);
+  document.body.dataset.globeBorders = String(!!gs.opts.borders);
+}
+
+export function setGlobeOption(gs, key, value) {
+  if (!gs?.opts || !(key in gs.opts)) return null;
+  if (key === "lighting") {
+    gs.opts.lighting = ["daynight", "daylight", "night"].includes(value) ? value : "daynight";
+    if (gs.layer === "hdtopo" && gs.opts.lighting !== "daylight") {
+      gs.layer = "daynight";
+      gs.earthMat.uniforms.uMode.value = 0.0;
+      document.body.dataset.globeLayer = "daynight";
+    }
+  } else {
+    gs.opts[key] = !!value;
+  }
+  syncOpticsUniforms(gs);
+  return gs.opts[key];
+}
+
+export function applyGlobeOpticsPreset(gs, presetId) {
+  if (!gs?.opts) return null;
+  if (presetId === "clean-hd") {
+    Object.assign(gs.opts, {
+      lighting: "daylight",
+      lights: false,
+      clouds: false,
+      atmosphere: false,
+      orbits: false,
+      labels: true,
+      borders: true
+    });
+    gs.layer = "daynight";
+    gs.earthMat.uniforms.uMode.value = 0.0;
+    document.body.dataset.globeLayer = "daynight";
+  } else if (presetId === "night-glow") {
+    Object.assign(gs.opts, {
+      lighting: "night",
+      lights: true,
+      clouds: false,
+      atmosphere: true,
+      orbits: true,
+      labels: true,
+      borders: false
+    });
+    gs.layer = "daynight";
+    gs.earthMat.uniforms.uMode.value = 0.0;
+    document.body.dataset.globeLayer = "daynight";
+  } else {
+    Object.assign(gs.opts, DEFAULT_GLOBE_OPTS);
+    gs.layer = "daynight";
+    gs.earthMat.uniforms.uMode.value = 0.0;
+    document.body.dataset.globeLayer = "daynight";
+  }
+  syncOpticsUniforms(gs);
+  return { ...gs.opts };
+}
+
+export function getGlobeOptions(gs) {
+  return gs?.opts ? { ...gs.opts } : { ...DEFAULT_GLOBE_OPTS };
+}
+
 export function addGlobeWorld({ root, renderer, theme, workPickables, glowSprite }) {
   const mobile = innerWidth < 700;
-  const R = mobile ? 2.45 : 3.45;
-  const center = new THREE.Vector3(mobile ? 0 : 2.35, mobile ? -0.08 : 0.38, -0.35);
+  const R = mobile ? 2.72 : 3.55;
+  const baseCenter = new THREE.Vector3(mobile ? 0 : 2.35, mobile ? 0.12 : 0.38, -0.35);
+  const center = baseCenter.clone();
 
   const group = new THREE.Group();
   group.position.copy(center);
   root.add(group);
 
   const tilt = new THREE.Group();
-  tilt.rotation.z = mobile ? -0.06 : -0.10;
+  tilt.rotation.z = mobile ? -0.05 : -0.09;
   group.add(tilt);
 
   const spin = new THREE.Group();
   tilt.add(spin);
 
+  const software = isSoftwareWebGL(renderer);
   const textures = createGlobeTextures(renderer, mobile);
   const earthMat = createEarthShader(textures);
-  const earth = new THREE.Mesh(new THREE.SphereGeometry(R, 128, 84), earthMat);
+  const earth = new THREE.Mesh(new THREE.SphereGeometry(R, mobile || software ? 72 : 128, mobile || software ? 54 : 84), earthMat);
   earth.userData.isEarthSurface = true;
   spin.add(earth);
 
   const cloudMat = new THREE.MeshStandardMaterial({
-    map: textures.clouds, transparent: true, opacity: 0.54, depthWrite: false, roughness: 0.95, metalness: 0, emissive: 0x26486e, emissiveIntensity: 0.35
+    map: textures.clouds, transparent: true, opacity: 0.32, depthWrite: false, roughness: 0.95, metalness: 0, emissive: 0x26486e, emissiveIntensity: 0.25
   });
-  const cloudMesh = new THREE.Mesh(new THREE.SphereGeometry(R * 1.015, 72, 54), cloudMat);
+  const cloudMesh = new THREE.Mesh(new THREE.SphereGeometry(R * 1.013, 72, 54), cloudMat);
   spin.add(cloudMesh);
 
-  // Outer Fresnel Rayleigh atmosphere shell
+  // Outer Fresnel Rayleigh atmosphere shell (cleaner, non-muddy default)
   const atmoMat = new THREE.ShaderMaterial({
     transparent: true, blending: THREE.AdditiveBlending, side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { uColor: { value: new THREE.Color(0x68c4ff) }, uPower: { value: 2.35 }, uIntensity: { value: 1.72 } },
+    uniforms: { uColor: { value: new THREE.Color(0x68c4ff) }, uPower: { value: 2.65 }, uIntensity: { value: 1.18 } },
     vertexShader: "varying vec3 vN; varying vec3 vV; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }",
-    fragmentShader: "varying vec3 vN; varying vec3 vV; uniform vec3 uColor; uniform float uPower; uniform float uIntensity; void main(){ float rim=pow(1.0-abs(dot(normalize(vN),normalize(vV))),uPower); gl_FragColor=vec4(uColor*rim*uIntensity,rim*0.95); }"
+    fragmentShader: "varying vec3 vN; varying vec3 vV; uniform vec3 uColor; uniform float uPower; uniform float uIntensity; void main(){ float rim=pow(1.0-abs(dot(normalize(vN),normalize(vV))),uPower); gl_FragColor=vec4(uColor*rim*uIntensity,rim*0.88); }"
   });
-  const atmo = new THREE.Mesh(new THREE.SphereGeometry(R * 1.14, 64, 48), atmoMat);
+  const atmo = new THREE.Mesh(new THREE.SphereGeometry(R * 1.115, 64, 48), atmoMat);
   group.add(atmo);
 
-  const halo = glowSprite(0x52b4ff, mobile ? 7.2 : 10.8, 0.42);
+  const halo = glowSprite(0x52b4ff, mobile ? 7.2 : 10.2, 0.24);
   halo.position.copy(center);
   root.add(halo);
-  const neb1 = glowSprite(0x3a7be0, mobile ? 12 : 20, 0.22);
+  const neb1 = glowSprite(0x3a7be0, mobile ? 11 : 18, 0.10);
   neb1.position.set(center.x - 4.0, center.y + 2.8, -12);
   root.add(neb1);
-  const neb2 = glowSprite(0xe07e52, mobile ? 9 : 15, 0.15);
+  const neb2 = glowSprite(0xe07e52, mobile ? 8 : 14, 0.07);
   neb2.position.set(center.x + 4.4, center.y - 2.4, -13);
   root.add(neb2);
 
@@ -865,9 +1347,9 @@ export function addGlobeWorld({ root, renderer, theme, workPickables, glowSprite
   const ringGroup = new THREE.Group();
   group.add(ringGroup);
   const ringMats = [];
-  [[1.24, 0.54, theme.leaf], [1.40, 0.36, theme.leaf2], [1.56, 0.22, 0xffffff]].forEach(([mul, op, col], i) => {
+  [[1.22, 0.42, theme.leaf], [1.38, 0.28, theme.leaf2], [1.54, 0.16, 0xffffff]].forEach(([mul, op, col], i) => {
     const rMat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false });
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(R * mul, 0.017, 8, 180), rMat);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(R * mul, 0.015, 8, 180), rMat);
     ring.rotation.x = Math.PI / 2.25 + i * 0.22;
     ring.rotation.y = i * 0.36;
     ringGroup.add(ring);
@@ -878,8 +1360,8 @@ export function addGlobeWorld({ root, renderer, theme, workPickables, glowSprite
     const pivot = new THREE.Group();
     pivot.rotation.x = Math.PI / 2.25 + i * 0.22;
     pivot.rotation.y = i * 1.15;
-    const dot = glowSprite(i % 2 ? theme.leaf2 : theme.leaf, mobile ? 0.36 : 0.5, 1.0);
-    dot.position.set(R * (1.24 + i * 0.16), 0, 0);
+    const dot = glowSprite(i % 2 ? theme.leaf2 : theme.leaf, mobile ? 0.32 : 0.44, 0.95);
+    dot.position.set(R * (1.22 + i * 0.16), 0, 0);
     pivot.add(dot);
     ringGroup.add(pivot);
     return { pivot, speed: (i % 2 ? -0.28 : 0.38) * (1 + i * 0.1) };
@@ -892,11 +1374,14 @@ export function addGlobeWorld({ root, renderer, theme, workPickables, glowSprite
   // Orient East Asia (China) squarely facing the camera on load
   const initRotY = THREE.MathUtils.degToRad(-112 - 90);
   const state = {
-    group, tilt, spin, earth, cloudMesh, cloudMat, earthMat, atmo, atmoMat, halo,
-    ringGroup, ringMats, satellites, markers, arcs, wind, probe, textures, R, center,
+    group, tilt, spin, earth, cloudMesh, cloudMat, earthMat, atmo, atmoMat, halo, neb1, neb2,
+    ringGroup, ringMats, satellites, markers, arcs, wind, probe, textures, R, center, baseCenter,
+    fullscreenBlend: 0,
     layer: "daynight",
+    opts: { ...DEFAULT_GLOBE_OPTS },
+    detailState: { ready: false, centerLon: 112, centerLat: 20, halfLon: 25, halfLat: 20, zoom: 1, lastMs: 0, renders: 0 },
     zoom: 1.0, tZoom: 1.0,
-    camTilt: 0.0, tCamTilt: 0.0, // Free horizon flyover tilt (0 = nadir -> 0.85 rad = dramatic orbital horizon)
+    camTilt: 0.0, tCamTilt: 0.0,
     rotY: initRotY, rotX: 0.36,
     tRotY: initRotY, tRotX: 0.36,
     vRotY: 0, vRotX: 0,
@@ -908,6 +1393,7 @@ export function addGlobeWorld({ root, renderer, theme, workPickables, glowSprite
   };
   spin.rotation.y = state.rotY;
   tilt.rotation.x = state.rotX;
+  syncOpticsUniforms(state);
   document.body.dataset.globeMarkers = String(markers.length);
   document.body.dataset.globeZoom = "1.00";
   document.body.dataset.globeLayer = "daynight";
@@ -919,9 +1405,11 @@ export function setGlobeLayer(gs, layer) {
   const next = ["daynight", "hdtopo", "orbits", "wind"].includes(layer) ? layer : "daynight";
   gs.layer = next;
   gs.earthMat.uniforms.uMode.value = next === "hdtopo" ? 3.0 : next === "wind" ? 2.0 : next === "orbits" ? 1.0 : 0.0;
-  gs.ringMats.forEach(r => { r.mat.opacity = next === "orbits" ? Math.min(0.95, r.base * 1.8) : next === "hdtopo" ? r.base * 0.45 : r.base; });
-  gs.arcs.forEach(a => { a.lineMat.opacity = next === "orbits" ? 0.92 : next === "hdtopo" ? 0.35 : 0.58; });
+  if (next === "orbits" && !gs.opts.orbits) gs.opts.orbits = true;
+  gs.ringMats.forEach(r => { r.mat.opacity = next === "orbits" ? Math.min(0.95, r.base * 1.9) : next === "hdtopo" ? r.base * 0.42 : r.base; });
+  gs.arcs.forEach(a => { a.lineMat.opacity = next === "orbits" ? 0.9 : next === "hdtopo" ? 0.32 : 0.5; });
   if (gs.wind?.belts) gs.wind.belts.visible = next === "wind";
+  syncOpticsUniforms(gs);
   document.body.dataset.globeLayer = next;
 }
 
@@ -992,12 +1480,29 @@ export function stopGlobeTour(gs) {
 export function setGlobeSolarTimelapse(gs, enabled) {
   if (!gs) return false;
   gs.solarTimelapse = !!enabled;
-  if (!gs.solarTimelapse) gs.solarOffsetHours = 0;
+  if (!gs.solarTimelapse) {
+    gs.solarOffsetHours = 0;
+    if (gs.earthMat?.uniforms?.uSunDir) {
+      gs.earthMat.uniforms.uSunDir.value.copy(computeSubsolarDir(new Date(), 0));
+    }
+  }
   return gs.solarTimelapse;
 }
 
-export function updateGlobeWorld(gs, dt, time, hoveredWork, dragging) {
+export function updateGlobeWorld(gs, dt, time, hoveredWork, dragging, fullscreen = false) {
   if (!gs) return;
+
+  // Smoothly center the Earth in fullscreen immersive mode
+  const targetFs = fullscreen ? 1 : 0;
+  gs.fullscreenBlend += (targetFs - gs.fullscreenBlend) * Math.min(1, dt * 8);
+  const f = gs.fullscreenBlend;
+  gs.center.set(
+    THREE.MathUtils.lerp(gs.baseCenter.x, 0, f),
+    THREE.MathUtils.lerp(gs.baseCenter.y, 0.08, f),
+    gs.baseCenter.z
+  );
+  gs.group.position.copy(gs.center);
+  if (gs.halo) gs.halo.position.copy(gs.center);
 
   // Cinematic 7-city Fly Tour choreographer
   if (gs.tour.active) {
@@ -1024,6 +1529,12 @@ export function updateGlobeWorld(gs, dt, time, hoveredWork, dragging) {
   if (gs.solarTimelapse) {
     gs.solarOffsetHours = (gs.solarOffsetHours + dt * 2.4) % 24;
     gs.earthMat.uniforms.uSunDir.value.copy(computeSubsolarDir(new Date(), gs.solarOffsetHours));
+  } else {
+    gs.solarSyncTimer = (gs.solarSyncTimer || 0) + dt;
+    if (gs.solarSyncTimer >= 30) {
+      gs.solarSyncTimer = 0;
+      gs.earthMat.uniforms.uSunDir.value.copy(computeSubsolarDir(new Date(), 0));
+    }
   }
 
   // Rotation & inertia (slows auto-spin gracefully when deeply zoomed into a city)
@@ -1041,7 +1552,7 @@ export function updateGlobeWorld(gs, dt, time, hoveredWork, dragging) {
       gs.rotY += (gs.tRotY - gs.rotY) * Math.min(1, dt * 10);
       gs.rotX += (gs.tRotX - gs.rotX) * Math.min(1, dt * 10);
     } else if (gs.autoSpin && gs.zoom < 2.2) {
-      const spinSpeed = 0.062 * Math.max(0.15, 1 - (gs.zoom - 1) * 0.65);
+      const spinSpeed = 0.056 * Math.max(0.15, 1 - (gs.zoom - 1) * 0.65);
       gs.tRotY += dt * spinSpeed;
       gs.rotY += (gs.tRotY - gs.rotY) * Math.min(1, dt * 8);
     } else {
@@ -1056,18 +1567,26 @@ export function updateGlobeWorld(gs, dt, time, hoveredWork, dragging) {
   gs.spin.rotation.y = gs.rotY;
   gs.tilt.rotation.x = gs.rotX;
 
-  // Clouds drift gently and clear automatically in hdtopo/wind or ultra-close city inspection
-  gs.cloudMesh.rotation.y += dt * 0.014;
-  const wantClouds = gs.layer === "daynight" || gs.layer === "orbits";
-  const zoomCloudFade = THREE.MathUtils.clamp(1 - (gs.zoom - 3.2) / 3.5, 0, 1);
-  const targetCloudOp = wantClouds ? (gs.layer === "orbits" ? 0.28 : 0.54) * zoomCloudFade : 0;
-  gs.cloudMat.opacity += (targetCloudOp - gs.cloudMat.opacity) * Math.min(1, dt * 5);
-  gs.cloudMesh.visible = gs.cloudMat.opacity > 0.015;
+  // Dynamic Vector HD Local Tile refresh on zoom >= 1.85x (zero blur up to 24x!)
+  refreshGlobeDetailTile(gs, false);
 
+  // Clouds drift gently and honor opts.clouds + clear automatically in hdtopo/wind or close inspection
+  gs.cloudMesh.rotation.y += dt * 0.013;
+  const wantClouds = gs.opts.clouds && (gs.layer === "daynight" || gs.layer === "orbits");
+  const zoomCloudFade = THREE.MathUtils.clamp(1 - (gs.zoom - 2.4) / 2.6, 0, 1);
+  const baseCloudOp = gs.opts.lighting === "night" ? 0.16 : (gs.layer === "orbits" ? 0.20 : 0.32);
+  const targetCloudOp = wantClouds ? baseCloudOp * zoomCloudFade : 0;
+  gs.cloudMat.opacity += (targetCloudOp - gs.cloudMat.opacity) * Math.min(1, dt * 6);
+  gs.cloudMesh.visible = gs.cloudMat.opacity > 0.012;
+
+  // Orbital rings & atmosphere respect independent opts switches + deep-zoom decluttering
   gs.ringGroup.rotation.y += dt * (gs.layer === "orbits" ? 0.16 : 0.05);
-  const zoomRingFade = THREE.MathUtils.clamp(1 - (gs.zoom - 3.5) / 4.0, 0.08, 1);
-  gs.ringGroup.visible = gs.zoom < 7.5 || gs.layer === "orbits";
-  gs.atmoMat.uniforms.uIntensity.value = (1.68 + 0.2 * Math.sin(time * 0.7)) * Math.max(0.65, zoomRingFade);
+  const zoomRingFade = THREE.MathUtils.clamp(1 - (gs.zoom - 3.2) / 3.8, 0.08, 1);
+  gs.ringGroup.visible = gs.opts.orbits && (gs.zoom < 7.0 || gs.layer === "orbits");
+  const atmoZoomFade = THREE.MathUtils.clamp(1 - (gs.zoom - 2.2) / 5.5, 0.24, 1);
+  gs.atmoMat.uniforms.uIntensity.value = (1.16 + 0.14 * Math.sin(time * 0.7)) * atmoZoomFade * (gs.opts.atmosphere ? 1 : 0);
+  if (gs.atmo) gs.atmo.visible = gs.opts.atmosphere && gs.atmoMat.uniforms.uIntensity.value > 0.04;
+  if (gs.halo) gs.halo.material.opacity = gs.opts.atmosphere ? 0.24 * atmoZoomFade : 0;
   gs.satellites.forEach(s => { s.pivot.rotation.z += s.speed * dt * (gs.layer === "orbits" ? 1.85 : 1); });
 
   // Wind streamlines animation
@@ -1093,20 +1612,24 @@ export function updateGlobeWorld(gs, dt, time, hoveredWork, dragging) {
   }
 
   // Arcs & zoom-adaptive jewel-sharp city beacons
-  const beaconScale = 1 / Math.pow(gs.zoom, 0.48);
-  gs.arcs.forEach(a => {
-    const u = (time * a.speed + a.offset) % 1;
-    a.pulse.position.copy(a.curve.getPointAt(u));
-    a.pulse.material.opacity = ((gs.layer === "orbits" ? 0.8 : 0.55) + 0.45 * Math.sin(u * Math.PI)) * Math.max(0.25, zoomRingFade);
-  });
-  gs.markers.forEach(mk => {
-    mk.hover += ((hoveredWork === mk.work.id ? 1 : 0) - mk.hover) * Math.min(1, dt * 9);
-    const pulse = 0.5 + 0.5 * Math.sin(time * 2.4 + mk.phase);
-    mk.holder.scale.setScalar(beaconScale * (1 + mk.hover * 0.52 + pulse * 0.08));
-    mk.glow.material.opacity = 0.48 + 0.46 * mk.hover + 0.16 * pulse;
-    mk.ring.rotation.z += dt * (0.65 + mk.hover * 2.4);
-    mk.ring.material.opacity = 0.65 + 0.35 * mk.hover;
-  });
+  const beaconScale = 1 / Math.pow(gs.zoom, 0.5);
+  if (gs.opts.orbits) {
+    gs.arcs.forEach(a => {
+      const u = (time * a.speed + a.offset) % 1;
+      a.pulse.position.copy(a.curve.getPointAt(u));
+      a.pulse.material.opacity = ((gs.layer === "orbits" ? 0.78 : 0.50) + 0.40 * Math.sin(u * Math.PI)) * Math.max(0.22, zoomRingFade);
+    });
+  }
+  if (gs.opts.labels) {
+    gs.markers.forEach(mk => {
+      mk.hover += ((hoveredWork === mk.work.id ? 1 : 0) - mk.hover) * Math.min(1, dt * 9);
+      const pulse = 0.5 + 0.5 * Math.sin(time * 2.4 + mk.phase);
+      mk.holder.scale.setScalar(beaconScale * (1 + mk.hover * 0.48 + pulse * 0.06));
+      mk.glow.material.opacity = 0.40 + 0.46 * mk.hover + 0.14 * pulse;
+      mk.ring.rotation.z += dt * (0.65 + mk.hover * 2.4);
+      mk.ring.material.opacity = 0.60 + 0.36 * mk.hover;
+    });
+  }
 
   // Animated tangent surface coordinate probe ring
   if (gs.probe?.active) {
@@ -1120,4 +1643,5 @@ export function updateGlobeWorld(gs, dt, time, hoveredWork, dragging) {
 
   document.body.dataset.globeTicks = String(Number(document.body.dataset.globeTicks || 0) + 1);
   document.body.dataset.globeZoom = gs.zoom.toFixed(2);
+  document.body.dataset.globeDetailRenders = String(gs.detailState.renders);
 }

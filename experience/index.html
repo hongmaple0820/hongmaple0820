@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#10151d">
-  <meta name="description" content="鸿枫 HongMaple 四季 3D 交互世界 —— 实时昼夜 3D 地球仪、14 星可拖拽作品星图、多弹型拖尾烟花、温润自然声景与智能语音导览，中英双语，本地 Three.js 渲染。">
+  <meta name="description" content="鸿枫 HongMaple 四季 3D 交互世界 —— 超清 4K 动态矢量 3D 地球仪、全屏沉浸观星与独立光效开关、14 星作品星图、多弹型拖尾烟花、温润自然声景与智能语音导览，中英双语，本地 Three.js 渲染。">
   <title>鸿枫 HongMaple · 四季 3D 交互世界</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23c65f46'/%3E%3Ctext x='16' y='22' font-size='18' font-family='Georgia' text-anchor='middle' fill='%23fff'%3EH%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="./styles.css">
@@ -42,6 +42,8 @@
       </div>
     </section>
 
+    <button class="globe-exit-fs" id="globe-exit-fs" type="button" hidden aria-label="退出全屏 Exit fullscreen">退出全屏</button>
+
     <div class="stage-bar" id="stage-bar">
       <div class="globe-controls" id="globe-controls" hidden>
         <button class="stage-pill active" type="button" data-globe-layer="daynight" id="layer-daynight">昼夜实景</button>
@@ -55,13 +57,63 @@
           <span class="globe-zoom-readout" id="globe-zoom-readout">1.0× · 全球</span>
           <button class="stage-pill zoom-step" type="button" id="globe-zoom-in" aria-label="放大">+</button>
         </div>
+        <button class="stage-pill" type="button" id="globe-optics-btn" aria-pressed="false" aria-expanded="false" aria-controls="globe-optics-panel">光效开关</button>
+        <button class="stage-pill" type="button" id="globe-fullscreen-btn" aria-pressed="false">全屏观看</button>
         <button class="stage-pill" type="button" id="globe-tilt-btn" aria-pressed="false">低空俯瞰</button>
         <button class="stage-pill" type="button" id="globe-solar-btn" aria-pressed="false">晨昏快进</button>
-        <button class="stage-pill" type="button" id="globe-tour-btn" aria-pressed="false">✦ 巡航漫游</button>
+        <button class="stage-pill" type="button" id="globe-tour-btn" aria-pressed="false">巡航漫游</button>
       </div>
       <button class="stage-pill finale-pill" type="button" id="finale-button" hidden>✦ 盛大烟花汇演</button>
       <button class="stage-pill" type="button" id="reset-view">重置视角</button>
     </div>
+
+    <aside class="globe-optics-panel" id="globe-optics-panel" hidden aria-label="地球仪清晰度与光效开关 Globe display and optics controls">
+      <div class="optics-head">
+        <div>
+          <p class="optics-kicker" id="optics-kicker">DISPLAY &amp; OPTICS</p>
+          <strong id="optics-title">清晰度与光效开关</strong>
+        </div>
+        <button type="button" id="globe-optics-close" aria-label="关闭光效面板">×</button>
+      </div>
+      <div class="optics-section">
+        <span class="optics-label" id="optics-lighting-label">光照模式</span>
+        <div class="optics-segment" role="group" aria-label="光照模式 Lighting mode">
+          <button type="button" data-globe-lighting="daynight" aria-pressed="true">昼夜实景</button>
+          <button type="button" data-globe-lighting="daylight" aria-pressed="false">纯白昼高清</button>
+          <button type="button" data-globe-lighting="night" aria-pressed="false">纯夜场灯光</button>
+        </div>
+      </div>
+      <div class="optics-section">
+        <span class="optics-label" id="optics-layers-label">元素独立开关</span>
+        <div class="optics-grid">
+          <button type="button" class="optics-toggle" data-globe-opt="lights" aria-pressed="true"><i></i><span>城市灯光</span></button>
+          <button type="button" class="optics-toggle" data-globe-opt="clouds" aria-pressed="true"><i></i><span>大气云层</span></button>
+          <button type="button" class="optics-toggle" data-globe-opt="atmosphere" aria-pressed="true"><i></i><span>光晕星云</span></button>
+          <button type="button" class="optics-toggle" data-globe-opt="orbits" aria-pressed="true"><i></i><span>星轨航线</span></button>
+          <button type="button" class="optics-toggle" data-globe-opt="labels" aria-pressed="true"><i></i><span>地名标牌</span></button>
+          <button type="button" class="optics-toggle" data-globe-opt="borders" aria-pressed="true"><i></i><span>国界经纬</span></button>
+        </div>
+      </div>
+      <div class="optics-section">
+        <span class="optics-label" id="optics-presets-label">一键洁净方案</span>
+        <div class="optics-presets">
+          <button type="button" data-globe-preset="clean-hd">纯净高清</button>
+          <button type="button" data-globe-preset="night-glow">星夜灯火</button>
+          <button type="button" data-globe-preset="balanced">恢复默认</button>
+        </div>
+      </div>
+      <div class="optics-section">
+        <span class="optics-label" id="optics-jump-label">高清直达地标</span>
+        <div class="optics-jumps">
+          <button type="button" data-globe-jump="31.23,121.47,10.5,0.28,上海,Shanghai">上海</button>
+          <button type="button" data-globe-jump="39.90,116.40,10.5,0.28,北京,Beijing">北京</button>
+          <button type="button" data-globe-jump="27.98,86.92,8.5,0.42,喜马拉雅 · 珠峰,Everest">珠峰</button>
+          <button type="button" data-globe-jump="35.68,139.69,10.0,0.28,东京,Tokyo">东京</button>
+          <button type="button" data-globe-jump="51.51,-0.13,10.0,0.26,伦敦,London">伦敦</button>
+          <button type="button" data-globe-jump="40.71,-74.01,10.0,0.26,纽约,New York">纽约</button>
+        </div>
+      </div>
+    </aside>
 
     <aside class="globe-probe" id="globe-probe" hidden aria-live="polite">
       <div class="globe-probe-head">

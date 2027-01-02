@@ -99,10 +99,12 @@ function buildAurora(group, updaters, beamTex) {
   });
 }
 
-function buildPalaceLanterns(group, updaters, mobile) {
+function buildPalaceLanterns(group, updaters, mobile, textures) {
   const goldMat = new THREE.MeshStandardMaterial({ color: 0xe8b84b, metalness: 0.82, roughness: 0.24, emissive: 0x6e4409, emissiveIntensity: 0.35 });
   const darkMat = new THREE.MeshStandardMaterial({ color: 0x2b1f18, metalness: 0.72, roughness: 0.36 });
-  const silkMat = new THREE.MeshStandardMaterial({ map: makeSilkLanternTexture(), color: 0xe63327, emissive: 0xff5228, emissiveIntensity: 0.92, roughness: 0.5 });
+  const silkTex = makeSilkLanternTexture();
+  textures.push(silkTex);
+  const silkMat = new THREE.MeshStandardMaterial({ map: silkTex, color: 0xe63327, emissive: 0xff5228, emissiveIntensity: 0.92, roughness: 0.5 });
   const coords = mobile ? [[-2.4, 3.3, -3.5], [2.4, 3.3, -3.5]] : [[-5.6, 3.2, -3.2], [5.8, 3.2, -3.2], [-3.8, 3.8, -5.0], [4.0, 3.8, -5.0]];
   coords.forEach(([x, y, z], idx) => {
     const pivot = new THREE.Group(); pivot.position.set(x, y + 1.5, z);
@@ -201,13 +203,18 @@ export function createDiorama(root, theme) {
   const group = new THREE.Group();
   root.add(group);
   const updaters = [];
-  const beamTex = makeBeamTex();
+  const textures = [];
 
-  if (theme.kind === "christmas") buildAurora(group, updaters, makeAuroraTex());
-  else if (theme.kind === "spring") buildPalaceLanterns(group, updaters, mobile);
+  if (theme.kind === "christmas") {
+    const auroraTex = makeAuroraTex();
+    textures.push(auroraTex);
+    buildAurora(group, updaters, auroraTex);
+  } else if (theme.kind === "spring") buildPalaceLanterns(group, updaters, mobile, textures);
   else if (theme.kind === "moon") buildSkyLanterns(group, updaters, mobile);
   else if (theme.kind === "boat") buildLotusLanterns(group, updaters, mobile);
   else if (theme.kind === "fireworks" || theme.kind === "flag") {
+    const beamTex = makeBeamTex();
+    textures.push(beamTex);
     buildSearchlights(group, updaters, beamTex, mobile, theme.kind === "flag" ? 0xffb85c : 0x9ec9ff);
   }
 
@@ -228,6 +235,7 @@ export function createDiorama(root, theme) {
   geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
   geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
   const bokehTex = makeBokehTexture();
+  textures.push(bokehTex);
   const windPts = new THREE.Points(geo, new THREE.PointsMaterial({
     size: 0.24, map: bokehTex, vertexColors: true, transparent: true, opacity: 0.56,
     depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, sizeAttenuation: true
@@ -236,7 +244,7 @@ export function createDiorama(root, theme) {
   group.add(windPts);
 
   return {
-    group, updaters,
+    group, updaters, textures,
     wind: { count, pos, geo, meta, shockPower: 0, shockOrigin: new THREE.Vector3(0, 2.5, -2) }
   };
 }

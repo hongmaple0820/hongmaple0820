@@ -8,6 +8,7 @@ import { selectTheme, getFestivalCountdown } from "./calendar.mjs";
 import {
   addGlobeWorld, setGlobeLayer, setGlobeZoom, setGlobeProbe, clearGlobeProbe,
   flyGlobeToWork, flyGlobeToLatLon, startGlobeTour, stopGlobeTour, setGlobeSolarTimelapse,
+  setGlobeOption, applyGlobeOpticsPreset, getGlobeOptions, refreshGlobeDetailTile,
   updateGlobeWorld, vecToLatLon, findNearestPlace, getGlobeAltitudeKm, globeVec,
   GLOBE_MIN_ZOOM, GLOBE_MAX_ZOOM
 } from "./globe-world.mjs";
@@ -29,7 +30,7 @@ const THEMES = {
   dragonboat: { label: "端午", labelEn: "DRAGON BOAT", eyebrow: "端午 · 竞渡逐浪", eyebrowEn: "DRAGON BOAT · RIVER LIGHT", title: ["鼓声一起，", "千帆便争先。"], titleEn: ["Move with", "the current."], description: "龙舟起伏于层叠波光，水上荷花灯缓缓环流。点水面起涟漪，点龙舟破浪一跃。", descriptionEn: "A dragon boat glides past floating lotus lanterns. Click the river to disturb it.", hint: "点水面起涟漪 · 点龙舟破浪 · 拖拽环绕", hintEn: "CLICK RIVER TO RIPPLE · CLICK BOAT", bg: 0x10232b, fog: 0x234b52, ground: 0x102b32, leaf: 0xd66c4d, leaf2: 0xe9b36b, accent: 0x9dd3ca, kind: "boat" },
   midautumn: { label: "中秋", labelEn: "MID-AUTUMN", eyebrow: "中秋 · 月满人间", eyebrowEn: "MID-AUTUMN · UNDER ONE MOON", title: ["月到中秋，", "格外明。"], titleEn: ["Under the", "same moon."], description: "明月悬于远山，孔明灯随热气流缓缓升空。点画面洒落一束月光星尘。", descriptionEn: "A luminous moon above rising sky lanterns. Click anywhere to scatter moonlight.", hint: "点画面洒落月光 · 自由拖拽环绕", hintEn: "CLICK TO SCATTER MOONLIGHT · DRAG 360°", bg: 0x151c31, fog: 0x303c58, ground: 0x172033, leaf: 0xe7bd78, leaf2: 0xb4c4d8, accent: 0xffe6b0, kind: "moon" },
   national: { label: "国庆", labelEn: "NATIONAL DAY", eyebrow: "国庆 · 山河远阔", eyebrowEn: "NATIONAL DAY · HORIZON", title: ["山河远阔，", "人间烟火生生不息。"], titleEn: ["A wider", "horizon."], description: "灯火之城、迎风舒展的旗帜与天际线探照光。点夜空放礼花，按住蓄力。", descriptionEn: "A city of light, a waving flag and searchlights. Click the sky for fireworks — hold to charge.", hint: "点夜空放烟花 · 按住蓄力 · 拖拽环绕", hintEn: "CLICK SKY TO LAUNCH · HOLD TO CHARGE", bg: 0x211a25, fog: 0x53323a, ground: 0x241c27, leaf: 0xc94c3f, leaf2: 0xe6aa62, accent: 0xf2d39c, kind: "flag" },
-  globe: { label: "地球仪", labelEn: "GLOBE", eyebrow: "鸿枫星球 · 4K 实景物理 3D 地球仪", eyebrowEn: "HONGMAPLE PLANET · 4K PHYSICAL EARTH", title: ["七座城市，", "连成一片星光。"], titleEn: ["Seven cities,", "one shared sky."], description: "4K 山川河流地貌、实时太阳晨昏线与 GPU 微地形浮雕。滚轮/双击可直放大 18× 飞抵具体城市，右键或 Shift 拖拽低空俯瞰。", descriptionEn: "4K relief mountains, rivers and live UTC terminator. Scroll or double-click up to 18× down to any city; right-drag to tilt horizon.", hint: "360° 自由旋转 · 滚轮/双击放大至 18× 城市 · 右键拖拽低空俯瞰 · WASD 漫游 · 点地表探测坐标", hintEn: "SPIN 360° · ZOOM TO 18× CITIES · RIGHT-DRAG TILT · WASD FLY · CLICK SURFACE TO PROBE", bg: 0x050c1a, fog: 0x0d1e3b, ground: 0x050c1a, leaf: 0x74c2ff, leaf2: 0xffc368, accent: 0xe5f0ff, kind: "globe" },
+  globe: { label: "地球仪", labelEn: "GLOBE", eyebrow: "鸿枫星球 · 4K 实景物理 3D 地球仪", eyebrowEn: "HONGMAPLE PLANET · 4K PHYSICAL EARTH", title: ["七座城市，", "连成一片星光。"], titleEn: ["Seven cities,", "one shared sky."], description: "4K 山川河流地貌、实时太阳晨昏线与 GPU 微地形浮雕。滚轮/双击可直放大 24× 飞抵具体城市，右键或 Shift 拖拽低空俯瞰。", descriptionEn: "4K relief mountains, rivers and live UTC terminator. Scroll or double-click up to 24× down to any city; right-drag to tilt horizon.", hint: "360° 自由旋转 · 滚轮/双击放大至 24× 城市 · 右键拖拽低空俯瞰 · WASD 漫游 · 点地表探测坐标", hintEn: "SPIN 360° · ZOOM TO 24× CITIES · RIGHT-DRAG TILT · WASD FLY · CLICK SURFACE TO PROBE", bg: 0x050c1a, fog: 0x0d1e3b, ground: 0x050c1a, leaf: 0x74c2ff, leaf2: 0xffc368, accent: 0xe5f0ff, kind: "globe" },
   works: { label: "作品星图", labelEn: "WORKS", eyebrow: "作品 · 14 星双环星图", eyebrowEn: "WORKS · 14-STAR CONSTELLATION", title: ["十四件作品，", "同一片星轨。"], titleEn: ["Fourteen worlds,", "one orbit."], description: "内环 7 颗开源旗舰星体，外环 7 颗在线应用行星。绕星核 360° 自由拖拽，悬停读名，点击看故事。", descriptionEn: "Seven open-source flagships on the inner orbit and seven live web apps outside. Drag 360° freely and click any star.", hint: "360° 自由拖拽旋转 · 滚轮缩放 · 点任意星体或星标打开卡片", hintEn: "DRAG 360° · SCROLL TO ZOOM · CLICK ANY STAR", bg: 0x091326, fog: 0x182b4a, ground: 0x0c1626, leaf: 0xa4ccff, leaf2: 0xffc97e, accent: 0xe6f1ff, kind: "works" }
 };
 
@@ -40,7 +41,14 @@ const I18N = {
     cta: '探索鸿枫官网 <span>↗</span>', prev: "← 上一项", next: "下一项 →", liveDemo: "在线体验", source: "源代码", issues: "反馈与讨论",
     daysUnit: "天", resetView: "重置视角", finale: "✦ 盛大烟花汇演",
     layerDay: "昼夜实景", layerTopo: "山川地貌", layerOrbits: "星轨航线", layerWind: "大气风场",
-    globeTilt: "低空俯瞰", globeSolar: "晨昏快进", globeTour: "✦ 巡航漫游", globeTourStop: "■ 停止巡航",
+    globeTilt: "低空俯瞰", globeSolar: "晨昏快进", globeTour: "巡航漫游", globeTourStop: "停止巡航",
+    globeOptics: "光效开关", globeFullscreen: "全屏观看", globeExitFs: "退出全屏",
+    opticsTitle: "清晰度与光效开关", opticsLighting: "光照模式", opticsLayers: "元素独立开关",
+    opticsPresets: "一键洁净方案", opticsJump: "高清直达地标",
+    lightDaynight: "昼夜实景", lightDaylight: "纯白昼高清", lightNight: "纯夜场灯光",
+    optLights: "城市灯光", optClouds: "大气云层", optAtmo: "光晕星云",
+    optOrbits: "星轨航线", optLabels: "地名标牌", optBorders: "国界经纬",
+    presetCleanHd: "纯净高清", presetNightGlow: "星夜灯火", presetBalanced: "恢复默认",
     probeZoom: "✦ 拉近至此点", probeWork: "查看作品卡片 ↗",
     lodGlobal: "全球", lodTerrain: "山川", lodRegion: "流域", lodCity: "城市特写",
     status: (label, calls) => `3D 实时渲染 · ${label} · ${calls} 次绘制`,
@@ -63,7 +71,14 @@ const I18N = {
     cta: 'EXPLORE HONGMAPLE <span>↗</span>', prev: "← PREV", next: "NEXT →", liveDemo: "Live demo", source: "Source code", issues: "Issues & feedback",
     daysUnit: "DAYS", resetView: "RESET VIEW", finale: "✦ GRAND FINALE",
     layerDay: "DAY / NIGHT", layerTopo: "RELIEF MAP", layerOrbits: "ORBITS", layerWind: "WIND",
-    globeTilt: "HORIZON", globeSolar: "SOLAR 24H", globeTour: "✦ FLY TOUR", globeTourStop: "■ STOP TOUR",
+    globeTilt: "HORIZON", globeSolar: "SOLAR 24H", globeTour: "FLY TOUR", globeTourStop: "STOP TOUR",
+    globeOptics: "OPTICS", globeFullscreen: "FULLSCREEN", globeExitFs: "EXIT FULLSCREEN",
+    opticsTitle: "Display & Optics", opticsLighting: "LIGHTING MODE", opticsLayers: "LAYER SWITCHES",
+    opticsPresets: "CLEAN PRESETS", opticsJump: "HD LANDMARKS",
+    lightDaynight: "Day / Night", lightDaylight: "Daylight HD", lightNight: "Night Lights",
+    optLights: "City Lights", optClouds: "Clouds", optAtmo: "Atmosphere",
+    optOrbits: "Orbits & Arcs", optLabels: "Labels", optBorders: "Borders & Grid",
+    presetCleanHd: "Clean HD", presetNightGlow: "Night Glow", presetBalanced: "Default",
     probeZoom: "✦ ZOOM IN", probeWork: "Open card ↗",
     lodGlobal: "GLOBAL", lodTerrain: "TERRAIN", lodRegion: "REGION", lodCity: "CITY",
     status: (label, calls) => `WEBGL SCENE · ${label} · ${calls} DRAWS`,
@@ -108,7 +123,7 @@ let waterSystem = null, flagSystem = null, treeState = null, gearsState = null, 
 let voice = null, voicePanelOpen = false, voicePanelTimer = 0, prevVoiceStatus = "idle", activeCueWorkId = "";
 let hoveredWork = null, userTone = 0, flagBoost = 0, sceneBooted = false, lastPointer = null;
 let finaleTimers = [], cityLabelEls = [], geoLabelEls = [], minorCityEls = [], workLabelEls = [];
-let activeProbe = null;
+let activeProbe = null, globeFullscreen = false, opticsPanelOpen = false, opticsPanelTimer = 0;
 
 const burstLights = [], shocks = [], ripples = [], flashes = [];
 const targets = [], spinTargets = [], driftTargets = [], fallingLeaves = [];
@@ -141,15 +156,18 @@ function positionCamera() {
   if (active === "globe" && globeState) {
     const z = clamp(globeState.zoom || 1, GLOBE_MIN_ZOOM, GLOBE_MAX_ZOOM);
     const rawB = clamp((z - 1.05) / 1.15, 0, 1);
-    const centerBlend = rawB * rawB * (3 - 2 * rawB);
+    const zoomBlend = rawB * rawB * (3 - 2 * rawB);
+    const fsBlend = globeState.fullscreenBlend || 0;
+    const centerBlend = Math.max(zoomBlend, fsBlend);
     const c = globeState.center;
     const tx = THREE.MathUtils.lerp(0, c.x, centerBlend);
-    const ty = THREE.MathUtils.lerp(lookY, c.y, centerBlend);
+    const ty = THREE.MathUtils.lerp(mobile ? 0.55 : lookY, c.y, centerBlend);
     const tz = THREE.MathUtils.lerp(lookZ, c.z, centerBlend);
 
     // Surface-pivot orbit guarantees camera NEVER clips inside the Earth sphere at any zoom (up to 24x) or horizon tilt!
     // Proof: D^2 = (R + alt*cos(t))^2 + (alt*sin(t))^2 = R^2 + 2*R*alt*cos(t) + alt^2 > R^2 for all t in [0, pi/2], alt > 0.
-    const surfaceAlt = (orbit.baseDist - globeState.R) / Math.pow(z, 1.18);
+    const fsDistScale = THREE.MathUtils.lerp(1.0, mobile ? 0.80 : 0.84, fsBlend);
+    const surfaceAlt = ((orbit.baseDist * fsDistScale) - globeState.R) / Math.pow(z, 1.18);
     const alt = Math.max(0.30, surfaceAlt);
     const tiltAng = clamp(globeState.camTilt || 0, 0, 0.95);
     const breathScale = Math.max(0.025, 1 - centerBlend * 0.95);
@@ -187,8 +205,16 @@ function renderOnce() {
   if (active === "globe" && globeState) {
     globeState.rotY = globeState.tRotY; globeState.rotX = globeState.tRotX;
     globeState.zoom = globeState.tZoom; globeState.camTilt = globeState.tCamTilt;
+    globeState.fullscreenBlend = globeFullscreen ? 1 : 0;
+    globeState.center.set(
+      THREE.MathUtils.lerp(globeState.baseCenter.x, 0, globeState.fullscreenBlend),
+      THREE.MathUtils.lerp(globeState.baseCenter.y, 0.08, globeState.fullscreenBlend),
+      globeState.baseCenter.z
+    );
+    globeState.group.position.copy(globeState.center);
     globeState.spin.rotation.y = globeState.rotY; globeState.tilt.rotation.x = globeState.rotX;
     globeState.earthMat.uniforms.uZoom.value = globeState.zoom;
+    refreshGlobeDetailTile(globeState, true);
     document.body.dataset.globeZoom = globeState.zoom.toFixed(2);
   } else if (active === "works" && worksPivot) {
     worksRot.y = worksRot.ty; worksRot.x = worksRot.tx;
@@ -668,7 +694,7 @@ function showGlobeProbe(lat, lon, customPlace = null) {
     : (nearest && nearest.km <= 320
       ? (zh ? `${nearest.name}${nearest.region ? ` · ${nearest.region}` : ""}` : `${nearest.nameEn}`)
       : (zh ? "地表坐标探测" : "Surface Probe"));
-  activeProbe = { lat, lon, flagshipId: nearest && nearest.km <= 220 ? nearest.flagshipId : "" };
+  activeProbe = { lat, lon, customPlace, flagshipId: nearest && nearest.km <= 220 ? nearest.flagshipId : "" };
   const box = $("globe-probe"); if (!box) return;
   box.hidden = false;
   if ($("globe-probe-place")) $("globe-probe-place").textContent = placeTitle;
@@ -695,6 +721,7 @@ function hideGlobeProbe() {
 
 function openLabelWork(workId) {
   if (!workId) return;
+  bump("labelOpens");
   audio.unlock();
   if (active === "globe" && globeState) {
     stopGlobeTour(globeState);
@@ -725,8 +752,8 @@ function rebuildOverlayLabels() {
       const cityName = lang === "zh" ? mk.m.city : mk.m.cityEn;
       btn.textContent = compact ? cityName : `${cityName} · ${mk.work.name.split(" ")[0]}`;
       btn.addEventListener("click", e => {
-        if (orbit.moved >= 7) { e.preventDefault(); return; }
         e.stopPropagation();
+        if (e.detail !== 0) { e.preventDefault(); return; }
         openLabelWork(mk.work.id);
       });
       box.append(btn);
@@ -749,8 +776,8 @@ function rebuildOverlayLabels() {
       btn.textContent = lang === "zh" ? c.name : c.nameEn;
       btn.style.opacity = "0"; btn.style.pointerEvents = "none";
       btn.addEventListener("click", e => {
-        if (orbit.moved >= 7) { e.preventDefault(); return; }
         e.stopPropagation();
+        if (e.detail !== 0) { e.preventDefault(); return; }
         focusMinorCity(c);
       });
       box.append(btn);
@@ -766,8 +793,8 @@ function rebuildOverlayLabels() {
       const shortName = node.work.name.split(" · ")[0];
       btn.innerHTML = `<i style="background:${hex};color:${hex}"></i><span>${shortName}</span>`;
       btn.addEventListener("click", e => {
-        if (orbit.moved >= 7) { e.preventDefault(); return; }
         e.stopPropagation();
+        if (e.detail !== 0) { e.preventDefault(); return; }
         openLabelWork(node.id);
       });
       box.append(btn);
@@ -807,6 +834,12 @@ function layoutCityLabels(items, w, h) {
 
 function updateOverlayLabels() {
   if (active === "globe" && globeState && cityLabelEls.length) {
+    if (!globeState.opts?.labels) {
+      for (const it of cityLabelEls) { it.el.style.opacity = "0"; it.el.style.pointerEvents = "none"; }
+      for (const it of geoLabelEls) { it.el.style.opacity = "0"; }
+      for (const it of minorCityEls) { it.el.style.opacity = "0"; it.el.style.pointerEvents = "none"; }
+      return;
+    }
     const center = tmpV2; globeState.group.getWorldPosition(center);
     const z = globeState.zoom || 1;
     const pinAnchorBlend = clamp((z - 2.0) / 1.4, 0, 1);
@@ -1090,8 +1123,46 @@ function toggleVoicePanel(force) {
   if (voice) syncVoiceChrome(voice.getState());
 }
 
+function toggleOpticsPanel(force) {
+  const panel = $("globe-optics-panel"); if (!panel) return;
+  const next = typeof force === "boolean" ? force : !opticsPanelOpen;
+  opticsPanelOpen = next && active === "globe";
+  clearTimeout(opticsPanelTimer);
+  if (opticsPanelOpen) {
+    panel.hidden = false;
+    requestAnimationFrame(() => panel.classList.add("open"));
+  } else {
+    panel.classList.remove("open");
+    opticsPanelTimer = setTimeout(() => { if (!opticsPanelOpen) panel.hidden = true; }, 220);
+  }
+  syncGlobeHudButtons();
+}
+
+function toggleGlobeFullscreen(force, fromNativeEvent = false) {
+  const next = typeof force === "boolean" ? force : !globeFullscreen;
+  globeFullscreen = next && active === "globe";
+  document.body.classList.toggle("globe-fullscreen", globeFullscreen);
+  document.body.dataset.globeFullscreen = String(globeFullscreen);
+  const exitBtn = $("globe-exit-fs");
+  if (exitBtn) exitBtn.hidden = !globeFullscreen;
+  if (!fromNativeEvent) {
+    try {
+      const rootEl = document.documentElement;
+      if (globeFullscreen && !document.fullscreenElement) {
+        const req = rootEl.requestFullscreen || rootEl.webkitRequestFullscreen;
+        req?.call(rootEl)?.catch?.(() => {});
+      } else if (!globeFullscreen && document.fullscreenElement) {
+        document.exitFullscreen?.()?.catch?.(() => {});
+      }
+    } catch {}
+  }
+  syncGlobeHudButtons();
+  if (paused) renderOnce();
+}
+
 function syncGlobeHudButtons() {
   const ui = L();
+  const opts = getGlobeOptions(globeState);
   const tiltBtn = $("globe-tilt-btn");
   if (tiltBtn) {
     tiltBtn.textContent = ui.globeTilt;
@@ -1107,6 +1178,53 @@ function syncGlobeHudButtons() {
     const on = !!(globeState && globeState.tour?.active);
     tourBtn.textContent = on ? ui.globeTourStop : ui.globeTour;
     tourBtn.setAttribute("aria-pressed", String(on));
+  }
+  const optBtn = $("globe-optics-btn");
+  if (optBtn) {
+    optBtn.textContent = ui.globeOptics;
+    optBtn.setAttribute("aria-pressed", String(opticsPanelOpen));
+    optBtn.setAttribute("aria-expanded", String(opticsPanelOpen));
+  }
+  const fsBtn = $("globe-fullscreen-btn");
+  if (fsBtn) {
+    fsBtn.textContent = globeFullscreen ? ui.globeExitFs : ui.globeFullscreen;
+    fsBtn.setAttribute("aria-pressed", String(globeFullscreen));
+  }
+  const exitBtn = $("globe-exit-fs");
+  if (exitBtn) {
+    exitBtn.textContent = ui.globeExitFs;
+    exitBtn.hidden = !globeFullscreen;
+  }
+  if ($("optics-title")) $("optics-title").textContent = ui.opticsTitle;
+  if ($("optics-lighting-label")) $("optics-lighting-label").textContent = ui.opticsLighting;
+  if ($("optics-layers-label")) $("optics-layers-label").textContent = ui.opticsLayers;
+  if ($("optics-presets-label")) $("optics-presets-label").textContent = ui.opticsPresets;
+  if ($("optics-jump-label")) $("optics-jump-label").textContent = ui.opticsJump;
+
+  const lightLabels = { daynight: ui.lightDaynight, daylight: ui.lightDaylight, night: ui.lightNight };
+  document.querySelectorAll("button[data-globe-lighting]").forEach(b => {
+    const k = b.dataset.globeLighting;
+    if (lightLabels[k]) b.textContent = lightLabels[k];
+    b.setAttribute("aria-pressed", String(opts.lighting === k));
+  });
+  const optLabels = { lights: ui.optLights, clouds: ui.optClouds, atmosphere: ui.optAtmo, orbits: ui.optOrbits, labels: ui.optLabels, borders: ui.optBorders };
+  document.querySelectorAll("button[data-globe-opt]").forEach(b => {
+    const k = b.dataset.globeOpt;
+    const span = b.querySelector("span");
+    if (span && optLabels[k]) span.textContent = optLabels[k];
+    b.setAttribute("aria-pressed", String(!!opts[k]));
+  });
+  const presetLabels = { "clean-hd": ui.presetCleanHd, "night-glow": ui.presetNightGlow, balanced: ui.presetBalanced };
+  document.querySelectorAll("button[data-globe-preset]").forEach(b => {
+    const k = b.dataset.globePreset;
+    if (presetLabels[k]) b.textContent = presetLabels[k];
+  });
+  document.querySelectorAll("button[data-globe-jump]").forEach(b => {
+    const parts = (b.dataset.globeJump || "").split(",");
+    if (parts.length >= 6) b.textContent = lang === "zh" ? parts[4].split(" · ")[0] : parts[5];
+  });
+  if (globeState) {
+    document.querySelectorAll("button[data-globe-layer]").forEach(x => x.classList.toggle("active", x.dataset.globeLayer === globeState.layer));
   }
 }
 
@@ -1153,6 +1271,7 @@ function setLang(next, persist = true) {
   if (voice?.getState().speaking) voice.stop();
   refreshChrome();
   if (scene && active) updateCopy(THEMES[active]);
+  if (activeProbe && active === "globe" && globeState) showGlobeProbe(activeProbe.lat, activeProbe.lon, activeProbe.customPlace);
   if (document.body.dataset.activeWork) openWorkCard(document.body.dataset.activeWork, true);
 }
 
@@ -1168,10 +1287,10 @@ function buildDock() {
   $("lang-toggle")?.addEventListener("click", () => setLang(lang === "zh" ? "en" : "zh"));
   $("reset-view")?.addEventListener("click", () => { audio.tick(); resetOrbit(); if (paused) renderOnce(); });
   $("finale-button")?.addEventListener("click", triggerGrandFinale);
-  document.querySelectorAll("[data-globe-layer]").forEach(btn => {
+  document.querySelectorAll("button[data-globe-layer]").forEach(btn => {
     btn.addEventListener("click", () => {
       audio.tick(); setGlobeLayer(globeState, btn.dataset.globeLayer);
-      document.querySelectorAll("[data-globe-layer]").forEach(x => x.classList.toggle("active", x === btn));
+      document.querySelectorAll("button[data-globe-layer]").forEach(x => x.classList.toggle("active", x === btn));
       if (paused) renderOnce();
     });
   });
@@ -1226,6 +1345,58 @@ function buildDock() {
   });
   $("globe-probe-work")?.addEventListener("click", () => {
     if (activeProbe?.flagshipId) openWorkCard(activeProbe.flagshipId);
+  });
+  $("globe-optics-btn")?.addEventListener("click", () => { audio.tick(); toggleOpticsPanel(); });
+  $("globe-optics-close")?.addEventListener("click", () => { audio.tick(); toggleOpticsPanel(false); });
+  $("globe-fullscreen-btn")?.addEventListener("click", () => { audio.tick(); toggleGlobeFullscreen(); });
+  $("globe-exit-fs")?.addEventListener("click", () => { audio.tick(); toggleGlobeFullscreen(false); });
+  document.querySelectorAll("button[data-globe-lighting]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!globeState) return;
+      audio.tick();
+      setGlobeOption(globeState, "lighting", btn.dataset.globeLighting);
+      syncGlobeHudButtons();
+      if (paused) renderOnce();
+    });
+  });
+  document.querySelectorAll("button[data-globe-opt]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!globeState) return;
+      audio.tick();
+      const k = btn.dataset.globeOpt;
+      setGlobeOption(globeState, k, !globeState.opts[k]);
+      syncGlobeHudButtons();
+      if (paused) renderOnce();
+    });
+  });
+  document.querySelectorAll("button[data-globe-preset]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!globeState) return;
+      audio.tick();
+      applyGlobeOpticsPreset(globeState, btn.dataset.globePreset);
+      syncGlobeHudButtons();
+      if (paused) renderOnce();
+    });
+  });
+  document.querySelectorAll("button[data-globe-jump]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!globeState) return;
+      const parts = (btn.dataset.globeJump || "").split(",");
+      if (parts.length < 6) return;
+      audio.tick(); audio.sonar(0);
+      stopGlobeTour(globeState);
+      const lat = Number(parts[0]), lon = Number(parts[1]), z = Number(parts[2]), tilt = Number(parts[3]);
+      flyGlobeToLatLon(globeState, lat, lon, z, tilt);
+      showGlobeProbe(lat, lon, { name: parts[4], nameEn: parts[5] });
+      if (innerWidth <= 768) toggleOpticsPanel(false);
+      syncGlobeHudButtons();
+      if (paused) renderOnce();
+    });
+  });
+  document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement && globeFullscreen) {
+      toggleGlobeFullscreen(false, true);
+    }
   });
   refreshChrome();
 }
@@ -1385,7 +1556,7 @@ function poke(clientX, clientY, power = 1) {
   spawnBurst(sparkFx.pool, [hitPoint.x, hitPoint.y, hitPoint.z], 68, Math.random, { shell: "peony" });
   spawnFlash(hitPoint, t.accent, 3.0);
   if (active === "lantern" || active === "dragonboat" || active === "midautumn") { spawnRipple(hitPoint, active === "midautumn" ? 0xffe6b0 : 0xbfe6e0); if (waterSystem && active === "dragonboat") waterSystem.bounce = 1; }
-  if (active === "gears" && gearsState) { gearsState.boost = 1; audio.gearClick(); bump("gearBoosts"); }
+  if (active === "mayday" && gearsState) { gearsState.boost = 1; audio.gearClick(); bump("gearBoosts"); }
   if (active === "national") flagBoost = 1;
 }
 
@@ -1497,7 +1668,7 @@ function onPointerUp(e) {
 
 function onDoubleClick(e) {
   if (active !== "globe" || !globeState) return;
-  if (e.target?.closest?.(".voice-panel, .work-card, .globe-probe, .stage-bar, .theme-dock, .topbar, .globe-city-label, .globe-minor-city, .work-star-label")) return;
+  if (e.target?.closest?.(".voice-panel, .work-card, .globe-probe, .globe-optics-panel, .globe-exit-fs, .stage-bar, .theme-dock, .topbar, .globe-city-label, .globe-minor-city, .work-star-label")) return;
   const surf = raycastEarthLatLon(e.clientX, e.clientY);
   if (!surf) return;
   audio.unlock(); audio.sonar(0);
@@ -1528,17 +1699,23 @@ function resetOrbit() {
 function clearScene() {
   clearFinale();
   hideGlobeProbe();
+  if (opticsPanelOpen) toggleOpticsPanel(false);
+  if (globeFullscreen) toggleGlobeFullscreen(false);
   document.body.classList.remove("globe-deep-zoom");
   const disposeObj = grp => { if (!grp) return; scene.remove(grp); grp.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.dispose()); }); };
   disposeObj(root); disposeObj(fxLayer);
   if (fireworksTexture) { fireworksTexture.dispose(); fireworksTexture = null; }
   root = new THREE.Group(); scene.add(root); fxLayer = new THREE.Group(); scene.add(fxLayer);
   targets.length = 0; driftTargets.length = 0; spinTargets.length = 0; fallingLeaves.length = 0; pickables.length = 0; workNodes.length = 0; workPickables.length = 0; ripples.length = 0; flashes.length = 0;
+  if (diorama?.textures) diorama.textures.forEach(tx => { try { tx.dispose(); } catch {} });
   particles = null; particleVel = null; sparkFx = null; fireworksSystem = null; trailFx = null; waterSystem = null; flagSystem = null; treeState = null; gearsState = null; worksCore = null; worksPivot = null; treeAnchor = null; leafBurst = null; starField = null; sky = null; diorama = null;
-  if (globeState?.textures) Object.values(globeState.textures).forEach(tx => { try { tx.dispose(); } catch {} });
+  if (globeState?.textures) Object.values(globeState.textures).forEach(tx => { try { tx?.dispose?.(); } catch {} });
   globeState = null; beamGroup = null; sheenMesh = null; shocks.length = 0; burstLights.length = 0; wind.x = 0; wind.z = 0;
   hoveredWork = null; flagBoost = 0; giftPickables.length = 0; giftPops.length = 0; hideCharge();
-  delete document.body.dataset.activeWork; delete document.body.dataset.burstPower; setTooltip(null); closeWorkCard();
+  for (const k of ["activeWork", "burstPower", "globeMarkers", "globeTicks", "globeZoom", "globeLayer", "globeLighting", "globeLights", "globeClouds", "globeAtmo", "globeOrbits", "globeLabels", "globeBorders", "globeDetailRenders", "globeFullscreen", "fireworkBursts", "waterTicks", "flagTicks", "gearTicks", "mapleLeafTicks", "driftTicks"]) {
+    delete document.body.dataset[k];
+  }
+  setTooltip(null); closeWorkCard();
 }
 
 function setScene(id) {
@@ -1564,7 +1741,7 @@ function setScene(id) {
   if (t.kind === "fireworks" || t.kind === "spring" || t.kind === "flag") initFireworks();
   diorama = createDiorama(root, t);
   makeParticles(t, t.kind === "christmas" ? "snow" : t.kind === "spring" ? "petal" : t.kind === "fireworks" ? "fireworks" : t.kind === "boat" ? "spray" : t.kind === "lantern" ? "petal" : "dust");
-  document.querySelectorAll("[data-globe-layer]").forEach(x => x.classList.toggle("active", x.dataset.globeLayer === "daynight"));
+  document.querySelectorAll("button[data-globe-layer]").forEach(x => x.classList.toggle("active", x.dataset.globeLayer === "daynight"));
   rebuildOverlayLabels(); updateCopy(t);
   document.body.dataset.theme = id;
   document.querySelectorAll(".theme-button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.theme === id)));
@@ -1722,7 +1899,7 @@ function animate() {
   updateSparkFx(dt, time); updateDiorama(diorama, dt, time, wind);
   updateWorldAnimations(dt, time); updateDynamicPools(dt, time); updateChargeUi();
   const wasTouring = !!(globeState && globeState.tour.active);
-  updateGlobeWorld(globeState, dt, time, hoveredWork, orbit.dragging);
+  updateGlobeWorld(globeState, dt, time, hoveredWork, orbit.dragging, globeFullscreen);
   if (wasTouring && globeState && !globeState.tour.active) syncGlobeHudButtons();
   positionCamera();
 
@@ -1743,7 +1920,9 @@ function animate() {
 function resize() {
   if (!renderer) return;
   const w = innerWidth, h = innerHeight;
-  renderer.setSize(w, h, false); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, w < 700 ? 1.35 : 1.75));
+  const glCtx = renderer.getContext?.();
+  const isSw = glCtx && /swiftshader|llvmpipe|software/i.test(String(glCtx.getParameter(glCtx.RENDERER) || ""));
+  renderer.setSize(w, h, false); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, isSw ? 1 : 2));
   camera.aspect = w / h; camera.updateProjectionMatrix();
   const nextBase = baseDistForViewport(), ratio = orbit.tDist / orbit.baseDist;
   orbit.baseDist = nextBase; orbit.tDist = clamp(nextBase * ratio, nextBase * 0.5, nextBase * 1.65); orbit.dist = orbit.tDist;
@@ -1777,7 +1956,13 @@ function exposeDebugApi() {
         globeTilt: globeState ? globeState.camTilt : null,
         globeSurfaceAlt: globeState ? +(camera.position.distanceTo(globeState.center) - globeState.R).toFixed(3) : null,
         globeSolar: globeState ? globeState.solarTimelapse : false,
+        globeSolarOffset: globeState ? globeState.solarOffsetHours : 0,
+        globeSunDir: globeState?.earthMat?.uniforms?.uSunDir ? globeState.earthMat.uniforms.uSunDir.value.toArray().map(n => +n.toFixed(4)) : null,
         globeTour: globeState ? globeState.tour.active : false,
+        globeFullscreen,
+        globeOptics: globeState ? getGlobeOptions(globeState) : null,
+        globeDetailRenders: globeState ? globeState.detailState.renders : 0,
+        globeDetailAlpha: globeState?.earthMat?.uniforms?.uDetailAlpha ? +globeState.earthMat.uniforms.uDetailAlpha.value.toFixed(2) : 0,
         globeProbe: activeProbe,
         works: workNodes.map(n => n.id),
         globe: !!globeState,
@@ -1791,6 +1976,9 @@ function exposeDebugApi() {
     setGlobeZoom(z) { return globeState ? setGlobeZoom(globeState, z) : null; },
     flyTo(lat, lon, z, tilt = null) { return globeState ? flyGlobeToLatLon(globeState, lat, lon, z, tilt) : false; },
     probe(lat, lon) { if (!globeState) return false; showGlobeProbe(lat, lon); return true; },
+    setGlobeOption(k, v) { if (!globeState) return null; const r = setGlobeOption(globeState, k, v); syncGlobeHudButtons(); return r; },
+    applyGlobePreset(id) { if (!globeState) return null; const r = applyGlobeOpticsPreset(globeState, id); syncGlobeHudButtons(); return r; },
+    setGlobeFullscreen(on) { toggleGlobeFullscreen(!!on); return globeFullscreen; },
     sound() { return audio.state(); },
     voice() { return voice ? voice.getState() : null; },
     finale() { triggerGrandFinale(); }
@@ -1823,12 +2011,14 @@ function boot() {
     let savedLang = null; try { savedLang = localStorage.getItem("hm-experience-lang"); } catch {}
     lang = params.get("lang") === "en" || params.get("lang") === "zh" ? params.get("lang") : (savedLang === "en" || savedLang === "zh" ? savedLang : "zh");
 
-    renderer = new THREE.WebGLRenderer({ canvas: $("world"), antialias: innerWidth > 700, alpha: false, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.5 : 2));
+    renderer = new THREE.WebGLRenderer({ canvas: $("world"), antialias: true, alpha: false, powerPreference: "high-performance" });
+    const bootGl = renderer.getContext?.();
+    const bootSw = bootGl && /swiftshader|llvmpipe|software/i.test(String(bootGl.getParameter(bootGl.RENDERER) || ""));
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, bootSw ? 1 : 2));
     renderer.setSize(innerWidth, innerHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.28;
+    renderer.toneMappingExposure = 1.18;
 
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(43, innerWidth / innerHeight, 0.05, 140);
@@ -1865,7 +2055,7 @@ function boot() {
     addEventListener("pointercancel", onPointerUp);
     $("experience")?.addEventListener("dblclick", onDoubleClick);
     $("experience")?.addEventListener("wheel", e => {
-      if (e.target?.closest?.(".voice-panel, .work-card, .globe-probe")) return;
+      if (e.target?.closest?.(".voice-panel, .work-card, .globe-probe, .globe-optics-panel")) return;
       e.preventDefault();
       if (active === "globe" && globeState) {
         if (globeState.tour.active) { stopGlobeTour(globeState); syncGlobeHudButtons(); }
@@ -1884,6 +2074,8 @@ function boot() {
       if (e.key === "Escape") {
         if (!$("work-card-backdrop").hidden) closeWorkCard();
         else if (voicePanelOpen) toggleVoicePanel(false);
+        else if (opticsPanelOpen) toggleOpticsPanel(false);
+        else if (globeFullscreen) toggleGlobeFullscreen(false);
         else if (activeProbe) hideGlobeProbe();
         return;
       }
@@ -1915,6 +2107,11 @@ function boot() {
           if (paused) renderOnce();
           return;
         }
+        if (k === "f") {
+          e.preventDefault();
+          audio.tick(); toggleGlobeFullscreen();
+          return;
+        }
         if (k === "r") {
           e.preventDefault();
           audio.tick(); resetOrbit();
@@ -1941,8 +2138,8 @@ function boot() {
     });
   } catch (error) {
     console.error("3D scene failed:", error);
-    $("fallback").hidden = false; $("world").hidden = true; if ($("boot")) $("boot").hidden = true;
-    refreshChrome(); $("scene-status").textContent = L().bootFail; document.body.dataset.sceneReady = "fallback";
+    if ($("fallback")) $("fallback").hidden = false; if ($("world")) $("world").hidden = true; if ($("boot")) $("boot").hidden = true;
+    refreshChrome(); if ($("scene-status")) $("scene-status").textContent = L().bootFail; document.body.dataset.sceneReady = "fallback";
   }
 }
 
