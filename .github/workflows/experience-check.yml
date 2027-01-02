@@ -5,6 +5,7 @@ on:
       - "experience/**"
       - "README.md"
       - "scripts/experience.test.mjs"
+      - "scripts/globe.test.mjs"
       - "scripts/live-metrics.test.mjs"
       - "scripts/fireworks.test.mjs"
       - "scripts/voice.test.mjs"
@@ -19,6 +20,7 @@ on:
       - "experience/**"
       - "README.md"
       - "scripts/experience.test.mjs"
+      - "scripts/globe.test.mjs"
       - "scripts/fireworks.test.mjs"
       - "scripts/voice.test.mjs"
       - "scripts/profile-stats.test.mjs"
@@ -40,10 +42,15 @@ jobs:
         with:
           node-version: 22
       - name: Run experience contract tests
-        run: node --test scripts/experience.test.mjs scripts/fireworks.test.mjs scripts/holiday-theme.test.mjs scripts/contribution-city.test.mjs scripts/sync-profile.test.mjs scripts/capture-audit.test.mjs scripts/live-metrics.test.mjs scripts/voice.test.mjs scripts/profile-stats.test.mjs scripts/star-map.test.mjs scripts/stage-cards.test.mjs
+        run: node --test scripts/experience.test.mjs scripts/globe.test.mjs scripts/fireworks.test.mjs scripts/calendar.test.mjs scripts/holiday-theme.test.mjs scripts/contribution-city.test.mjs scripts/sync-profile.test.mjs scripts/capture-audit.test.mjs scripts/live-metrics.test.mjs scripts/voice.test.mjs scripts/profile-stats.test.mjs scripts/star-map.test.mjs scripts/stage-cards.test.mjs
       - name: Validate HTML and JavaScript syntax
         run: |
           node --check experience/scene.js
+          node --check experience/calendar.mjs
+          node --check experience/globe-world.mjs
+          node --check experience/dioramas.mjs
+          node --check experience/seasonal-builders.mjs
+          node --check experience/audio.mjs
           node --check experience/fireworks-core.mjs
           node --check experience/voice.mjs
           node --check experience/briefing-data.mjs

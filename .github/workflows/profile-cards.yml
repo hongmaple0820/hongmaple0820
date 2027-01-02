@@ -41,7 +41,7 @@ jobs:
           node scripts/stage-cards.mjs
       - name: Commit cards only when changed
         run: |
-          files="assets/stats-profile.svg assets/stats-languages.svg assets/star-map.svg assets/stage-globe.svg assets/stage-voice.svg"
+          files="assets/stats-profile.svg assets/stats-languages.svg assets/activity-graph.svg assets/contribution-snake.svg assets/star-map.svg assets/stage-globe.svg assets/stage-voice.svg"
           if git diff --quiet -- $files; then
             echo "Profile cards are already current."
             exit 0
