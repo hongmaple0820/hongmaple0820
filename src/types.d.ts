@@ -194,3 +194,53 @@ declare module "@/engines/star-map-world.mjs" {
   export function updateStarMapWorld(sm: StarMapState | null, dt: number, time: number, hoveredWork: string | null, dragging: boolean): void;
   export function disposeStarMapWorld(sm: StarMapState | null): void;
 }
+
+declare module "@/engines/briefing-data.mjs" {
+  export interface BriefingChapter {
+    id: string;
+    no: string;
+    label: string;
+    labelEn: string;
+    sub: string;
+    subEn: string;
+    icon: string;
+    text: string;
+    textEn: string;
+  }
+  export const BRIEFING_CHAPTERS: BriefingChapter[];
+  export const ALL_CHAPTER_ID: string;
+  export function matchProjectCue(sentence: string): { workId: string; label: string } | null;
+}
+
+declare module "@/engines/voice.mjs" {
+  export interface VoiceGuideState {
+    supported: boolean;
+    status: "idle" | "playing" | "paused" | "error";
+    chapterId: string;
+    chapterLabel: string;
+    index: number;
+    total: number;
+    text: string;
+    rate: number;
+    voiceName: string;
+    voiceLabel: string;
+    activeMode: string;
+    cue: { workId: string; label: string } | null;
+    error: string;
+  }
+  export interface VoiceGuideHandle {
+    play(chapterId?: string): boolean;
+    pause(): boolean;
+    resume(): boolean;
+    stop(): boolean;
+    next(): boolean;
+    prev(): boolean;
+    setRate(rate: number): number;
+    getState(): VoiceGuideState;
+  }
+  export function createVoiceGuide(opts: {
+    getLang?: () => "zh" | "en";
+    onState?: (s: VoiceGuideState) => void;
+    onCue?: (cue: { workId: string; label: string }) => void;
+  }): VoiceGuideHandle;
+}

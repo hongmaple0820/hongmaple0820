@@ -1,6 +1,6 @@
 import { mkdir, writeFile, readFile, rm, stat, copyFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import { execFile } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { promisify } from "node:util";
 import { resolve } from "node:path";
 import { BRIEFING_CHAPTERS, scriptOf } from "../src/engines/briefing-data.mjs";
@@ -9,12 +9,24 @@ import { splitSpeechChunks } from "../src/engines/voice.mjs";
 const execFileAsync = promisify(execFile);
 const outDir = resolve("public/audio");
 const tmpDir = resolve("artifacts/_tts_tmp");
-const FFMPEG_BIN = [
-  "C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WinGet\\Links\\ffmpeg.exe",
+const FFMPEG_CANDIDATES = [
+  process.env.FFMPEG_BIN,
   "C:\\Users\\Administrator\\.workbuddy\\bin\\ffmpeg.exe",
+  "C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WinGet\\Links\\ffmpeg.exe",
   "ffmpeg.exe",
   "ffmpeg"
-].find(p => p.includes("\\") ? existsSync(p) : true);
+].filter(Boolean);
+
+const FFMPEG_BIN = FFMPEG_CANDIDATES.find(p => {
+  if (p.includes("\\") && !existsSync(p)) return false;
+  try {
+    execFileSync(p, ["-version"], { stdio: "ignore", windowsHide: true, timeout: 5000 });
+    return true;
+  } catch {
+    return false;
+  }
+}) || "ffmpeg";
+console.log(`Using ffmpeg: ${FFMPEG_BIN}`);
 
 await mkdir(outDir, { recursive: true });
 await mkdir(tmpDir, { recursive: true });
@@ -135,7 +147,7 @@ for (const lang of ["zh", "en"]) {
     const chunks = splitSpeechChunks(text, lang === "zh" ? 40 : 95);
     const cues = mapChunksToTimeline(chunks, duration);
     manifest.tracks[lang][ch.id] = {
-      src: `./audio/${id}.mp3`,
+      src: `/audio/${id}.mp3`,
       bytes: info.size,
       duration,
       voice: VOICES[lang].voice,

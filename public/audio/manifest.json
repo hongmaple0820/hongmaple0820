@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T08:48:55.238Z",
+  "generatedAt": "2027-01-02T12:26:25.334Z",
   "voices": {
     "zh": {
       "voice": "zh-CN-XiaoxiaoNeural",
@@ -15,119 +15,119 @@
   "tracks": {
     "zh": {
       "summary2026": {
-        "src": "./audio/zh-summary2026.mp3",
-        "bytes": 567309,
-        "duration": 94.51,
+        "src": "/audio/zh-summary2026.mp3",
+        "bytes": 574941,
+        "duration": 95.78,
         "voice": "zh-CN-XiaoxiaoNeural",
         "voiceLabel": "晓晓 · 神经网络电台女声",
-        "vttCount": 11,
+        "vttCount": 0,
         "cues": [
           {
             "text": "欢迎来到鸿枫的数字世界。现在由我为你播报第一篇章：2026 年度总结。",
             "start": 0,
-            "end": 6.45
+            "end": 6.48
           },
           {
             "text": "2026 年，是我把时间真正交还给创造的一年。",
-            "start": 6.45,
-            "end": 10.81
+            "start": 6.48,
+            "end": 10.86
           },
           {
             "text": "这一年，我没有急着追逐喧闹的概念，而是把一个个想做的东西，老老实实做成可以打开、",
-            "start": 10.81,
-            "end": 17.96
+            "start": 10.86,
+            "end": 18.04
           },
           {
             "text": "可以点击、可以天天使用的作品。",
-            "start": 17.96,
-            "end": 21.1
+            "start": 18.04,
+            "end": 21.19
           },
           {
             "text": "在开源工具这条线上，我陆续推出了 SCALE Engine 工程治理引擎、",
-            "start": 21.1,
-            "end": 27.2
+            "start": 21.19,
+            "end": 27.32
           },
           {
             "text": "Memloom 纯文件记忆操作系统、MapleOS 本地优先工作站、",
-            "start": 27.2,
-            "end": 32.96
+            "start": 27.32,
+            "end": 33.09
           },
           {
             "text": "Maple Skills 零依赖技能库，",
-            "start": 32.96,
-            "end": 36.27
+            "start": 33.09,
+            "end": 36.42
           },
           {
             "text": "还有 Magpie 和 DSH 两个插件合集。",
-            "start": 36.27,
-            "end": 40.11
+            "start": 36.42,
+            "end": 40.27
           },
           {
             "text": "它们都在回答同一个问题：当 AI 写代码越来越快，怎样让每一次交付都更可靠、",
-            "start": 40.11,
-            "end": 46.56
+            "start": 40.27,
+            "end": 46.75
           },
           {
             "text": "可审计、可复用。",
-            "start": 46.56,
-            "end": 48.48
+            "start": 46.75,
+            "end": 48.68
           },
           {
             "text": "过去一年，在 GitHub 上留下了超过一千八百三十次真实提交、",
-            "start": 48.48,
-            "end": 53.88
+            "start": 48.68,
+            "end": 54.11
           },
           {
             "text": "二十多个公开仓库、两百八十多颗 Star。",
-            "start": 53.88,
-            "end": 57.89
+            "start": 54.11,
+            "end": 58.13
           },
           {
             "text": "数字不算宏大，却足够诚实。与此同时，我也做了一批离生活更近的产品。",
-            "start": 57.89,
-            "end": 64.17
+            "start": 58.13,
+            "end": 64.44
           },
           {
             "text": "MapleSky 把三百六十度实景物理气象装进屏幕；",
-            "start": 64.17,
-            "end": 68.7
+            "start": 64.44,
+            "end": 68.99
           },
           {
             "text": "2027 拼假计算器帮大家把年假算出最优解；",
-            "start": 68.7,
-            "end": 72.54
+            "start": 68.99,
+            "end": 72.84
           },
           {
             "text": "还有 ChessVerse 弈界、AI Game Vault、",
-            "start": 72.54,
-            "end": 77.42
+            "start": 72.84,
+            "end": 77.74
           },
           {
             "text": "Beacon of Ash、MapleStrike，",
-            "start": 77.42,
-            "end": 81.78
+            "start": 77.74,
+            "end": 82.12
           },
           {
-            "text": "以及你此刻所在的这座四季 3D 数字世界。",
-            "start": 81.78,
-            "end": 85.62
+            "text": "以及你此刻所在的鸿枫个人数字工作室与 4K 地球仪。",
+            "start": 82.12,
+            "end": 86.85
           },
           {
             "text": "回头看，2026 留给我的不只是代码仓库，而是一种踏实的确认：认真做过的事，",
-            "start": 85.62,
-            "end": 92.24
+            "start": 86.85,
+            "end": 93.5
           },
           {
             "text": "真的会在光里留下来。",
-            "start": 92.24,
-            "end": 94.51
+            "start": 93.5,
+            "end": 95.78
           }
         ]
       },
       "outlook2027": {
-        "src": "./audio/zh-outlook2027.mp3",
-        "bytes": 445197,
-        "duration": 74.16,
+        "src": "/audio/zh-outlook2027.mp3",
+        "bytes": 447501,
+        "duration": 74.54,
         "voice": "zh-CN-XiaoxiaoNeural",
         "voiceLabel": "晓晓 · 神经网络电台女声",
         "vttCount": 12,
@@ -135,77 +135,77 @@
           {
             "text": "现在是第二篇章：2027 年展望。",
             "start": 0,
-            "end": 3.57
+            "end": 3.59
           },
           {
             "text": "站在新年的起点上，我想把三个方向做得更深、更透。",
-            "start": 3.57,
-            "end": 8.64
+            "start": 3.59,
+            "end": 8.68
           },
           {
             "text": "第一，让 AI Agent 真正走向工程级可靠。",
-            "start": 8.64,
-            "end": 13.14
+            "start": 8.68,
+            "end": 13.21
           },
           {
             "text": "SCALE Engine 会继续强化物理门禁与工作流状态机；",
-            "start": 13.14,
-            "end": 18.59
+            "start": 13.21,
+            "end": 18.68
           },
           {
             "text": "Memloom 会让跨 Agent 的长期记忆更自然、更抗衰减；",
-            "start": 18.59,
-            "end": 24.22
+            "start": 18.68,
+            "end": 24.34
           },
           {
             "text": "MapleOS 会成长为更完整的本地跨端工作站。",
-            "start": 24.22,
-            "end": 29.1
+            "start": 24.34,
+            "end": 29.25
           },
           {
             "text": "我希望 AI 不只是擅长回答问题，而是能稳稳地把工程交付到终点。",
-            "start": 29.1,
-            "end": 35.3
+            "start": 29.25,
+            "end": 35.48
           },
           {
             "text": "第二，让每一次交互都更有温度、更有灵魂。",
-            "start": 35.3,
-            "end": 39.61
+            "start": 35.48,
+            "end": 39.82
           },
           {
-            "text": "就像你此刻听到的语音导览、能自由旋转三百六十度的昼夜地球仪、",
-            "start": 39.61,
-            "end": 45.43
+            "text": "就像你此刻听到的语音导览、能自由旋转三百六十度的昼夜地球仪、十四星双环作品星图，",
+            "start": 39.82,
+            "end": 47.55
           },
           {
-            "text": "带拖尾和冲击波的多弹型烟花，以及更温润自然的声景。",
-            "start": 45.43,
-            "end": 50.69
+            "text": "以及克制流畅的阅读与电台体验。",
+            "start": 47.55,
+            "end": 50.95
           },
           {
             "text": "技术最终要落到人的感受上。第三，坚持开源与坦诚分享。",
-            "start": 50.69,
-            "end": 56.14
+            "start": 50.95,
+            "end": 56.42
           },
           {
             "text": "把踩过的坑、跑通的架构、验证过的技能与提示词都毫无保留地整理出来，",
-            "start": 56.14,
-            "end": 62.52
+            "start": 56.42,
+            "end": 62.84
           },
           {
             "text": "和更多独立开发者一起，把好用的东西留下来。",
-            "start": 62.52,
-            "end": 67.03
+            "start": 62.84,
+            "end": 67.37
           },
           {
             "text": "2027 年，不求一下子走很远，只希望每一步都算数。下一章，从今天起笔。",
-            "start": 67.03,
-            "end": 74.16
+            "start": 67.37,
+            "end": 74.54
           }
         ]
       },
       "projects": {
-        "src": "./audio/zh-projects.mp3",
+        "src": "/audio/zh-projects.mp3",
         "bytes": 874605,
         "duration": 145.73,
         "voice": "zh-CN-XiaoxiaoNeural",
@@ -372,9 +372,9 @@
     },
     "en": {
       "summary2026": {
-        "src": "./audio/en-summary2026.mp3",
-        "bytes": 504093,
-        "duration": 83.98,
+        "src": "/audio/en-summary2026.mp3",
+        "bytes": 512445,
+        "duration": 85.37,
         "voice": "en-US-AriaNeural",
         "voiceLabel": "Aria · Neural Broadcast",
         "vttCount": 11,
@@ -382,89 +382,89 @@
           {
             "text": "Welcome to the HongMaple digital world. Here is chapter one:",
             "start": 0,
-            "end": 4.73
+            "end": 4.71
           },
           {
             "text": "2026 in review. 2026 was the year I gave my time back to building. Instead of chasing noisy buz",
-            "start": 4.73,
-            "end": 11.83
+            "start": 4.71,
+            "end": 11.77
           },
           {
             "text": "zwords,",
-            "start": 11.83,
-            "end": 12.56
+            "start": 11.77,
+            "end": 12.49
           },
           {
             "text": "I turned ideas one by one into products you can actually open,",
-            "start": 12.56,
-            "end": 17.29
+            "start": 12.49,
+            "end": 17.2
           },
           {
             "text": "click and rely on every day. On the open-source core side,",
-            "start": 17.29,
-            "end": 21.75
+            "start": 17.2,
+            "end": 21.64
           },
           {
             "text": "I shipped SCALE Engine for AI coding governance,Memloom as a zero-SQLite memory OS,",
-            "start": 21.75,
-            "end": 28.3
+            "start": 21.64,
+            "end": 28.15
           },
           {
             "text": "MapleOS as a local-first workstation,Maple Skills as a zero-dependency skill library,",
-            "start": 28.3,
-            "end": 35.21
+            "start": 28.15,
+            "end": 35.04
           },
           {
             "text": "plus the Magpie and DSH plugin packs. All of them answer the same question:",
-            "start": 35.21,
-            "end": 40.94
+            "start": 35.04,
+            "end": 40.74
           },
           {
             "text": "as AI writes code faster,how do we keep every delivery reliable,auditable and reusable?",
-            "start": 40.94,
-            "end": 48.04
+            "start": 40.74,
+            "end": 47.8
           },
           {
             "text": "Across 2026,that turned into over 1,830 real GitHub contributions,",
-            "start": 48.04,
-            "end": 53.41
+            "start": 47.8,
+            "end": 53.14
           },
           {
             "text": "30 public repositories and 289 stars. Not huge numbers,",
-            "start": 53.41,
-            "end": 57.78
+            "start": 53.14,
+            "end": 57.49
           },
           {
             "text": "but honest ones. Closer to everyday life,I built MapleSky,a 360-degree physics weather engine,",
-            "start": 57.78,
-            "end": 65.33
+            "start": 57.49,
+            "end": 65
           },
           {
             "text": "the 2027 Holiday Planner,ChessVerse,AI Game Vault,Beacon of Ash,MapleStrike,",
-            "start": 65.33,
-            "end": 71.7
+            "start": 65,
+            "end": 71.34
           },
           {
-            "text": "and this interactive seasonal 3D world. Looking back,",
-            "start": 71.7,
-            "end": 75.97
+            "text": "and this personal digital studio with its 4K interactive globe. Looking back,",
+            "start": 71.34,
+            "end": 77.4
           },
           {
             "text": "2026 gave me more than a list of repos. It left a quiet certainty:",
-            "start": 75.97,
-            "end": 80.89
+            "start": 77.4,
+            "end": 82.29
           },
           {
             "text": "work done with care really does stay.",
-            "start": 80.89,
-            "end": 83.98
+            "start": 82.29,
+            "end": 85.37
           }
         ]
       },
       "outlook2027": {
-        "src": "./audio/en-outlook2027.mp3",
-        "bytes": 383709,
-        "duration": 63.91,
+        "src": "/audio/en-outlook2027.mp3",
+        "bytes": 384285,
+        "duration": 64.01,
         "voice": "en-US-AriaNeural",
         "voiceLabel": "Aria · Neural Broadcast",
         "vttCount": 12,
@@ -472,77 +472,77 @@
           {
             "text": "Now chapter two:the 2027 outlook. At the start of a new year,",
             "start": 0,
-            "end": 4.24
+            "end": 4.28
           },
           {
             "text": "I want to go deeper in three directions. First,",
-            "start": 4.24,
-            "end": 7.56
+            "start": 4.28,
+            "end": 7.63
           },
           {
             "text": "engineering-grade reliability for AI agents. SCALE Engine will keep sharpening its physical gat",
-            "start": 7.56,
-            "end": 14.54
+            "start": 7.63,
+            "end": 14.68
           },
           {
             "text": "es and workflow state machines,",
-            "start": 14.54,
-            "end": 16.87
+            "start": 14.68,
+            "end": 17.03
           },
           {
             "text": "Memloom will make cross-agent memory more natural,",
-            "start": 16.87,
-            "end": 20.61
+            "start": 17.03,
+            "end": 20.81
           },
           {
             "text": "and MapleOS will grow into a fuller local workstation. I want intelligence that does not merely",
-            "start": 20.61,
-            "end": 27.34
+            "start": 20.81,
+            "end": 27.6
           },
           {
             "text": " answer,",
-            "start": 27.34,
-            "end": 28.01
+            "start": 27.6,
+            "end": 28.27
           },
           {
             "text": "but ships reliably. Second,",
-            "start": 28.01,
-            "end": 30.09
+            "start": 28.27,
+            "end": 30.37
           },
           {
             "text": "warmer and more soulful interaction. Just like the voice guide you are hearing,",
-            "start": 30.09,
-            "end": 35.74
+            "start": 30.37,
+            "end": 36.07
           },
           {
-            "text": "the 360-degree day-and-night globe,layered fireworks with trailing embers,",
-            "start": 35.74,
-            "end": 41.39
+            "text": "the 360-degree day-and-night globe,the 14-star works constellation,",
+            "start": 36.07,
+            "end": 41.28
           },
           {
-            "text": "and calmer spatial soundscapes. Technology should always land on human feeling. Third,",
-            "start": 41.39,
-            "end": 47.7
+            "text": "and a calm radio and reading flow. Technology should always land on human feeling. Third,",
+            "start": 41.28,
+            "end": 47.65
           },
           {
             "text": "open source and honest sharing. Publishing real lessons,",
-            "start": 47.7,
-            "end": 51.86
+            "start": 47.65,
+            "end": 51.85
           },
           {
             "text": "verified skills and working tools so more builders can create together. In 2027,",
-            "start": 51.86,
-            "end": 57.59
+            "start": 51.85,
+            "end": 57.63
           },
           {
             "text": "the goal is not a giant leap,only that every step counts. The next chapter begins today.",
-            "start": 57.59,
-            "end": 63.91
+            "start": 57.63,
+            "end": 64.01
           }
         ]
       },
       "projects": {
-        "src": "./audio/en-projects.mp3",
+        "src": "/audio/en-projects.mp3",
         "bytes": 680349,
         "duration": 113.35,
         "voice": "en-US-AriaNeural",

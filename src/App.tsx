@@ -4,13 +4,14 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CommandPalette } from "@/components/CommandPalette";
 import { WorkDetailDrawer } from "@/components/WorkDetailDrawer";
+import { AudioDock } from "@/components/AudioDock";
 import { HomePage } from "@/pages/HomePage";
 import { WorksPage } from "@/pages/WorksPage";
 import { BlogPage } from "@/pages/BlogPage";
 import { PostPage } from "@/pages/PostPage";
 import { MomentsPage } from "@/pages/MomentsPage";
 import { GuestbookPage } from "@/pages/GuestbookPage";
-import { RoadmapPage } from "@/pages/RoadmapPage";
+import { StatsPage } from "@/pages/StatsPage";
 
 function StudioRouter() {
   const { route, postSlug } = useStudio();
@@ -24,9 +25,10 @@ function StudioRouter() {
         {route === "/blog" && (postSlug ? <PostPage slug={postSlug} /> : <BlogPage />)}
         {route === "/moments" && <MomentsPage />}
         {route === "/guestbook" && <GuestbookPage />}
-        {route === "/stats" && <RoadmapPage section="stats" />}
+        {route === "/stats" && <StatsPage />}
       </main>
       <Footer />
+      <AudioDock />
       <CommandPalette />
       <WorkDetailDrawer />
     </div>

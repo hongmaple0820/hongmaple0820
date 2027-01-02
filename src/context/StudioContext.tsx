@@ -1,6 +1,8 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { ALL_WORKS, type WorkItem } from "@/data/works-data.mjs";
 import { getSeasonalAtmosphere, type SeasonalAtmosphere } from "@/engines/calendar.mjs";
+import { GLOBE_CITIES } from "@/engines/globe-world.mjs";
+import { StudioAudioBus, type AudioBusSnapshot } from "@/engines/audio-bus";
 import { COPY, type Lang, type RoutePath, type Theme } from "@/data/i18n";
 
 const VALID_ROUTES = new Set<RoutePath>(["/", "/works", "/blog", "/moments", "/guestbook", "/stats"]);
@@ -63,6 +65,12 @@ interface StudioContextValue {
   globeFocus: GlobeFocusRequest | null;
   requestGlobeFocus: (req: Omit<GlobeFocusRequest, "nonce">) => void;
   atmosphere: SeasonalAtmosphere;
+  audioBus: StudioAudioBus;
+  audioState: AudioBusSnapshot;
+  audioDockOpen: boolean;
+  setAudioDockOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  audioDockTab: "music" | "voice";
+  setAudioDockTab: React.Dispatch<React.SetStateAction<"music" | "voice">>;
 }
 
 const StudioContext = createContext<StudioContextValue | null>(null);
@@ -97,6 +105,37 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   const [selectedWorkId, setSelectedWorkId] = useState<string | null>(null);
   const [globeFullscreen, setGlobeFullscreen] = useState(false);
   const [globeFocus, setGlobeFocus] = useState<GlobeFocusRequest | null>(null);
+  const [audioDockOpen, setAudioDockOpen] = useState(false);
+  const [audioDockTab, setAudioDockTab] = useState<"music" | "voice">("music");
+
+  const langRef = useRef<Lang>(lang);
+  langRef.current = lang;
+  const routeRef = useRef<RoutePath>(route);
+  routeRef.current = route;
+
+  const audioBusRef = useRef<StudioAudioBus | null>(null);
+  if (!audioBusRef.current) {
+    audioBusRef.current = new StudioAudioBus({
+      getLang: () => langRef.current,
+      onProjectCue: workId => {
+        if (routeRef.current === "/") {
+          const city = GLOBE_CITIES.find(c => c.workId === workId);
+          if (city) {
+            setGlobeFocus({ lat: city.lat, lon: city.lon, zoom: 4.2, workId, nonce: Date.now() + Math.random() });
+          }
+        }
+      }
+    });
+  }
+  const audioBus = audioBusRef.current;
+  const [audioState, setAudioState] = useState<AudioBusSnapshot>(() => audioBus.getSnapshot());
+
+  useEffect(() => {
+    const unsub = audioBus.subscribe(() => setAudioState(audioBus.getSnapshot()));
+    return () => {
+      unsub();
+    };
+  }, [audioBus]);
 
   const atmosphere = useMemo(() => getSeasonalAtmosphere(new Date()), []);
 
@@ -143,11 +182,12 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         if (cmdOpen) setCmdOpen(false);
         else if (selectedWorkId) setSelectedWorkId(null);
         else if (globeFullscreen) setGlobeFullscreen(false);
+        else if (audioDockOpen) setAudioDockOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [cmdOpen, selectedWorkId, globeFullscreen]);
+  }, [cmdOpen, selectedWorkId, globeFullscreen, audioDockOpen]);
 
   const toggleTheme = useCallback(() => {
     setTheme(prev => (prev === "dark" ? "light" : "dark"));
@@ -228,7 +268,13 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     setGlobeFullscreen,
     globeFocus,
     requestGlobeFocus,
-    atmosphere
+    atmosphere,
+    audioBus,
+    audioState,
+    audioDockOpen,
+    setAudioDockOpen,
+    audioDockTab,
+    setAudioDockTab
   };
 
   return <StudioContext.Provider value={value}>{children}</StudioContext.Provider>;

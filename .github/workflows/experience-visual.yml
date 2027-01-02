@@ -42,6 +42,8 @@ jobs:
         run: node scripts/v8-smoke.mjs
       - name: Run Stage 2 dual-track blog, moments & Giscus smoke
         run: node scripts/stage2-smoke.mjs
+      - name: Run Stage 3 AudioBus & telemetry dashboard smoke
+        run: node scripts/stage3-smoke.mjs
       - name: Upload rendered evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -50,5 +52,6 @@ jobs:
           path: |
             artifacts/v8-stage1-smoke/
             artifacts/v8-stage2-smoke/
+            artifacts/v8-stage3-smoke/
           if-no-files-found: warn
           retention-days: 14

@@ -1,8 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BookOpen, Compass, ExternalLink, Feather, Globe, Languages, Layers, Moon, Radio, Search, Sparkles, Sun } from "lucide-react";
+import {
+  BookOpen,
+  Compass,
+  Disc3,
+  ExternalLink,
+  Feather,
+  Globe,
+  Languages,
+  Layers,
+  Mic,
+  Moon,
+  Radio,
+  Search,
+  Sparkles,
+  Sun
+} from "lucide-react";
 import { ALL_WORKS } from "@/data/works-data.mjs";
 import { MOMENTS, POSTS } from "@/data/content-types";
 import { NOW_LAB } from "@/data/now-data";
+import { ALL_CHAPTER_ID } from "@/engines/briefing-data.mjs";
 import { useStudio } from "@/context/StudioContext";
 import type { RoutePath } from "@/data/i18n";
 
@@ -28,7 +44,11 @@ export function CommandPalette() {
     navigate,
     openPost,
     openWorkById,
-    requestGlobeFocus
+    requestGlobeFocus,
+    audioBus,
+    audioState,
+    setAudioDockOpen,
+    setAudioDockTab
   } = useStudio();
   const [query, setQuery] = useState("");
   const [activeIdx, setActiveIdx] = useState(0);
@@ -45,6 +65,38 @@ export function CommandPalette() {
   const items = useMemo<CommandItem[]>(() => {
     const zh = lang === "zh";
     const actions: CommandItem[] = [
+      {
+        id: "act-music-toggle",
+        group: "actions",
+        label: audioState.playing
+          ? zh
+            ? "暂停网易云音乐"
+            : "Pause NetEase Radio"
+          : zh
+            ? "打开网易云点歌台 / 播放音乐"
+            : "Open NetEase Radio / Play Music",
+        sub: audioState.currentTrack?.name || "AUDIOBUS",
+        keywords: "music play pause netease radio 音乐 网易云 点歌 播放 暂停",
+        icon: <Disc3 size={15} />,
+        run: () => {
+          setAudioDockTab("music");
+          setAudioDockOpen(true);
+          audioBus.togglePlay();
+        }
+      },
+      {
+        id: "act-voice-guide",
+        group: "actions",
+        label: zh ? "播放神经语音导览（自动压低音乐）" : "Play Neural Voice Guide (Auto-ducks music)",
+        sub: "2026 — 2027",
+        keywords: "voice guide narration audio 语音 导览 播报",
+        icon: <Mic size={15} />,
+        run: () => {
+          setAudioDockTab("voice");
+          setAudioDockOpen(true);
+          audioBus.playVoice(ALL_CHAPTER_ID);
+        }
+      },
       {
         id: "act-theme",
         group: "actions",
@@ -113,7 +165,7 @@ export function CommandPalette() {
       { path: "/blog", label: t.nav.blog, kw: "blog posts markdown 博客 文章 rss" },
       { path: "/moments", label: t.nav.moments, kw: `moments notes 随笔 动态 ${MOMENTS.length}` },
       { path: "/guestbook", label: t.nav.guestbook, kw: "guestbook giscus 留言板" },
-      { path: "/stats", label: t.nav.stats, kw: "stats analytics umami github 数据 看板" }
+      { path: "/stats", label: t.nav.stats, kw: "stats analytics umami github 数据 看板 热力图" }
     ];
 
     const pages: CommandItem[] = pageEntries.map(p => ({
@@ -147,7 +199,22 @@ export function CommandPalette() {
     }));
 
     return [...actions, ...pages, ...posts, ...works];
-  }, [lang, theme, t, toggleTheme, toggleLang, navigate, openPost, openWorkById, requestGlobeFocus]);
+  }, [
+    lang,
+    theme,
+    t,
+    toggleTheme,
+    toggleLang,
+    navigate,
+    openPost,
+    openWorkById,
+    requestGlobeFocus,
+    audioBus,
+    audioState.playing,
+    audioState.currentTrack,
+    setAudioDockOpen,
+    setAudioDockTab
+  ]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

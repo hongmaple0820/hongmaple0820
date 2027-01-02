@@ -6,11 +6,12 @@
   "description": "HongMaple v8 — Editorial Studio personal site, dual-track Markdown blog, 4K 3D Globe & 14-Star Works Constellation",
   "scripts": {
     "content:build": "node scripts/build-content.mjs",
+    "telemetry:sync": "node scripts/sync-telemetry.mjs",
     "dev": "npm run content:build && vite",
     "build": "npm run content:build && tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "node --test scripts/calendar.test.mjs scripts/globe.test.mjs scripts/voice.test.mjs scripts/v8-stage1.test.mjs scripts/content.test.mjs scripts/sync-profile.test.mjs scripts/live-metrics.test.mjs scripts/profile-stats.test.mjs scripts/star-map.test.mjs scripts/stage-cards.test.mjs scripts/contribution-city.test.mjs scripts/capture-audit.test.mjs"
+    "test": "node --test scripts/calendar.test.mjs scripts/globe.test.mjs scripts/voice.test.mjs scripts/v8-stage1.test.mjs scripts/content.test.mjs scripts/stage3.test.mjs scripts/sync-profile.test.mjs scripts/live-metrics.test.mjs scripts/profile-stats.test.mjs scripts/star-map.test.mjs scripts/stage-cards.test.mjs scripts/contribution-city.test.mjs scripts/capture-audit.test.mjs"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",

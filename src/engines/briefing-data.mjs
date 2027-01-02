@@ -17,7 +17,7 @@ export const BRIEFING_CHAPTERS = [
       "在开源工具这条线上，我陆续推出了 SCALE Engine 工程治理引擎、Memloom 纯文件记忆操作系统、MapleOS 本地优先工作站、Maple Skills 零依赖技能库，还有 Magpie 和 DSH 两个插件合集。" +
       "它们都在回答同一个问题：当 AI 写代码越来越快，怎样让每一次交付都更可靠、可审计、可复用。" +
       "过去一年，在 GitHub 上留下了超过一千八百三十次真实提交、二十多个公开仓库、两百八十多颗 Star。数字不算宏大，却足够诚实。" +
-      "与此同时，我也做了一批离生活更近的产品。MapleSky 把三百六十度实景物理气象装进屏幕；2027 拼假计算器帮大家把年假算出最优解；还有 ChessVerse 弈界、AI Game Vault、Beacon of Ash、MapleStrike，以及你此刻所在的这座四季 3D 数字世界。" +
+      "与此同时，我也做了一批离生活更近的产品。MapleSky 把三百六十度实景物理气象装进屏幕；2027 拼假计算器帮大家把年假算出最优解；还有 ChessVerse 弈界、AI Game Vault、Beacon of Ash、MapleStrike，以及你此刻所在的鸿枫个人数字工作室与 4K 地球仪。" +
       "回头看，2026 留给我的不只是代码仓库，而是一种踏实的确认：认真做过的事，真的会在光里留下来。",
     textEn:
       "Welcome to the HongMaple digital world. Here is chapter one: 2026 in review. " +
@@ -25,7 +25,7 @@ export const BRIEFING_CHAPTERS = [
       "On the open-source core side, I shipped SCALE Engine for AI coding governance, Memloom as a zero-SQLite memory OS, MapleOS as a local-first workstation, Maple Skills as a zero-dependency skill library, plus the Magpie and DSH plugin packs. " +
       "All of them answer the same question: as AI writes code faster, how do we keep every delivery reliable, auditable and reusable? " +
       "Across 2026, that turned into over 1,830 real GitHub contributions, 30 public repositories and 289 stars. Not huge numbers, but honest ones. " +
-      "Closer to everyday life, I built MapleSky, a 360-degree physics weather engine, the 2027 Holiday Planner, ChessVerse, AI Game Vault, Beacon of Ash, MapleStrike, and this interactive seasonal 3D world. " +
+      "Closer to everyday life, I built MapleSky, a 360-degree physics weather engine, the 2027 Holiday Planner, ChessVerse, AI Game Vault, Beacon of Ash, MapleStrike, and this personal digital studio with its 4K interactive globe. " +
       "Looking back, 2026 gave me more than a list of repos. It left a quiet certainty: work done with care really does stay."
   },
   {
@@ -39,13 +39,13 @@ export const BRIEFING_CHAPTERS = [
     text:
       "现在是第二篇章：2027 年展望。站在新年的起点上，我想把三个方向做得更深、更透。" +
       "第一，让 AI Agent 真正走向工程级可靠。SCALE Engine 会继续强化物理门禁与工作流状态机；Memloom 会让跨 Agent 的长期记忆更自然、更抗衰减；MapleOS 会成长为更完整的本地跨端工作站。我希望 AI 不只是擅长回答问题，而是能稳稳地把工程交付到终点。" +
-      "第二，让每一次交互都更有温度、更有灵魂。就像你此刻听到的语音导览、能自由旋转三百六十度的昼夜地球仪、带拖尾和冲击波的多弹型烟花，以及更温润自然的声景。技术最终要落到人的感受上。" +
+      "第二，让每一次交互都更有温度、更有灵魂。就像你此刻听到的语音导览、能自由旋转三百六十度的昼夜地球仪、十四星双环作品星图，以及克制流畅的阅读与电台体验。技术最终要落到人的感受上。" +
       "第三，坚持开源与坦诚分享。把踩过的坑、跑通的架构、验证过的技能与提示词都毫无保留地整理出来，和更多独立开发者一起，把好用的东西留下来。" +
       "2027 年，不求一下子走很远，只希望每一步都算数。下一章，从今天起笔。",
     textEn:
       "Now chapter two: the 2027 outlook. At the start of a new year, I want to go deeper in three directions. " +
       "First, engineering-grade reliability for AI agents. SCALE Engine will keep sharpening its physical gates and workflow state machines, Memloom will make cross-agent memory more natural, and MapleOS will grow into a fuller local workstation. I want intelligence that does not merely answer, but ships reliably. " +
-      "Second, warmer and more soulful interaction. Just like the voice guide you are hearing, the 360-degree day-and-night globe, layered fireworks with trailing embers, and calmer spatial soundscapes. Technology should always land on human feeling. " +
+      "Second, warmer and more soulful interaction. Just like the voice guide you are hearing, the 360-degree day-and-night globe, the 14-star works constellation, and a calm radio and reading flow. Technology should always land on human feeling. " +
       "Third, open source and honest sharing. Publishing real lessons, verified skills and working tools so more builders can create together. " +
       "In 2027, the goal is not a giant leap, only that every step counts. The next chapter begins today."
   },

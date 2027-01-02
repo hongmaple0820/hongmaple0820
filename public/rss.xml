@@ -6,7 +6,7 @@
     <description>鸿枫个人数字工作室与技术博客 — AI Agent 工程化、本地优先工作站与交互式 Web 产品。</description>
     <language>zh-cn</language>
     <atom:link href="https://blog.hongmaple.top/rss.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Sat, 02 Jan 2027 12:10:05 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 12:27:20 GMT</lastBuildDate>
     <item>
       <title>从 11 个节日展厅回归克制：HongMaple v8 个人工作室架构笔记</title>
       <link>https://blog.hongmaple.top/posts/hongmaple-v8-architecture</link>
