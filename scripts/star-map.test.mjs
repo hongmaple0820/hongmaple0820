@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { renderStarMap, WORKS_URL } from "./star-map.mjs";
-import { WORKS } from "../experience/works-data.mjs";
+import { WORKS } from "../src/data/works-data.mjs";
 
 test("works constellation is a self-contained animated SVG with all seven projects", () => {
   const svg = renderStarMap();

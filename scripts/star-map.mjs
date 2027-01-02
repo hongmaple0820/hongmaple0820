@@ -8,7 +8,7 @@
 import { writeFile, mkdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { WORKS, ONLINE_WORKS } from "../experience/works-data.mjs";
+import { WORKS, ONLINE_WORKS } from "../src/data/works-data.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUTPUT = resolve(ROOT, "assets/star-map.svg");

@@ -26,7 +26,7 @@ import {
   TECTONIC_BOUNDARIES,
   WORLD_CITIES
 } from "./globe-data.mjs";
-import { WORKS } from "./works-data.mjs";
+import { WORKS } from "../data/works-data.mjs";
 
 export const GLOBE_MIN_ZOOM = 1.0;
 export const GLOBE_MAX_ZOOM = 24.0;
@@ -1293,10 +1293,12 @@ export function getGlobeOptions(gs) {
   return gs?.opts ? { ...gs.opts } : { ...DEFAULT_GLOBE_OPTS };
 }
 
-export function addGlobeWorld({ root, renderer, theme, workPickables, glowSprite }) {
+export function addGlobeWorld({ root, renderer, theme, workPickables, glowSprite, centered = false, radius = null }) {
   const mobile = innerWidth < 700;
-  const R = mobile ? 2.72 : 3.55;
-  const baseCenter = new THREE.Vector3(mobile ? 0 : 2.35, mobile ? 0.12 : 0.38, -0.35);
+  const R = radius ?? (mobile ? 2.72 : 3.55);
+  const baseCenter = centered
+    ? new THREE.Vector3(0, 0.04, -0.35)
+    : new THREE.Vector3(mobile ? 0 : 2.35, mobile ? 0.12 : 0.38, -0.35);
   const center = baseCenter.clone();
 
   const group = new THREE.Group();
@@ -1371,11 +1373,32 @@ export function addGlobeWorld({ root, renderer, theme, workPickables, glowSprite
   const wind = buildWindStreams(spin, R, mobile);
   const probe = buildSurfaceProbe(spin, glowSprite);
 
+  // Subtle personal narrative beacon (active build / latest commit pulse)
+  const narrativeHolder = new THREE.Group();
+  narrativeHolder.visible = false;
+  const nRingMat = new THREE.MeshBasicMaterial({
+    color: 0xe68462, transparent: true, opacity: 0.9, side: THREE.DoubleSide,
+    depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false
+  });
+  const nRing = new THREE.Mesh(new THREE.RingGeometry(0.06, 0.095, 32), nRingMat);
+  const nWaveMat = new THREE.MeshBasicMaterial({
+    color: 0xffb38a, transparent: true, opacity: 0.72, side: THREE.DoubleSide,
+    depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false
+  });
+  const nWave = new THREE.Mesh(new THREE.RingGeometry(0.1, 0.135, 32), nWaveMat);
+  const nCore = glowSprite(0xe68462, 0.42, 0.92);
+  narrativeHolder.add(nRing, nWave, nCore);
+  spin.add(narrativeHolder);
+  const narrativePulse = {
+    holder: narrativeHolder, ring: nRing, wave: nWave, waveMat: nWaveMat,
+    active: false, lat: 30.27, lon: 120.15, age: 0, label: ""
+  };
+
   // Orient East Asia (China) squarely facing the camera on load
   const initRotY = THREE.MathUtils.degToRad(-112 - 90);
   const state = {
     group, tilt, spin, earth, cloudMesh, cloudMat, earthMat, atmo, atmoMat, halo, neb1, neb2,
-    ringGroup, ringMats, satellites, markers, arcs, wind, probe, textures, R, center, baseCenter,
+    ringGroup, ringMats, satellites, markers, arcs, wind, probe, narrativePulse, textures, R, center, baseCenter,
     fullscreenBlend: 0,
     layer: "daynight",
     opts: { ...DEFAULT_GLOBE_OPTS },
@@ -1641,7 +1664,55 @@ export function updateGlobeWorld(gs, dt, time, hoveredWork, dragging, fullscreen
     gs.probe.pulseMat.opacity = (1 - wave) * 0.82;
   }
 
+  // Animated personal narrative / latest commit pulse beacon
+  if (gs.narrativePulse?.active) {
+    gs.narrativePulse.age += dt;
+    const nScale = beaconScale * (1 + 0.08 * Math.sin(time * 3.1));
+    gs.narrativePulse.holder.scale.setScalar(nScale);
+    const w = (gs.narrativePulse.age * 0.55) % 1;
+    gs.narrativePulse.wave.scale.setScalar(0.8 + w * 3.2);
+    gs.narrativePulse.waveMat.opacity = (1 - w) * 0.72;
+  }
+
   document.body.dataset.globeTicks = String(Number(document.body.dataset.globeTicks || 0) + 1);
   document.body.dataset.globeZoom = gs.zoom.toFixed(2);
   document.body.dataset.globeDetailRenders = String(gs.detailState.renders);
+}
+
+export function setGlobeNarrativePulse(gs, lat, lon, label = "") {
+  if (!gs?.narrativePulse) return false;
+  const pos = globeVec(lat, lon, gs.R * 1.014);
+  gs.narrativePulse.holder.position.copy(pos);
+  gs.narrativePulse.holder.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), pos.clone().normalize());
+  gs.narrativePulse.holder.visible = true;
+  gs.narrativePulse.active = true;
+  gs.narrativePulse.lat = lat;
+  gs.narrativePulse.lon = lon;
+  gs.narrativePulse.label = label;
+  return true;
+}
+
+export function disposeGlobeWorld(gs) {
+  if (!gs) return;
+  const tex = gs.textures;
+  if (tex) {
+    tex.map?.dispose?.();
+    tex.bump?.dispose?.();
+    tex.night?.dispose?.();
+    tex.clouds?.dispose?.();
+    tex.detailMap?.dispose?.();
+    tex.detailBump?.dispose?.();
+  }
+  const disposeObj = obj => {
+    if (!obj) return;
+    obj.traverse?.(child => {
+      child.geometry?.dispose?.();
+      if (Array.isArray(child.material)) child.material.forEach(m => m?.dispose?.());
+      else child.material?.dispose?.();
+    });
+  };
+  disposeObj(gs.group);
+  disposeObj(gs.halo);
+  disposeObj(gs.neb1);
+  disposeObj(gs.neb2);
 }

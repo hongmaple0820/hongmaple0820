@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cstParts, lunarParts, nextLunarNewYear, selectTheme, getFestivalCountdown } from "../experience/calendar.mjs";
+import { cstParts, lunarParts, nextLunarNewYear, selectTheme, getFestivalCountdown, getSeasonalAtmosphere } from "../src/engines/calendar.mjs";
 
 const cst = iso => new Date(iso);
 

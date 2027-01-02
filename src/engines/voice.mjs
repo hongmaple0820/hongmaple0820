@@ -185,7 +185,8 @@ export function createVoiceGuide({
     if (!canUseStudioAudio) return Promise.resolve(null);
     if (manifest) return Promise.resolve(manifest);
     if (!manifestPromise) {
-      manifestPromise = fetch("./audio/manifest.json", { cache: "no-cache" })
+      manifestPromise = fetch("/audio/manifest.json", { cache: "no-cache" })
+        .catch(() => fetch("./audio/manifest.json", { cache: "no-cache" }))
         .then(r => (r.ok ? r.json() : null))
         .then(data => {
           if (data && data.tracks) {
@@ -380,7 +381,7 @@ export function createVoiceGuide({
       }
     };
 
-    audioEl.src = tr.src;
+    audioEl.src = String(tr.src || "").replace(/^\.\/audio\//, "/audio/");
     loadedTrackIdx = trackIdx;
     audioEl.playbackRate = clamp(speechRate, 0.75, 1.5);
     const applySeekAndPlay = () => {

@@ -3,11 +3,11 @@ import { existsSync } from "node:fs";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { resolve } from "node:path";
-import { BRIEFING_CHAPTERS, scriptOf } from "../experience/briefing-data.mjs";
-import { splitSpeechChunks } from "../experience/voice.mjs";
+import { BRIEFING_CHAPTERS, scriptOf } from "../src/engines/briefing-data.mjs";
+import { splitSpeechChunks } from "../src/engines/voice.mjs";
 
 const execFileAsync = promisify(execFile);
-const outDir = resolve("experience/audio");
+const outDir = resolve("public/audio");
 const tmpDir = resolve("artifacts/_tts_tmp");
 const FFMPEG_BIN = [
   "C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WinGet\\Links\\ffmpeg.exe",
@@ -149,4 +149,4 @@ for (const lang of ["zh", "en"]) {
 
 await writeFile(resolve(outDir, "manifest.json"), JSON.stringify(manifest, null, 2), "utf8");
 await rm(tmpDir, { recursive: true, force: true });
-console.log("Done! Wrote experience/audio/manifest.json");
+console.log("Done! Wrote public/audio/manifest.json");

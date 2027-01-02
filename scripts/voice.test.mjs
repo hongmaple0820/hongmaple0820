@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { splitSpeechChunks, pickVoiceFrom, buildQueue, createVoiceGuide } from "../experience/voice.mjs";
-import { BRIEFING_CHAPTERS, ALL_CHAPTER_ID, matchProjectCue } from "../experience/briefing-data.mjs";
+import { splitSpeechChunks, pickVoiceFrom, buildQueue, createVoiceGuide } from "../src/engines/voice.mjs";
+import { BRIEFING_CHAPTERS, ALL_CHAPTER_ID, matchProjectCue } from "../src/engines/briefing-data.mjs";
 
 test("narration splits into short chunks and never loses text", () => {
   const text = BRIEFING_CHAPTERS[0].text;
@@ -147,14 +147,14 @@ test("studio audio reloads target chapter track when resumed after paused cross-
     await new Promise(r => setTimeout(r, 25));
     assert.equal(guide.play(ALL_CHAPTER_ID), true);
     await new Promise(r => setTimeout(r, 25));
-    assert.equal(loadedSrcs[loadedSrcs.length - 1], "./audio/zh-summary2026.mp3");
+    assert.equal(loadedSrcs[loadedSrcs.length - 1], "/audio/zh-summary2026.mp3");
 
     assert.equal(guide.pause(), true);
     assert.equal(guide.next(), true);
     assert.equal(guide.getState().chapterId, "outlook2027");
     assert.equal(guide.resume(), true);
     await new Promise(r => setTimeout(r, 25));
-    assert.equal(loadedSrcs[loadedSrcs.length - 1], "./audio/zh-outlook2027.mp3");
+    assert.equal(loadedSrcs[loadedSrcs.length - 1], "/audio/zh-outlook2027.mp3");
     assert.ok(playCalls >= 2);
     guide.stop();
   } finally {

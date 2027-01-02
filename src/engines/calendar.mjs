@@ -248,3 +248,45 @@ export function getFestivalCountdown(themeId, date = new Date()) {
   }
   return null;
 }
+
+const SEASONAL_META = {
+  newyear: { badgeZh: "元旦 · 新章", badgeEn: "NEW YEAR", accentDark: "#d47550", accentLight: "#b84a32" },
+  christmas: { badgeZh: "冬至 · 暖灯", badgeEn: "WINTER SOLSTICE", accentDark: "#5fa897", accentLight: "#3b7c6d" },
+  spring: { badgeZh: "新春 · 岁启", badgeEn: "LUNAR NEW YEAR", accentDark: "#d95b48", accentLight: "#be3c2b" },
+  lantern: { badgeZh: "元宵 · 望夜", badgeEn: "LANTERN NIGHT", accentDark: "#d98c4a", accentLight: "#b86b2d" },
+  mayday: { badgeZh: "立夏 · 造物", badgeEn: "CRAFT & BUILD", accentDark: "#cf744e", accentLight: "#ad5432" },
+  dragonboat: { badgeZh: "端午 · 仲夏", badgeEn: "MIDSUMMER", accentDark: "#5a9f96", accentLight: "#37766e" },
+  midautumn: { badgeZh: "中秋 · 望月", badgeEn: "MID-AUTUMN", accentDark: "#d4a25e", accentLight: "#a67732" },
+  national: { badgeZh: "金秋 · 霜降", badgeEn: "GOLDEN AUTUMN", accentDark: "#cf5d47", accentLight: "#b3432e" }
+};
+
+/**
+ * Invisible, restrained seasonal micro-atmosphere for HongMaple v8.
+ * Returns { active: false } on regular days so the core Editorial Studio palette stays untouched.
+ * Activates automatically ONLY during real holiday windows (no manual theme switcher).
+ */
+export function getSeasonalAtmosphere(date = new Date()) {
+  const id = selectTheme(date);
+  const p = cstParts(date);
+  if (id === "maple" || !SEASONAL_META[id]) {
+    return {
+      id: "default",
+      active: false,
+      year: p.year,
+      badgeZh: "",
+      badgeEn: "",
+      accentDark: "#c85e43",
+      accentLight: "#b74735"
+    };
+  }
+  const meta = SEASONAL_META[id];
+  return {
+    id,
+    active: true,
+    year: p.year,
+    badgeZh: `${meta.badgeZh} · ${p.year}`,
+    badgeEn: `${meta.badgeEn} · ${p.year}`,
+    accentDark: meta.accentDark,
+    accentLight: meta.accentLight
+  };
+}
