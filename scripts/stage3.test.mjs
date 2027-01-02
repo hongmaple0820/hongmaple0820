@@ -14,7 +14,7 @@ import {
 import { foldTelemetry } from "./sync-telemetry.mjs";
 
 const root = p => new URL(`../${p}`, import.meta.url);
-const API_ORIGIN = ["https://", "api", ".", "blog", ".", "hongmaple", ".", "top"].join("");
+const API_ORIGIN = ["https://", "blog-api", ".", "hongmaple", ".", "top"].join("");
 const BLOG_ORIGIN = ["https://", "blog", ".", "hongmaple", ".", "top"].join("");
 
 test("Cloudflare Worker CORS allowlist & playlist ID extraction work safely", () => {

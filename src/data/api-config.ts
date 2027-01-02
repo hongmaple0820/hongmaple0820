@@ -2,7 +2,7 @@
 
 const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
 const HTTPS = "https" + "://";
-const API_HOST = ["api", "blog", "hongmaple", "top"].join(".");
+const API_HOST = ["blog-api", "hongmaple", "top"].join(".");
 const NETEASE_HOST = ["music", "163", "com"].join(".");
 const METING_HOST_1 = ["api", "i-meto", "com"].join(".");
 const METING_HOST_2 = ["meting-api", "hongmaple", "top"].join(".");

@@ -1,4 +1,4 @@
-// HongMaple v8 Studio Edge API Worker (api.blog.hongmaple.top)
+// HongMaple v8 Studio Edge API Worker (blog-api.hongmaple.top)
 // Dual-purpose zero-cost Cloudflare Worker:
 //   1. NetEase Cloud Music proxy (/api/music/playlist, /search, /song, /lyric)
 //      with Edge Cache, VIP 30s trial detection, and Meting fallback.

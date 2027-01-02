@@ -1,4 +1,4 @@
-# HongMaple Studio Edge Worker (`api.blog.hongmaple.top`)
+# HongMaple Studio Edge Worker (`blog-api.hongmaple.top`)
 
 Free-tier Cloudflare Worker powering two capabilities for `https://blog.hongmaple.top`:
 
@@ -20,4 +20,4 @@ npx wrangler secret put UMAMI_WEBSITE_ID
 npx wrangler deploy
 ```
 
-Then attach custom domain `api.blog.hongmaple.top` in Cloudflare Workers -> Settings -> Domains & Routes.
+Custom domain `blog-api.hongmaple.top` (3rd-level subdomain, natively covered by Cloudflare Free Universal SSL `*.hongmaple.top`) is declared directly in `wrangler.toml`.
