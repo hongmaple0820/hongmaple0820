@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="600" height="264" viewBox="0 0 600 264" role="img" aria-labelledby="title desc">
-<title id="title">鸿枫 HongMaple 常用编程语言 — TypeScript 64.9%、JavaScript 20.7%、Python 8.2%、Rust 2.7%、Shell 1.0%、HTML 0.8%</title><desc id="desc">按公开仓库代码体积统计的语言占比卡片，数据来自 GitHub API。</desc>
+<title id="title">鸿枫 HongMaple 常用编程语言 — TypeScript 64.5%、JavaScript 21.2%、Python 8.2%、Rust 2.7%、Shell 0.9%、HTML 0.8%</title><desc id="desc">按公开仓库代码体积统计的语言占比卡片，数据来自 GitHub API。</desc>
 <defs>
  <linearGradient id="bgl" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#20262d"/><stop offset=".55" stop-color="#262c34"/><stop offset="1" stop-color="#1b2027"/></linearGradient>
  <radialGradient id="g1l" cx=".88" cy=".12" r=".75"><stop stop-color="#e17b4a" stop-opacity=".26"/><stop offset="1" stop-color="#e17b4a" stop-opacity="0"/></radialGradient>
@@ -26,19 +26,19 @@
  <text x="32" y="10" fill="#e17b4a" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="9.6" letter-spacing="2.2">TOP LANGUAGES</text>
  <text x="32" y="28" fill="#f6efe5" font-family="'Noto Serif SC','Source Han Serif SC','Songti SC',SimSun,Georgia,serif" font-size="19" font-weight="600">常用语言 · 代码构成</text>
 </g>
-<text x="568" y="42" fill="#98a2ad" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="8.6" letter-spacing="1.4" text-anchor="end">89.5 MB · PUBLIC REPOS</text>
+<text x="568" y="42" fill="#98a2ad" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="8.6" letter-spacing="1.4" text-anchor="end">90.1 MB · PUBLIC REPOS</text>
 <g transform="translate(32 84)">
  <circle cx="6" cy="9" r="4.5" fill="#3178c6"/>
  <text x="18" y="13" fill="#f1ebe2" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="12.5" font-weight="600">TypeScript</text>
  <rect x="136" y="4" width="340" height="10" rx="5" fill="#ffffff" fill-opacity=".07"/>
- <rect class="barl" style="animation-delay:0.00s" x="136" y="4" width="221" height="10" rx="5" fill="#3178c6" opacity=".92"/>
- <text x="548" y="13" fill="#cfd6dd" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="11" text-anchor="end">64.9%</text>
+ <rect class="barl" style="animation-delay:0.00s" x="136" y="4" width="219" height="10" rx="5" fill="#3178c6" opacity=".92"/>
+ <text x="548" y="13" fill="#cfd6dd" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="11" text-anchor="end">64.5%</text>
 </g><g transform="translate(32 110)">
  <circle cx="6" cy="9" r="4.5" fill="#f1e05a"/>
  <text x="18" y="13" fill="#f1ebe2" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="12.5" font-weight="600">JavaScript</text>
  <rect x="136" y="4" width="340" height="10" rx="5" fill="#ffffff" fill-opacity=".07"/>
- <rect class="barl" style="animation-delay:0.08s" x="136" y="4" width="70" height="10" rx="5" fill="#f1e05a" opacity=".92"/>
- <text x="548" y="13" fill="#cfd6dd" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="11" text-anchor="end">20.7%</text>
+ <rect class="barl" style="animation-delay:0.08s" x="136" y="4" width="72" height="10" rx="5" fill="#f1e05a" opacity=".92"/>
+ <text x="548" y="13" fill="#cfd6dd" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="11" text-anchor="end">21.2%</text>
 </g><g transform="translate(32 136)">
  <circle cx="6" cy="9" r="4.5" fill="#3572A5"/>
  <text x="18" y="13" fill="#f1ebe2" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="12.5" font-weight="600">Python</text>
@@ -56,7 +56,7 @@
  <text x="18" y="13" fill="#f1ebe2" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="12.5" font-weight="600">Shell</text>
  <rect x="136" y="4" width="340" height="10" rx="5" fill="#ffffff" fill-opacity=".07"/>
  <rect class="barl" style="animation-delay:0.32s" x="136" y="4" width="8" height="10" rx="5" fill="#89e051" opacity=".92"/>
- <text x="548" y="13" fill="#cfd6dd" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="11" text-anchor="end">1.0%</text>
+ <text x="548" y="13" fill="#cfd6dd" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="11" text-anchor="end">0.9%</text>
 </g><g transform="translate(32 214)">
  <circle cx="6" cy="9" r="4.5" fill="#e34c26"/>
  <text x="18" y="13" fill="#f1ebe2" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="12.5" font-weight="600">HTML</text>
