@@ -75,8 +75,10 @@ test("compiled content.json, rss.xml and sitemap.xml are present and valid", asy
   assert.match(buildRssXml(data.posts), /<channel>/);
 });
 
-test("Giscus comments & guestbook config binds verified hongmaple0820 repository ID", async () => {
+test("Giscus comments & guestbook config binds verified hongmaple0820 repository ID and Discussion category IDs", async () => {
   const cfg = await readFile(root("src/data/giscus-config.ts"), "utf8");
   assert.match(cfg, /hongmaple0820\/hongmaple0820/);
   assert.match(cfg, /R_kgDOWmNHqw/);
+  assert.match(cfg, /DIC_kwDOWmNHq84DPAXc/);
+  assert.match(cfg, /DIC_kwDOWmNHq84DPAXd/);
 });

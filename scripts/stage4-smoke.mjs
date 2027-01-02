@@ -114,8 +114,12 @@ async function run() {
     ];
 
     const summary = [];
+    const giscusPattern = "**/*" + ["giscus", "app"].join(".") + "/**";
     for (const vp of viewports) {
       const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
+      await ctx.route(giscusPattern, route =>
+        route.fulfill({ status: 200, contentType: "application/javascript", body: "/* stubbed */" })
+      );
       const page = await ctx.newPage();
       page.on("pageerror", err => pageErrors.push(`[${vp.name}] ${err.message}`));
 
