@@ -1,4 +1,4 @@
-name: Update profile cards
+name: Update profile cards and telemetry
 
 on:
   schedule:
@@ -8,6 +8,7 @@ on:
     branches: ["main"]
     paths:
       - "scripts/profile-stats.mjs"
+      - "scripts/sync-telemetry.mjs"
       - "scripts/star-map.mjs"
       - "scripts/stage-cards.mjs"
       - "scripts/profile-stats.test.mjs"
@@ -30,25 +31,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Verify README card renderers
+      - name: Verify README card & telemetry renderers
         run: node --test scripts/profile-stats.test.mjs scripts/star-map.test.mjs scripts/stage-cards.test.mjs
-      - name: Render self-hosted stats cards, works star map and stage cards
+      - name: Render self-hosted stats cards, live telemetry JSON, works star map and stage cards
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           node scripts/profile-stats.mjs
+          node scripts/sync-telemetry.mjs
           node scripts/star-map.mjs
           node scripts/stage-cards.mjs
-      - name: Commit cards only when changed
+      - name: Commit updated cards and telemetry when changed
         run: |
-          files="assets/stats-profile.svg assets/stats-languages.svg assets/activity-graph.svg assets/contribution-snake.svg assets/star-map.svg assets/stage-globe.svg assets/stage-voice.svg"
+          files="assets/stats-profile.svg assets/stats-languages.svg assets/activity-graph.svg assets/contribution-snake.svg assets/star-map.svg assets/stage-globe.svg assets/stage-voice.svg src/generated/telemetry.json"
           if git diff --quiet -- $files; then
-            echo "Profile cards are already current."
+            echo "Profile cards and telemetry are already current."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add $files
-          git commit -m "Update profile cards and works star map from real GitHub data"
+          git commit -m "Update profile cards and live studio telemetry from GitHub data"
           git pull --rebase origin main
           git push
