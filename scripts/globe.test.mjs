@@ -89,8 +89,50 @@ test("scene.js wires wheel/dblclick deep zoom, right-drag horizon tilt, surface 
 
   // Tour interruption HUD sync + animate() wiring + pagehide WebGL cleanup
   assert.match(sceneJs, /const wasTouring = !!\(globeState && globeState\.tour\.active\)/);
-  assert.match(sceneJs, /updateGlobeWorld\(globeState, dt, time, hoveredWork, orbit\.dragging\)/);
+  assert.match(sceneJs, /updateGlobeWorld\(globeState, dt, time, hoveredWork, orbit\.dragging, globeFullscreen\)/);
   assert.match(sceneJs, /if \(wasTouring && globeState && !globeState\.tour\.active\) syncGlobeHudButtons\(\)/);
   assert.match(sceneJs, /addEventListener\("pagehide"/);
   assert.match(sceneJs, /renderer\.forceContextLoss\?\.\(\)/);
+});
+
+test("regression contracts: no blocking canvas blur, solar reset restores uSunDir, mayday gears & label dedup", () => {
+  assert.doesNotMatch(globeJs, /\.filter\s*=\s*`blur/);
+  assert.match(globeJs, /if \(!gs\.solarTimelapse\) \{[\s\S]*uSunDir\.value\.copy\(computeSubsolarDir/);
+  assert.match(sceneJs, /if \(active === "mayday" && gearsState\)/);
+  assert.doesNotMatch(sceneJs, /if \(active === "gears" && gearsState\)/);
+  assert.match(sceneJs, /if \(e\.detail !== 0\) \{ e\.preventDefault\(\); return; \}/);
+  assert.match(sceneJs, /if \(activeProbe && active === "globe" && globeState\) showGlobeProbe/);
+  assert.match(sceneJs, /if \(diorama\?\.textures\) diorama\.textures\.forEach/);
+  assert.match(sceneJs, /24\u00d7/);
+});
+
+test("v7 globe: dynamic HD vector detail tile, granular optics switches & immersive fullscreen", () => {
+  // Dynamic viewport-centered HD local vector tile & analytical graticule
+  assert.match(globeJs, /uDetailMap/);
+  assert.match(globeJs, /uDetailBump/);
+  assert.match(globeJs, /function renderLocalDetailTile/);
+  assert.match(globeJs, /export function refreshGlobeDetailTile/);
+  assert.match(globeJs, /ridgedFbm/);
+  assert.match(globeJs, /graticuleMask/);
+
+  // Independent lighting modes & layer optics switches
+  assert.match(globeJs, /export const DEFAULT_GLOBE_OPTS/);
+  assert.match(globeJs, /export function setGlobeOption/);
+  assert.match(globeJs, /export function applyGlobeOpticsPreset/);
+  assert.match(globeJs, /uLightingMode/);
+  assert.match(globeJs, /uCityLights/);
+  assert.match(globeJs, /uAtmoStrength/);
+  assert.match(globeJs, /uBorderStrength/);
+
+  // HTML + Scene wiring for fullscreen & optics drawer
+  for (const id of ["globe-optics-btn", "globe-optics-panel", "globe-optics-close", "globe-fullscreen-btn", "globe-exit-fs"]) {
+    assert.ok(html.includes(`id="${id}"`), `missing #${id} in experience/index.html`);
+    assert.ok(sceneJs.includes(`$("${id}")`), `missing #${id} wiring in experience/scene.js`);
+  }
+  assert.match(sceneJs, /function toggleGlobeFullscreen/);
+  assert.match(sceneJs, /function toggleOpticsPanel/);
+  assert.match(sceneJs, /globe-fullscreen/);
+  assert.match(sceneJs, /button\[data-globe-lighting\]/);
+  assert.doesNotMatch(sceneJs, /querySelectorAll\("\[data-globe-lighting\]"\)/);
+  assert.doesNotMatch(sceneJs, /querySelectorAll\("\[data-globe-layer\]"\)/);
 });

@@ -100,22 +100,25 @@ function injectSpeechStub() {
 }
 
 async function waitThemeReady(page, vpName, theme) {
+  const readyTimeout = useSwiftShader ? 24000 : 12000;
+  const stepTimeout = useSwiftShader ? 16000 : 8000;
+  const poll = { polling: 100 };
   try {
-    await page.waitForFunction(() => document.body.dataset.sceneReady === "true" || document.body.dataset.sceneReady === "fallback", null, { timeout: 12000 });
-    await page.waitForFunction(() => document.querySelector("#boot").hidden === true, null, { timeout: 8000 });
+    await page.waitForFunction(() => document.body.dataset.sceneReady === "true" || document.body.dataset.sceneReady === "fallback", null, { ...poll, timeout: readyTimeout });
+    await page.waitForFunction(() => document.querySelector("#boot").hidden === true, null, { ...poll, timeout: stepTimeout });
     if (theme === "newyear") {
-      await page.waitForFunction(() => Number(document.body.dataset.fireworkBursts || 0) > 0, null, { timeout: 6000 });
+      await page.waitForFunction(() => Number(document.body.dataset.fireworkBursts || 0) > 0, null, { ...poll, timeout: stepTimeout });
       await page.waitForTimeout(220);
     } else if (theme === "globe") {
-      await page.waitForFunction(() => Number(document.body.dataset.globeTicks || 0) > 2 && Number(document.body.dataset.globeMarkers || 0) === 7, null, { timeout: 8000 });
+      await page.waitForFunction(() => Number(document.body.dataset.globeTicks || 0) > 2 && Number(document.body.dataset.globeMarkers || 0) === 7, null, { ...poll, timeout: stepTimeout });
     } else if (theme === "dragonboat") {
-      await page.waitForFunction(() => Number(document.body.dataset.waterTicks || 0) > 2, null, { timeout: 8000 });
+      await page.waitForFunction(() => Number(document.body.dataset.waterTicks || 0) > 2, null, { ...poll, timeout: stepTimeout });
     } else if (theme === "national") {
-      await page.waitForFunction(() => Number(document.body.dataset.flagTicks || 0) > 2, null, { timeout: 8000 });
+      await page.waitForFunction(() => Number(document.body.dataset.flagTicks || 0) > 2, null, { ...poll, timeout: stepTimeout });
     } else if (theme === "maple") {
-      await page.waitForFunction(() => Number(document.body.dataset.mapleLeafTicks || 0) > 2, null, { timeout: 8000 });
+      await page.waitForFunction(() => Number(document.body.dataset.mapleLeafTicks || 0) > 2, null, { ...poll, timeout: stepTimeout });
     } else if (theme === "mayday") {
-      await page.waitForFunction(() => Number(document.body.dataset.gearTicks || 0) > 2, null, { timeout: 8000 });
+      await page.waitForFunction(() => Number(document.body.dataset.gearTicks || 0) > 2, null, { ...poll, timeout: stepTimeout });
     }
   } catch (err) {
     const diag = await page.evaluate(() => ({
@@ -127,9 +130,10 @@ async function waitThemeReady(page, vpName, theme) {
       waterTicks: document.body.dataset.waterTicks,
       flagTicks: document.body.dataset.flagTicks,
       gearTicks: document.body.dataset.gearTicks,
-      globeTicks: document.body.dataset.globeTicks
+      globeTicks: document.body.dataset.globeTicks,
+      globeMarkers: document.body.dataset.globeMarkers
     })).catch(() => ({}));
-    throw new Error(`${vpName}/${theme} waitThemeReady failed (${err.message}): ${JSON.stringify(diag)}`);
+    throw new Error(`${vpName}/${theme} waitThemeReady failed (${err.message}): ${JSON.stringify({ ...diag, failures })}`);
   }
 }
 
@@ -171,9 +175,10 @@ try {
         if (!initialLabels.length) throw new Error("no front-facing globe city label visible on initial load");
         const dragTarget = initialLabels[Math.min(4, initialLabels.length - 1)].rect;
         const sx = dragTarget.left + dragTarget.width / 2, sy = dragTarget.top + dragTarget.height / 2;
+        const interpTimeout = useSwiftShader ? 12000 : 4000;
         const before = await page.evaluate(() => Number(document.body.dataset.camYaw));
         await page.mouse.move(sx, sy); await page.mouse.down(); await page.mouse.move(sx + 250, sy + 28, { steps: 8 }); await page.mouse.up();
-        await page.waitForTimeout(240);
+        await page.waitForFunction(b => Math.abs(Number(document.body.dataset.camYaw) - b) >= 0.45, before, { polling: 80, timeout: interpTimeout }).catch(() => {});
         const after = await page.evaluate(() => Number(document.body.dataset.camYaw));
         const openedOnDrag = await page.evaluate(() => !document.querySelector("#work-card-backdrop").hidden);
         if (Math.abs(after - before) < 0.45) throw new Error(`globe label drag-through failed: before=${before} after=${after}`);
@@ -181,7 +186,7 @@ try {
 
         // 2. Reset view, verify right-click on city label does NOT open card, then left-click opens card
         await page.locator("#reset-view").click();
-        await page.waitForTimeout(420);
+        await page.waitForFunction(() => [...document.querySelectorAll(".globe-city-label")].some(x => getComputedStyle(x).pointerEvents !== "none" && Number(getComputedStyle(x).opacity) > 0.2), null, { polling: 80, timeout: interpTimeout }).catch(() => {});
         const getVisibleCityLabel = () => page.evaluate(() => {
           const el = [...document.querySelectorAll(".globe-city-label")].find(x => getComputedStyle(x).pointerEvents !== "none" && Number(getComputedStyle(x).opacity) > 0.2);
           return el ? { id: el.dataset.workId || "", rect: el.getBoundingClientRect().toJSON() } : null;
@@ -194,15 +199,20 @@ try {
         if (cardOpenOnRight) throw new Error("right-clicking globe city label erroneously opened work card");
         const tapLblFresh = await getVisibleCityLabel();
         if (!tapLblFresh) throw new Error("no visible city label before left-click");
+        const opensBefore = await page.evaluate(() => Number(document.body.dataset.labelOpens || 0));
         await page.mouse.click(tapLblFresh.rect.left + tapLblFresh.rect.width / 2, tapLblFresh.rect.top + tapLblFresh.rect.height / 2);
         await page.waitForTimeout(240);
-        const cardOpen = await page.evaluate(() => !document.querySelector("#work-card-backdrop").hidden);
-        if (!cardOpen) throw new Error(`clicking globe city label (${tapLblFresh.id}) did not open work card`);
+        const tapResult = await page.evaluate(() => ({
+          cardOpen: !document.querySelector("#work-card-backdrop").hidden,
+          opens: Number(document.body.dataset.labelOpens || 0)
+        }));
+        if (!tapResult.cardOpen) throw new Error(`clicking globe city label (${tapLblFresh.id}) did not open work card`);
+        if (tapResult.opens !== opensBefore + 1) throw new Error(`globe city label click double-triggered: ${opensBefore} -> ${tapResult.opens}`);
         await page.keyboard.press("Escape"); await page.waitForTimeout(160);
 
         // 2b. Real mouse surface probe click, double-click zoom, wheel 12x+ zoom & right-drag horizon tilt
         await page.locator("#reset-view").click();
-        await page.waitForFunction(() => window.__hm.state().globeZoom < 1.05, null, { timeout: 4000 });
+        await page.waitForFunction(() => window.__hm.state().globeZoom < 1.05, null, { polling: 80, timeout: interpTimeout });
         await page.waitForTimeout(160);
         const surfSpot = await page.evaluate(() => {
           const rects = [...document.querySelectorAll(".globe-city-label, .globe-minor-city")].map(el => el.getBoundingClientRect());
@@ -236,12 +246,19 @@ try {
         if (!probeAfterClick.open || !probeAfterClick.dataset) {
           throw new Error(`surface click probe failed at ${JSON.stringify(surfSpot)}: ${JSON.stringify(probeAfterClick)}`);
         }
+        // Verify language switch updates open probe card copy live
+        await page.locator("#lang-toggle").click();
+        await page.waitForTimeout(100);
+        const probeMetaEn = await page.evaluate(() => document.querySelector("#globe-probe-meta")?.textContent || "");
+        if (!probeMetaEn.includes("Solar time")) throw new Error(`probe card did not switch to EN: ${probeMetaEn}`);
+        await page.locator("#lang-toggle").click();
+        await page.waitForTimeout(100);
         await page.locator("#globe-probe-close").click();
         await page.waitForTimeout(120);
 
         // Double-click surface zooms in and re-opens probe
         await page.mouse.dblclick(surfSpot.x, surfSpot.y);
-        await page.waitForTimeout(420);
+        await page.waitForFunction(() => window.__hm.state().globeZoom >= 1.8 && !document.querySelector("#globe-probe").hidden, null, { polling: 80, timeout: interpTimeout }).catch(() => {});
         const afterDblClick = await page.evaluate(() => ({
           zoom: window.__hm.state().globeZoom,
           probeOpen: !document.querySelector("#globe-probe").hidden,
@@ -259,7 +276,7 @@ try {
           await page.mouse.wheel(0, -140);
           await page.waitForTimeout(25);
         }
-        await page.waitForTimeout(450);
+        await page.waitForFunction(() => window.__hm.state().globeZoom >= 12.0, null, { polling: 80, timeout: interpTimeout }).catch(() => {});
         const afterWheel = await page.evaluate(() => ({
           zoom: window.__hm.state().globeZoom,
           surfaceAlt: window.__hm.state().globeSurfaceAlt
@@ -273,7 +290,7 @@ try {
         await page.mouse.down({ button: "right" });
         await page.mouse.move(surfSpot.x + 18, surfSpot.y - 110, { steps: 6 });
         await page.mouse.up({ button: "right" });
-        await page.waitForTimeout(320);
+        await page.waitForFunction(() => window.__hm.state().globeTilt >= 0.15, null, { polling: 80, timeout: interpTimeout }).catch(() => {});
         const afterRightDrag = await page.evaluate(() => ({
           tilt: window.__hm.state().globeTilt,
           surfaceAlt: window.__hm.state().globeSurfaceAlt,
@@ -295,35 +312,103 @@ try {
         await page.waitForTimeout(550);
         await page.screenshot({ path: resolve(out, "desktop-globe-hdtopo.png"), animations: "disabled" });
 
-        // Test extreme city-level zoom via wheel + HUD button up to ~10x over Beijing/North China
+        // Test extreme city-level zoom via wheel + HUD button up to ~10x over Shanghai/Yangtze Delta
         await page.evaluate(() => { window.__hm.flyTo(31.23, 121.47, 9.6, 0.36); window.__hm.probe(31.23, 121.47); });
-        await page.waitForTimeout(650);
+        await page.waitForFunction(() => window.__hm.state().globeZoom >= 7.5, null, { polling: 80, timeout: interpTimeout }).catch(() => {});
         await page.locator("#globe-zoom-in").click();
-        await page.waitForTimeout(320);
+        await page.waitForFunction(() => window.__hm.state().globeZoom >= 10.5 && document.body.classList.contains("globe-deep-zoom") && window.__hm.state().globeDetailRenders >= 1 && window.__hm.state().globeDetailAlpha >= 0.7 && [...document.querySelectorAll(".globe-minor-city")].some(el => Number(getComputedStyle(el).opacity) > 0.2), null, { polling: 80, timeout: interpTimeout }).catch(() => {});
+        await page.waitForTimeout(160);
         const deepState = await page.evaluate(() => ({
           zoom: window.__hm.state().globeZoom,
           tilt: window.__hm.state().globeTilt,
           surfaceAlt: window.__hm.state().globeSurfaceAlt,
+          detailRenders: window.__hm.state().globeDetailRenders,
+          detailAlpha: window.__hm.state().globeDetailAlpha,
           deepClass: document.body.classList.contains("globe-deep-zoom"),
           probeOpen: !document.querySelector("#globe-probe").hidden,
           probePlace: document.querySelector("#globe-probe-place")?.textContent || "",
           visibleMinorCities: [...document.querySelectorAll(".globe-minor-city")].filter(el => Number(getComputedStyle(el).opacity) > 0.2).length
         }));
-        if (deepState.zoom < 7.5 || deepState.surfaceAlt <= 0.2 || !deepState.deepClass || !deepState.probeOpen || deepState.visibleMinorCities < 1) {
-          throw new Error(`globe deep city zoom / LOD / probe / anti-clip failed: ${JSON.stringify(deepState)}`);
+        if (deepState.zoom < 7.5 || deepState.surfaceAlt <= 0.2 || !deepState.deepClass || !deepState.probeOpen || deepState.visibleMinorCities < 1 || deepState.detailRenders < 1 || deepState.detailAlpha < 0.7) {
+          throw new Error(`globe deep city zoom / HD detail tile / LOD / probe / anti-clip failed: ${JSON.stringify(deepState)}`);
         }
         await page.screenshot({ path: resolve(out, "desktop-globe-city-zoom.png"), animations: "disabled" });
 
-        // Test solar timelapse, fly tour + interruption HUD sync, wind layer and reset
+        // Test v7 Optics Studio panel: independent lighting modes, element toggles, clean-hd & night-glow presets
+        await page.locator("#globe-optics-btn").click();
+        await page.waitForTimeout(160);
+        const opticsOpen = await page.evaluate(() => !document.querySelector("#globe-optics-panel").hidden);
+        if (!opticsOpen) throw new Error("globe optics panel did not open");
+        await page.locator('[data-globe-preset="clean-hd"]').click();
+        await page.waitForTimeout(160);
+        const cleanOpts = await page.evaluate(() => window.__hm.state().globeOptics);
+        if (cleanOpts.lighting !== "daylight" || cleanOpts.lights || cleanOpts.clouds || cleanOpts.atmosphere || cleanOpts.orbits || !cleanOpts.labels || !cleanOpts.borders) {
+          throw new Error(`clean-hd preset failed: ${JSON.stringify(cleanOpts)}`);
+        }
+        await page.locator('[data-globe-opt="labels"]').click();
+        await page.waitForFunction(() => [...document.querySelectorAll(".globe-city-label")].every(x => Number(getComputedStyle(x).opacity) <= 0.1), null, { polling: 80, timeout: interpTimeout }).catch(() => {});
+        const hiddenLabelsCount = await page.evaluate(() => [...document.querySelectorAll(".globe-city-label")].filter(x => Number(getComputedStyle(x).opacity) > 0.1).length);
+        if (hiddenLabelsCount !== 0) throw new Error(`labels toggle off did not hide city labels: ${hiddenLabelsCount}`);
+        await page.locator('[data-globe-preset="night-glow"]').click();
+        await page.waitForTimeout(160);
+        const nightOpts = await page.evaluate(() => window.__hm.state().globeOptics);
+        if (nightOpts.lighting !== "night" || !nightOpts.lights || nightOpts.clouds || !nightOpts.atmosphere) {
+          throw new Error(`night-glow preset failed: ${JSON.stringify(nightOpts)}`);
+        }
+        await page.locator('[data-globe-preset="balanced"]').click();
+        await page.locator("#globe-optics-close").click();
+        await page.waitForTimeout(160);
+
+        // Test v7 Immersive Fullscreen toggle & exit
+        await page.locator("#globe-fullscreen-btn").click();
+        await page.waitForTimeout(220);
+        const fsOn = await page.evaluate(() => ({
+          bodyFs: document.body.classList.contains("globe-fullscreen"),
+          stateFs: window.__hm.state().globeFullscreen,
+          exitVisible: !document.querySelector("#globe-exit-fs").hidden
+        }));
+        if (!fsOn.bodyFs || !fsOn.stateFs || !fsOn.exitVisible) {
+          throw new Error(`desktop globe fullscreen failed: ${JSON.stringify(fsOn)}`);
+        }
+        await page.screenshot({ path: resolve(out, "desktop-globe-fullscreen.png"), animations: "disabled" });
+        await page.locator("#globe-exit-fs").click();
+        await page.waitForTimeout(180);
+        const fsOff = await page.evaluate(() => ({
+          bodyFs: document.body.classList.contains("globe-fullscreen"),
+          stateFs: window.__hm.state().globeFullscreen
+        }));
+        if (fsOff.bodyFs || fsOff.stateFs) throw new Error(`desktop globe fullscreen exit failed: ${JSON.stringify(fsOff)}`);
+
+        // Test solar timelapse advance + exact uSunDir reset, fly tour + interruption HUD sync, wind layer and reset
+        const sunBefore = await page.evaluate(() => window.__hm.state().globeSunDir);
         await page.locator("#globe-solar-btn").click();
         await page.locator("#globe-tour-btn").click();
-        await page.waitForTimeout(180);
+        await page.waitForFunction(() => window.__hm.state().globeSolarOffset > 0, null, { polling: 80, timeout: interpTimeout }).catch(() => {});
         const hudState = await page.evaluate(() => ({
           solar: window.__hm.state().globeSolar,
+          solarOffset: window.__hm.state().globeSolarOffset,
+          sunDuring: window.__hm.state().globeSunDir,
           tour: window.__hm.state().globeTour,
           tourPressed: document.querySelector("#globe-tour-btn")?.getAttribute("aria-pressed")
         }));
-        if (!hudState.solar || !hudState.tour || hudState.tourPressed !== "true") throw new Error(`globe solar/tour toggle failed: ${JSON.stringify(hudState)}`);
+        if (!hudState.solar || !hudState.tour || hudState.tourPressed !== "true" || hudState.solarOffset <= 0) {
+          throw new Error(`globe solar/tour toggle failed: ${JSON.stringify(hudState)}`);
+        }
+        await page.locator("#globe-solar-btn").click();
+        await page.waitForTimeout(80);
+        const sunAfterReset = await page.evaluate(() => ({
+          solar: window.__hm.state().globeSolar,
+          offset: window.__hm.state().globeSolarOffset,
+          sun: window.__hm.state().globeSunDir
+        }));
+        const sunDrift = Math.hypot(
+          sunAfterReset.sun[0] - sunBefore[0],
+          sunAfterReset.sun[1] - sunBefore[1],
+          sunAfterReset.sun[2] - sunBefore[2]
+        );
+        if (sunAfterReset.solar || sunAfterReset.offset !== 0 || sunDrift > 0.02) {
+          throw new Error(`solar timelapse off failed to restore live uSunDir: before=${JSON.stringify(sunBefore)} after=${JSON.stringify(sunAfterReset)}`);
+        }
         await page.mouse.move(surfSpot.x, surfSpot.y);
         await page.mouse.wheel(0, -100);
         await page.waitForTimeout(180);
@@ -340,7 +425,38 @@ try {
         if (windLayer !== "wind") throw new Error("globe wind layer did not activate");
         await page.locator("#reset-view").click();
         await page.locator("#layer-daynight").click();
-        console.log(`globe smoke ok: ${initialLabels.length} labels, tapped=${tapLbl.id}, label-drag yaw ${before} -> ${after}, wheelZoom=${afterWheel.zoom.toFixed(1)}x, rightTilt=${afterRightDrag.tilt.toFixed(2)}, cityZoom=${deepState.zoom.toFixed(1)}x, minorCities=${deepState.visibleMinorCities}, probe=${deepState.probePlace}`);
+        console.log(`globe smoke ok: ${initialLabels.length} labels, tapped=${tapLbl.id}, label-drag yaw ${before} -> ${after}, wheelZoom=${afterWheel.zoom.toFixed(1)}x, rightTilt=${afterRightDrag.tilt.toFixed(2)}, cityZoom=${deepState.zoom.toFixed(1)}x, hdDetail=${deepState.detailRenders}(${deepState.detailAlpha}), minorCities=${deepState.visibleMinorCities}, probe=${deepState.probePlace}`);
+      }
+
+      if (vp.name === "mobile" && theme === "globe") {
+        // Verify mobile fullscreen entry, optics drawer & zero horizontal overflow
+        await page.locator("#globe-fullscreen-btn").click();
+        await page.waitForTimeout(220);
+        const mFs = await page.evaluate(() => ({
+          bodyFs: document.body.classList.contains("globe-fullscreen"),
+          exitVisible: !document.querySelector("#globe-exit-fs").hidden,
+          overflow: document.documentElement.scrollWidth > innerWidth + 1
+        }));
+        if (!mFs.bodyFs || !mFs.exitVisible || mFs.overflow) {
+          throw new Error(`mobile globe fullscreen failed: ${JSON.stringify(mFs)}`);
+        }
+        await page.screenshot({ path: resolve(out, "mobile-globe-fullscreen.png"), animations: "disabled" });
+        await page.locator("#globe-optics-btn").click();
+        await page.waitForTimeout(160);
+        await page.locator('[data-globe-preset="clean-hd"]').click();
+        await page.waitForTimeout(160);
+        const mClean = await page.evaluate(() => ({
+          opts: window.__hm.state().globeOptics,
+          overflow: document.documentElement.scrollWidth > innerWidth + 1
+        }));
+        if (mClean.opts.lighting !== "daylight" || mClean.opts.clouds || mClean.overflow) {
+          throw new Error(`mobile globe clean-hd failed: ${JSON.stringify(mClean)}`);
+        }
+        await page.locator('[data-globe-preset="balanced"]').click();
+        await page.locator("#globe-optics-close").click();
+        await page.locator("#globe-exit-fs").click();
+        await page.waitForTimeout(160);
+        console.log("mobile globe fullscreen & optics smoke ok");
       }
 
       if (vp.name === "desktop" && theme === "works") {
@@ -356,9 +472,10 @@ try {
         if (starInfo.count !== 14 || starInfo.labels !== 14) throw new Error(`expected 14 stars & labels, got ${JSON.stringify(starInfo)}`);
         if (starInfo.ySpread < 180) throw new Error(`works 3D vertical spread too flat: ${JSON.stringify(starInfo)}`);
 
+        const worksTimeout = useSwiftShader ? 12000 : 4000;
         const before = await page.evaluate(() => Number(document.body.dataset.camYaw));
         await page.mouse.move(260, 400); await page.mouse.down(); await page.mouse.move(540, 420, { steps: 8 }); await page.mouse.up();
-        await page.waitForTimeout(240);
+        await page.waitForFunction(b => Math.abs(Number(document.body.dataset.camYaw) - b) >= 0.45, before, { polling: 80, timeout: worksTimeout }).catch(() => {});
         const after = await page.evaluate(() => Number(document.body.dataset.camYaw));
         if (Math.abs(after - before) < 0.45) throw new Error(`works star map failed to drag freely over hero area: before=${before} after=${after}`);
         console.log(`works smoke ok: 14 stars, ySpread=${starInfo.ySpread}px, yaw ${before} -> ${after}`);
@@ -367,17 +484,25 @@ try {
       if (vp.name === "desktop" && theme === "newyear") {
         const beforeBursts = await page.evaluate(() => Number(document.body.dataset.fireworkBursts || 0));
         await page.locator("#finale-button").click();
-        await page.waitForTimeout(700);
+        await page.waitForFunction(b => Number(document.body.dataset.fireworkBursts || 0) >= b + 2, beforeBursts, { polling: 100, timeout: useSwiftShader ? 10000 : 4000 }).catch(() => {});
         const afterBursts = await page.evaluate(() => Number(document.body.dataset.fireworkBursts || 0));
         if (afterBursts < beforeBursts + 2) throw new Error(`grand finale did not fire salvo: ${beforeBursts} -> ${afterBursts}`);
         await page.screenshot({ path: resolve(out, "desktop-newyear-finale.png"), animations: "disabled" });
+      }
+
+      if (vp.name === "desktop" && theme === "mayday") {
+        const beforeBoosts = await page.evaluate(() => Number(document.body.dataset.gearBoosts || 0));
+        await page.mouse.click(960, 460);
+        await page.waitForTimeout(160);
+        const afterBoosts = await page.evaluate(() => Number(document.body.dataset.gearBoosts || 0));
+        if (afterBoosts < beforeBoosts + 1) throw new Error(`mayday gear click did not trigger boost: ${beforeBoosts} -> ${afterBoosts}`);
       }
     }
 
     if (vp.name === "desktop") {
       // Deep link ?theme=globe&voice=all&lang=zh must open panel & play with rate/prev/next/ducking
       await page.goto(`${baseUrl}/?theme=globe&voice=all&lang=zh`, { waitUntil: "domcontentloaded" });
-      await page.waitForFunction(() => document.body.dataset.voiceState === "playing", null, { timeout: 8000 });
+      await page.waitForFunction(() => document.body.dataset.voiceState === "playing", null, { polling: 100, timeout: useSwiftShader ? 16000 : 8000 });
       await page.locator('[data-voice-rate="1.15"]').click();
       await page.waitForTimeout(140);
       const vs = await page.evaluate(() => ({

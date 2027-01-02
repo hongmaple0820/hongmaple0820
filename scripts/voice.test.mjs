@@ -104,3 +104,63 @@ test("voice guide supports play, pause, resume, prev/next, rate, voice list, cue
   delete globalThis.window;
   delete globalThis.SpeechSynthesisUtterance;
 });
+
+test("studio audio reloads target chapter track when resumed after paused cross-chapter jump", async () => {
+  const loadedSrcs = [];
+  let playCalls = 0;
+  class FakeAudio {
+    constructor() {
+      this._src = "";
+      this.currentTime = 0;
+      this.duration = 60;
+      this.playbackRate = 1;
+      this.paused = true;
+    }
+    set src(v) { this._src = v; if (v) loadedSrcs.push(v); }
+    get src() { return this._src; }
+    removeAttribute(name) { if (name === "src") this._src = ""; }
+    addEventListener(ev, fn) { if (ev === "loadedmetadata") setTimeout(() => fn(), 5); }
+    load() {}
+    pause() { this.paused = true; }
+    play() { this.paused = false; playCalls++; return Promise.resolve(); }
+  }
+  const fakeManifest = {
+    voices: { zh: { label: "Studio ZH" } },
+    tracks: {
+      zh: {
+        summary2026: { src: "./audio/zh-summary2026.mp3", voiceLabel: "Studio ZH", cues: [{ text: "ch1-a", start: 0, end: 2 }] },
+        outlook2027: { src: "./audio/zh-outlook2027.mp3", voiceLabel: "Studio ZH", cues: [{ text: "ch2-a", start: 0, end: 2 }] },
+        projects: { src: "./audio/zh-projects.mp3", voiceLabel: "Studio ZH", cues: [{ text: "ch3-a", start: 0, end: 2 }] }
+      }
+    }
+  };
+  const origFetch = globalThis.fetch;
+  const origAudio = globalThis.Audio;
+  const origLocation = globalThis.location;
+  globalThis.window = {};
+  globalThis.Audio = FakeAudio;
+  globalThis.location = { protocol: "http:" };
+  globalThis.fetch = async () => ({ ok: true, json: async () => fakeManifest });
+
+  try {
+    const guide = createVoiceGuide({ getLang: () => "zh" });
+    await new Promise(r => setTimeout(r, 25));
+    assert.equal(guide.play(ALL_CHAPTER_ID), true);
+    await new Promise(r => setTimeout(r, 25));
+    assert.equal(loadedSrcs[loadedSrcs.length - 1], "./audio/zh-summary2026.mp3");
+
+    assert.equal(guide.pause(), true);
+    assert.equal(guide.next(), true);
+    assert.equal(guide.getState().chapterId, "outlook2027");
+    assert.equal(guide.resume(), true);
+    await new Promise(r => setTimeout(r, 25));
+    assert.equal(loadedSrcs[loadedSrcs.length - 1], "./audio/zh-outlook2027.mp3");
+    assert.ok(playCalls >= 2);
+    guide.stop();
+  } finally {
+    globalThis.fetch = origFetch;
+    if (origAudio === undefined) delete globalThis.Audio; else globalThis.Audio = origAudio;
+    if (origLocation === undefined) delete globalThis.location; else globalThis.location = origLocation;
+    delete globalThis.window;
+  }
+});
