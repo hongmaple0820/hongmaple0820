@@ -231,7 +231,7 @@
       <h3><a href="https://ai-game-vault.hongmaple.top/">AI Game Vault</a></h3>
       <p><strong>AI Game Collection · 503+ Games</strong></p>
       <p>在线 AI 游戏盒子 —— 503 款 AI 创意网页游戏集中收纳，独立域名直达即玩，无需下载安装。</p>
-      <p><code>Online</code> <code>503 款游戏</code> <code>0 下载安装</code> <code>1 链接直达</code></p>
+      <p><code>Online</code> <code>559 款游戏</code> <code>0 下载安装</code> <code>1 链接直达</code></p>
       <p><sub>在线应用 · AI 游戏 · 503+ Games</sub></p>
       <p><a href="https://ai-game-vault.hongmaple.top/">在线体验</a></p>
     </td>
