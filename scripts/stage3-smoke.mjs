@@ -74,7 +74,8 @@ async function run() {
       heatmapCells: document.querySelectorAll('[data-testid="stats-heatmap"] .hm-cell').length,
       langRows: document.querySelectorAll('[data-testid="stats-languages"] .lang-row').length,
       topRepos: document.querySelectorAll('[data-testid="stats-top-repos"] .repo-rank-row').length,
-      hasUmamiPanel: Boolean(document.querySelector('[data-testid="stats-umami-panel"]')),
+      hasTelemetryPanel: Boolean(document.querySelector('[data-testid="site-telemetry-panel"]')),
+      hasFooterHud: Boolean(document.querySelector('[data-testid="site-telemetry-hud"]')),
       hasAudioCapsule: Boolean(document.querySelector('[data-testid="audio-capsule"]'))
     }));
 
@@ -83,7 +84,9 @@ async function run() {
     if (statsCheck.heatmapCells < 300) throw new Error(`Expected >=300 heatmap cells, got ${statsCheck.heatmapCells}`);
     if (statsCheck.langRows < 3) throw new Error(`Expected >=3 languages, got ${statsCheck.langRows}`);
     if (statsCheck.topRepos < 3) throw new Error(`Expected >=3 top repos, got ${statsCheck.topRepos}`);
-    if (!statsCheck.hasUmamiPanel || !statsCheck.hasAudioCapsule) throw new Error("Missing Umami panel or Audio capsule");
+    if (!statsCheck.hasTelemetryPanel || !statsCheck.hasFooterHud || !statsCheck.hasAudioCapsule) {
+      throw new Error("Missing dual-source Telemetry panel, Footer HUD, or Audio capsule");
+    }
     await page.screenshot({ path: join(OUT_DIR, "stats-desktop-1440.png") });
 
     // Open AudioDock -> verify Music tab, Playlist ID toggle, Voice Guide tab

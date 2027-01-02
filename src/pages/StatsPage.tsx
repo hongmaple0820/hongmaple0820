@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Activity,
   ArrowUpRight,
@@ -13,79 +13,14 @@ import {
 } from "lucide-react";
 import { TELEMETRY } from "@/data/telemetry-types";
 import { CONTENT, MOMENTS, POSTS } from "@/data/content-types";
-import { STUDIO_API_BASE } from "@/data/api-config";
 import { useStudio } from "@/context/StudioContext";
 import { SiteTelemetryHud } from "@/components/SiteTelemetryHud";
 
-interface UmamiState {
-  loading: boolean;
-  configured: boolean;
-  reachable: boolean;
-  range: "7d" | "30d";
-  pageviews: number;
-  visitors: number;
-  visits: number;
-  avgDurationSec: number;
-  series: Array<{ date: string; views: number; visitors: number }>;
-  topPages: Array<{ path: string; views: number }>;
-}
-
 export function StatsPage() {
-  const { lang, openPost } = useStudio();
+  const { lang } = useStudio();
   const zh = lang === "zh";
 
-  const [range, setRange] = useState<"7d" | "30d">("30d");
   const [hoveredDay, setHoveredDay] = useState<{ date: string; count: number } | null>(null);
-  const [umami, setUmami] = useState<UmamiState>({
-    loading: true,
-    configured: false,
-    reachable: false,
-    range: "30d",
-    pageviews: 0,
-    visitors: 0,
-    visits: 0,
-    avgDurationSec: 0,
-    series: [],
-    topPages: []
-  });
-
-  useEffect(() => {
-    let cancelled = false;
-    setUmami(prev => ({ ...prev, loading: true, range }));
-
-    fetch(`${STUDIO_API_BASE}/api/stats/overview?range=${range}`, {
-      signal: AbortSignal.timeout(4500)
-    })
-      .then(r => (r.ok ? r.json() : null))
-      .then(data => {
-        if (cancelled) return;
-        if (!data || !data.ok) {
-          setUmami(prev => ({ ...prev, loading: false, reachable: false, configured: false }));
-          return;
-        }
-        setUmami({
-          loading: false,
-          configured: Boolean(data.configured),
-          reachable: true,
-          range,
-          pageviews: Number(data.pageviews || 0),
-          visitors: Number(data.visitors || 0),
-          visits: Number(data.visits || 0),
-          avgDurationSec: Number(data.avgDurationSec || 0),
-          series: Array.isArray(data.series) ? data.series : [],
-          topPages: Array.isArray(data.topPages) ? data.topPages : []
-        });
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setUmami(prev => ({ ...prev, loading: false, reachable: false, configured: false }));
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [range]);
 
   // Organize 364 days into 52 columns x 7 rows for the interactive heatmap
   const heatmapWeeks = useMemo(() => {
@@ -102,24 +37,6 @@ export function StatsPage() {
     () => Math.max(1, ...TELEMETRY.weeklyTrend.map(w => w.count)),
     []
   );
-
-  // Build SVG smooth area path for Umami pageviews if available
-  const umamiChartPath = useMemo(() => {
-    const pts = umami.series;
-    if (pts.length < 2) return null;
-    const W = 560;
-    const H = 140;
-    const padX = 12;
-    const padY = 14;
-    const maxV = Math.max(1, ...pts.map(p => p.views));
-    const coords = pts.map((p, i) => ({
-      x: padX + (i / (pts.length - 1)) * (W - padX * 2),
-      y: H - padY - (p.views / maxV) * (H - padY * 2)
-    }));
-    const line = coords.map((c, i) => `${i === 0 ? "M" : "L"}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
-    const area = `${line} L${coords[coords.length - 1].x.toFixed(1)},${(H - padY).toFixed(1)} L${coords[0].x.toFixed(1)},${(H - padY).toFixed(1)} Z`;
-    return { W, H, line, area, maxV };
-  }, [umami.series]);
 
   return (
     <section className="page-wrap" data-testid="stats-page">
@@ -393,104 +310,6 @@ export function StatsPage() {
               ))}
             </div>
           </div>
-        </div>
-
-        {/* 5. Umami Privacy-Friendly Site Traffic (Edge Proxied) */}
-        <div className="stats-panel" data-testid="stats-umami-panel">
-          <div className="stats-panel-head">
-            <div>
-              <h2 className="stats-panel-title">{zh ? "站点访问统计（Umami 边缘代理）" : "Site Traffic (Umami Edge Proxy)"}</h2>
-              <p className="stats-panel-sub">
-                {zh
-                  ? "零 Cookie 隐私友好统计，密钥托管在 Cloudflare Worker (blog-api.hongmaple.top)"
-                  : "Cookieless privacy analytics proxied via Cloudflare Worker (blog-api.hongmaple.top)"}
-              </p>
-            </div>
-            <div className="segmented" role="group" aria-label="Umami range">
-              {(["7d", "30d"] as const).map(r => (
-                <button
-                  key={r}
-                  type="button"
-                  className={`seg-btn${range === r ? " active" : ""}`}
-                  onClick={() => setRange(r)}
-                >
-                  {r === "7d" ? (zh ? "近 7 天" : "7 Days") : zh ? "近 30 天" : "30 Days"}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {umami.configured && umami.reachable ? (
-            <>
-              <div className="stats-kpi-grid" style={{ marginBottom: 18 }}>
-                <div className="stats-kpi-card">
-                  <span className="stats-kpi-label">{zh ? "浏览量 (PV)" : "Pageviews"}</span>
-                  <strong className="stats-kpi-val">{umami.pageviews.toLocaleString("en-US")}</strong>
-                </div>
-                <div className="stats-kpi-card">
-                  <span className="stats-kpi-label">{zh ? "独立访客 (UV)" : "Visitors"}</span>
-                  <strong className="stats-kpi-val">{umami.visitors.toLocaleString("en-US")}</strong>
-                </div>
-                <div className="stats-kpi-card">
-                  <span className="stats-kpi-label">{zh ? "访问会话" : "Visits"}</span>
-                  <strong className="stats-kpi-val">{umami.visits.toLocaleString("en-US")}</strong>
-                </div>
-                <div className="stats-kpi-card">
-                  <span className="stats-kpi-label">{zh ? "平均停留" : "Avg Duration"}</span>
-                  <strong className="stats-kpi-val">{umami.avgDurationSec}s</strong>
-                </div>
-              </div>
-
-              {umamiChartPath && (
-                <div className="umami-chart-wrap">
-                  <svg viewBox={`0 0 ${umamiChartPath.W} ${umamiChartPath.H}`} className="umami-svg">
-                    <defs>
-                      <linearGradient id="umamiAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.4" />
-                        <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.02" />
-                      </linearGradient>
-                    </defs>
-                    <path d={umamiChartPath.area} fill="url(#umamiAreaGrad)" />
-                    <path d={umamiChartPath.line} fill="none" stroke="var(--accent)" strokeWidth="2.2" />
-                  </svg>
-                </div>
-              )}
-
-              {umami.topPages.length > 0 && (
-                <div className="push-stream" style={{ marginTop: 14 }}>
-                  {umami.topPages.slice(0, 6).map(tp => (
-                    <div key={tp.path} className="push-row">
-                      <span className="push-name">{tp.path}</span>
-                      <span className="push-meta">{tp.views} PV</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="giscus-setup-card" data-testid="umami-setup-card">
-              <p className="giscus-setup-lead">
-                {zh
-                  ? "Umami 边缘代理代码已在 worker/src/index.mjs 准备完毕。部署 Worker 并配置两个 Secret 后，这里会自动渲染真实 PV/UV 趋势曲线与热门文章排行："
-                  : "Umami edge proxy is ready in worker/src/index.mjs. Deploy the Worker and bind two secrets to activate live PV/UV curves:"}
-              </p>
-              <div className="chip-list" style={{ marginBottom: 14 }}>
-                <span className="chip">cd worker &amp;&amp; npx wrangler deploy</span>
-                <span className="chip">wrangler secret put UMAMI_API_KEY</span>
-                <span className="chip">wrangler secret put UMAMI_WEBSITE_ID</span>
-              </div>
-              <div className="push-stream">
-                {POSTS.map(p => (
-                  <button key={p.slug} type="button" className="push-row" onClick={() => openPost(p.slug)}>
-                    <span className="push-name">{p.title}</span>
-                    <span className="push-meta">
-                      {p.words} {zh ? "字" : "words"} · {p.date}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </section>

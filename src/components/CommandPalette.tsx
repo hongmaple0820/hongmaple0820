@@ -165,7 +165,7 @@ export function CommandPalette() {
       { path: "/blog", label: t.nav.blog, kw: "blog posts markdown 博客 文章 rss" },
       { path: "/moments", label: t.nav.moments, kw: `moments notes 随笔 动态 ${MOMENTS.length}` },
       { path: "/guestbook", label: t.nav.guestbook, kw: "guestbook giscus 留言板" },
-      { path: "/stats", label: t.nav.stats, kw: "stats analytics umami github 数据 看板 热力图" }
+      { path: "/stats", label: t.nav.stats, kw: "stats analytics vercount github 数据 看板 热力图 访问 在线" }
     ];
 
     const pages: CommandItem[] = pageEntries.map(p => ({

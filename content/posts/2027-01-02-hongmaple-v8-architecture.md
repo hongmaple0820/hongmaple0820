@@ -96,4 +96,4 @@ const tick = (now: number) => {
 | 独立留言板 | 专属 `Guestbook` 分类 | 独立空间沉淀访客对话，零数据库、零垃圾广告 |
 | 主题与语言 | `postMessage` 实时同步 | 切换站内深浅色与中英文时，评论区同步变色与切语 |
 
-下一步（阶段 3），我们会在同域下接入轻量 Cloudflare Worker，把网易云全网搜歌/歌单播放器与神经语音导览收进统一的 `AudioBus` 音频总线，同时把 Umami 访问曲线和 GitHub 开源生态数据合流到 `/stats` 数据看板。
+下一步（阶段 3），我们会在同域下接入轻量 Cloudflare Worker，把网易云全网搜歌/歌单播放器与神经语音导览收进统一的 `AudioBus` 音频总线，同时把零 Cookie 双源实时访问统计与 GitHub 开源生态数据合流到 `/stats` 数据看板。

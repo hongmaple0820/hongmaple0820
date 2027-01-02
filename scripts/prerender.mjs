@@ -102,7 +102,7 @@ export function buildStaticRouteSpecs(content) {
       path: "/stats",
       title: "开源生态与站点数据看板 | 鸿枫 HongMaple Studio",
       description:
-        "基于 GitHub GraphQL 同步的 52 周提交热力图、语言占比、仓库排行与 Umami 隐私友好访问统计。"
+        "基于 GitHub GraphQL 同步的 52 周提交热力图、语言占比、仓库排行与零 Cookie 双源实时访问统计。"
     }
   ];
 

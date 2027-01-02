@@ -1,9 +1,7 @@
 // HongMaple v8 Studio Edge API Worker (blog-api.hongmaple.top)
-// Dual-purpose zero-cost Cloudflare Worker:
-//   1. NetEase Cloud Music proxy (/api/music/playlist, /search, /song, /lyric)
-//      with Edge Cache, VIP 30s trial detection, and Meting fallback.
-//   2. Umami Analytics proxy (/api/stats/overview) keeping API secrets server-side
-//      with 5-minute Edge Cache and clean unconfigured status payload.
+// Zero-cost Cloudflare Worker powering NetEase Cloud Music proxy
+// (/api/music/playlist, /search, /song, /lyric) with Edge Cache,
+// VIP 30s trial detection, and automatic Meting fallback.
 
 const NETEASE_HEADERS = {
   "User-Agent":
@@ -113,50 +111,6 @@ export function normalizeSearchPayload(payload, keyword = "") {
     query: keyword,
     trackCount: tracks.length,
     tracks
-  };
-}
-
-export function normalizeUmamiOverview(statsRaw, pageviewsRaw, topPagesRaw, range = "30d") {
-  const num = v => {
-    if (typeof v === "number") return v;
-    if (v && typeof v === "object" && typeof v.value === "number") return v.value;
-    return 0;
-  };
-  const pageviews = num(statsRaw?.pageviews);
-  const visitors = num(statsRaw?.visitors);
-  const visits = num(statsRaw?.visits);
-  const bounces = num(statsRaw?.bounces);
-  const totaltime = num(statsRaw?.totaltime);
-  const avgDurationSec = visits > 0 ? Math.round(totaltime / visits) : 0;
-
-  const seriesRaw = Array.isArray(pageviewsRaw?.pageviews) ? pageviewsRaw.pageviews : [];
-  const sessionsRaw = Array.isArray(pageviewsRaw?.sessions) ? pageviewsRaw.sessions : [];
-  const sessionByX = new Map(sessionsRaw.map(pt => [String(pt.x), Number(pt.y || 0)]));
-  const series = seriesRaw.map(pt => ({
-    date: String(pt.x || "").slice(0, 10),
-    views: Number(pt.y || 0),
-    visitors: sessionByX.get(String(pt.x || "")) ?? 0
-  }));
-
-  const topPages = (Array.isArray(topPagesRaw) ? topPagesRaw : [])
-    .slice(0, 10)
-    .map(item => ({
-      path: String(item.x || item.url || "/"),
-      views: Number(item.y || item.views || 0)
-    }));
-
-  return {
-    ok: true,
-    configured: true,
-    range,
-    pageviews,
-    visitors,
-    visits,
-    bounces,
-    avgDurationSec,
-    series,
-    topPages,
-    updatedAt: new Date().toISOString()
   };
 }
 
@@ -304,60 +258,6 @@ async function handleMusicLyric(url, env, origin) {
   }
 }
 
-async function handleStatsOverview(url, env, origin) {
-  const range = url.searchParams.get("range") === "7d" ? "7d" : "30d";
-  const websiteId = String(env.UMAMI_WEBSITE_ID || "").trim();
-  const apiKey = String(env.UMAMI_API_KEY || "").trim();
-  const baseUrl = String(env.UMAMI_BASE_URL || "https://api.umami.is/v1").replace(/\/+$/, "");
-
-  if (!websiteId || !apiKey) {
-    return jsonResponse(
-      {
-        ok: true,
-        configured: false,
-        range,
-        message: "Configure UMAMI_API_KEY and UMAMI_WEBSITE_ID Worker secrets to enable live site telemetry.",
-        pageviews: 0,
-        visitors: 0,
-        visits: 0,
-        bounces: 0,
-        avgDurationSec: 0,
-        series: [],
-        topPages: []
-      },
-      { ttl: 60, origin, env }
-    );
-  }
-
-  const days = range === "7d" ? 7 : 30;
-  const endAt = Date.now();
-  const startAt = endAt - days * 86400_000;
-  const headers = {
-    Accept: "application/json",
-    "x-umami-api-key": apiKey,
-    Authorization: `Bearer ${apiKey}`
-  };
-
-  try {
-    const qs = `startAt=${startAt}&endAt=${endAt}`;
-    const [statsRaw, pageviewsRaw, topPagesRaw] = await Promise.all([
-      fetchJson(`${baseUrl}/websites/${websiteId}/stats?${qs}`, { headers }),
-      fetchJson(`${baseUrl}/websites/${websiteId}/pageviews?${qs}&unit=day&timezone=Asia/Shanghai`, { headers }),
-      fetchJson(`${baseUrl}/websites/${websiteId}/metrics?${qs}&type=url`, { headers })
-    ]);
-    return jsonResponse(normalizeUmamiOverview(statsRaw, pageviewsRaw, topPagesRaw, range), {
-      ttl: 300,
-      origin,
-      env
-    });
-  } catch (err) {
-    return jsonResponse(
-      { ok: false, configured: true, error: "Umami upstream request failed", detail: String(err?.message || err) },
-      { status: 502, origin, env }
-    );
-  }
-}
-
 export async function handleRequest(request, env = {}, ctx = null) {
   const url = new URL(request.url);
   const origin = request.headers.get("Origin") || "";
@@ -389,7 +289,6 @@ export async function handleRequest(request, env = {}, ctx = null) {
       {
         ok: true,
         service: "hongmaple-studio-api",
-        umamiConfigured: Boolean(env.UMAMI_WEBSITE_ID && env.UMAMI_API_KEY),
         now: new Date().toISOString()
       },
       { ttl: 30, origin, env }
@@ -402,8 +301,6 @@ export async function handleRequest(request, env = {}, ctx = null) {
     res = await handleMusicSong(url, env, origin);
   } else if (url.pathname === "/api/music/lyric") {
     res = await handleMusicLyric(url, env, origin);
-  } else if (url.pathname === "/api/stats/overview") {
-    res = await handleStatsOverview(url, env, origin);
   } else {
     res = jsonResponse({ ok: false, error: "Route not found" }, { status: 404, origin, env });
   }

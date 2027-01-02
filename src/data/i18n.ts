@@ -160,9 +160,9 @@ export const COPY = {
         desc: "正在按阶段 2 施工：纯零运维 Giscus（GitHub Discussions）独立留言空间，实时同步深浅色与中英语言，无需独立数据库。"
       },
       stats: {
-        kicker: "STAGE 3 · OPEN SOURCE & UMAMI TELEMETRY",
+        kicker: "STAGE 3 · OPEN SOURCE & LIVE TELEMETRY",
         title: "开源生态与站点数据看板",
-        desc: "正在按阶段 3 施工：汇总真实 GitHub 提交热力图、语言占比、仓库星标排行，以及通过 Cloudflare Worker 代理的 Umami 隐私友好访问曲线。"
+        desc: "汇总真实 GitHub 提交热力图、语言占比、仓库星标排行，以及零 Cookie 双源实时访问统计（Vercount + stats.hongmaple.top）。"
       },
       backHome: "返回首页 3D 地球仪",
       browseWorks: "浏览作品展厅"
@@ -329,9 +329,9 @@ export const COPY = {
         desc: "Scheduled for Stage 2: zero-maintenance Giscus (GitHub Discussions) guestbook synced with studio dark/light themes and bilingual UI."
       },
       stats: {
-        kicker: "STAGE 3 · OPEN SOURCE & UMAMI TELEMETRY",
+        kicker: "STAGE 3 · OPEN SOURCE & LIVE TELEMETRY",
         title: "Open Source & Site Telemetry",
-        desc: "Scheduled for Stage 3: live GitHub contribution heatmap, language share, top repositories, and privacy-friendly Umami analytics via Cloudflare Worker."
+        desc: "Live GitHub contribution heatmap, language share, top repositories, and cookieless dual-source site telemetry (Vercount + stats.hongmaple.top)."
       },
       backHome: "Back to Home & 3D Globe",
       browseWorks: "Browse Works"

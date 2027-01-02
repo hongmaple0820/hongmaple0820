@@ -8,8 +8,7 @@ import {
   isAllowedOrigin,
   normalizePlaylistPayload,
   normalizeSearchPayload,
-  normalizeTrack,
-  normalizeUmamiOverview
+  normalizeTrack
 } from "../worker/src/index.mjs";
 import { foldTelemetry } from "./sync-telemetry.mjs";
 
@@ -27,7 +26,7 @@ test("Cloudflare Worker CORS allowlist & playlist ID extraction work safely", ()
   assert.equal(extractPlaylistId("bad-id"), "");
 });
 
-test("Cloudflare Worker normalizes NetEase tracks, VIP trial flag, playlist, search & Umami stats", () => {
+test("Cloudflare Worker normalizes NetEase tracks, VIP trial flag, playlist & search", () => {
   const vipTrack = normalizeTrack({
     id: 123456,
     name: "Sample Song",
@@ -50,27 +49,15 @@ test("Cloudflare Worker normalizes NetEase tracks, VIP trial flag, playlist, sea
   const sr = normalizeSearchPayload({ result: { songs: [{ id: 2002, name: "Found", fee: 8 }] } }, "Found");
   assert.equal(sr.ok, true);
   assert.equal(sr.trackCount, 1);
-
-  const umami = normalizeUmamiOverview(
-    { pageviews: { value: 1250 }, visitors: { value: 420 }, visits: { value: 500 }, totaltime: { value: 45000 } },
-    { pageviews: [{ x: "2027-01-01", y: 120 }], sessions: [{ x: "2027-01-01", y: 40 }] },
-    [{ x: "/posts/hongmaple-v8-architecture", y: 310 }],
-    "30d"
-  );
-  assert.equal(umami.configured, true);
-  assert.equal(umami.pageviews, 1250);
-  assert.equal(umami.avgDurationSec, 90);
-  assert.equal(umami.series[0].visitors, 40);
-  assert.equal(umami.topPages[0].views, 310);
 });
 
-test("Cloudflare Worker handles /api/health, OPTIONS preflight, validation errors & unconfigured Umami cleanly", async () => {
+test("Cloudflare Worker handles /api/health, OPTIONS preflight, validation errors & 404 cleanly", async () => {
   const health = await handleRequest(new Request(`${API_ORIGIN}/api/health`, { headers: { Origin: BLOG_ORIGIN } }), {});
   assert.equal(health.status, 200);
   assert.equal(health.headers.get("Access-Control-Allow-Origin"), BLOG_ORIGIN);
   const healthJson = await health.json();
   assert.equal(healthJson.ok, true);
-  assert.equal(healthJson.umamiConfigured, false);
+  assert.equal(healthJson.service, "hongmaple-studio-api");
 
   const preflight = await handleRequest(new Request(`${API_ORIGIN}/api/music/search`, { method: "OPTIONS", headers: { Origin: BLOG_ORIGIN } }), {});
   assert.equal(preflight.status, 204);
@@ -78,12 +65,8 @@ test("Cloudflare Worker handles /api/health, OPTIONS preflight, validation error
   const badSearch = await handleRequest(new Request(`${API_ORIGIN}/api/music/search`), {});
   assert.equal(badSearch.status, 400);
 
-  const unconfStats = await handleRequest(new Request(`${API_ORIGIN}/api/stats/overview?range=7d`), {});
-  assert.equal(unconfStats.status, 200);
-  const statsJson = await unconfStats.json();
-  assert.equal(statsJson.ok, true);
-  assert.equal(statsJson.configured, false);
-  assert.equal(statsJson.range, "7d");
+  const notFound = await handleRequest(new Request(`${API_ORIGIN}/api/unknown`), {});
+  assert.equal(notFound.status, 404);
 });
 
 test("Telemetry fold builds accurate heatmap, language share, top repos and real telemetry.json exists", async () => {

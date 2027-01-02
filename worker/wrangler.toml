@@ -10,8 +10,3 @@ routes = [
 [vars]
 ALLOWED_ORIGINS = "https://blog.hongmaple.top,https://hongmaple0820.github.io,https://scale-os.hongmaple.top"
 DEFAULT_PLAYLIST_ID = "3778678"
-UMAMI_BASE_URL = "https://api.umami.is/v1"
-
-# Configure secrets via Wrangler CLI (never commit keys):
-#   wrangler secret put UMAMI_API_KEY
-#   wrangler secret put UMAMI_WEBSITE_ID
