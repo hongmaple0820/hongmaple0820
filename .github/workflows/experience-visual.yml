@@ -44,6 +44,8 @@ jobs:
         run: node scripts/stage2-smoke.mjs
       - name: Run Stage 3 AudioBus & telemetry dashboard smoke
         run: node scripts/stage3-smoke.mjs
+      - name: Run Stage 4 prerender, 404 fallback & multi-viewport regression
+        run: node scripts/stage4-smoke.mjs
       - name: Upload rendered evidence
         if: always()
         uses: actions/upload-artifact@v4
