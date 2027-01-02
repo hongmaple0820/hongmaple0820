@@ -1,0 +1,651 @@
+{
+  "generatedAt": "2027-01-01T08:48:55.238Z",
+  "voices": {
+    "zh": {
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+0%",
+      "label": "晓晓 · 神经网络电台女声"
+    },
+    "en": {
+      "voice": "en-US-AriaNeural",
+      "rate": "+0%",
+      "label": "Aria · Neural Broadcast"
+    }
+  },
+  "tracks": {
+    "zh": {
+      "summary2026": {
+        "src": "./audio/zh-summary2026.mp3",
+        "bytes": 567309,
+        "duration": 94.51,
+        "voice": "zh-CN-XiaoxiaoNeural",
+        "voiceLabel": "晓晓 · 神经网络电台女声",
+        "vttCount": 11,
+        "cues": [
+          {
+            "text": "欢迎来到鸿枫的数字世界。现在由我为你播报第一篇章：2026 年度总结。",
+            "start": 0,
+            "end": 6.45
+          },
+          {
+            "text": "2026 年，是我把时间真正交还给创造的一年。",
+            "start": 6.45,
+            "end": 10.81
+          },
+          {
+            "text": "这一年，我没有急着追逐喧闹的概念，而是把一个个想做的东西，老老实实做成可以打开、",
+            "start": 10.81,
+            "end": 17.96
+          },
+          {
+            "text": "可以点击、可以天天使用的作品。",
+            "start": 17.96,
+            "end": 21.1
+          },
+          {
+            "text": "在开源工具这条线上，我陆续推出了 SCALE Engine 工程治理引擎、",
+            "start": 21.1,
+            "end": 27.2
+          },
+          {
+            "text": "Memloom 纯文件记忆操作系统、MapleOS 本地优先工作站、",
+            "start": 27.2,
+            "end": 32.96
+          },
+          {
+            "text": "Maple Skills 零依赖技能库，",
+            "start": 32.96,
+            "end": 36.27
+          },
+          {
+            "text": "还有 Magpie 和 DSH 两个插件合集。",
+            "start": 36.27,
+            "end": 40.11
+          },
+          {
+            "text": "它们都在回答同一个问题：当 AI 写代码越来越快，怎样让每一次交付都更可靠、",
+            "start": 40.11,
+            "end": 46.56
+          },
+          {
+            "text": "可审计、可复用。",
+            "start": 46.56,
+            "end": 48.48
+          },
+          {
+            "text": "过去一年，在 GitHub 上留下了超过一千八百三十次真实提交、",
+            "start": 48.48,
+            "end": 53.88
+          },
+          {
+            "text": "二十多个公开仓库、两百八十多颗 Star。",
+            "start": 53.88,
+            "end": 57.89
+          },
+          {
+            "text": "数字不算宏大，却足够诚实。与此同时，我也做了一批离生活更近的产品。",
+            "start": 57.89,
+            "end": 64.17
+          },
+          {
+            "text": "MapleSky 把三百六十度实景物理气象装进屏幕；",
+            "start": 64.17,
+            "end": 68.7
+          },
+          {
+            "text": "2027 拼假计算器帮大家把年假算出最优解；",
+            "start": 68.7,
+            "end": 72.54
+          },
+          {
+            "text": "还有 ChessVerse 弈界、AI Game Vault、",
+            "start": 72.54,
+            "end": 77.42
+          },
+          {
+            "text": "Beacon of Ash、MapleStrike，",
+            "start": 77.42,
+            "end": 81.78
+          },
+          {
+            "text": "以及你此刻所在的这座四季 3D 数字世界。",
+            "start": 81.78,
+            "end": 85.62
+          },
+          {
+            "text": "回头看，2026 留给我的不只是代码仓库，而是一种踏实的确认：认真做过的事，",
+            "start": 85.62,
+            "end": 92.24
+          },
+          {
+            "text": "真的会在光里留下来。",
+            "start": 92.24,
+            "end": 94.51
+          }
+        ]
+      },
+      "outlook2027": {
+        "src": "./audio/zh-outlook2027.mp3",
+        "bytes": 445197,
+        "duration": 74.16,
+        "voice": "zh-CN-XiaoxiaoNeural",
+        "voiceLabel": "晓晓 · 神经网络电台女声",
+        "vttCount": 12,
+        "cues": [
+          {
+            "text": "现在是第二篇章：2027 年展望。",
+            "start": 0,
+            "end": 3.57
+          },
+          {
+            "text": "站在新年的起点上，我想把三个方向做得更深、更透。",
+            "start": 3.57,
+            "end": 8.64
+          },
+          {
+            "text": "第一，让 AI Agent 真正走向工程级可靠。",
+            "start": 8.64,
+            "end": 13.14
+          },
+          {
+            "text": "SCALE Engine 会继续强化物理门禁与工作流状态机；",
+            "start": 13.14,
+            "end": 18.59
+          },
+          {
+            "text": "Memloom 会让跨 Agent 的长期记忆更自然、更抗衰减；",
+            "start": 18.59,
+            "end": 24.22
+          },
+          {
+            "text": "MapleOS 会成长为更完整的本地跨端工作站。",
+            "start": 24.22,
+            "end": 29.1
+          },
+          {
+            "text": "我希望 AI 不只是擅长回答问题，而是能稳稳地把工程交付到终点。",
+            "start": 29.1,
+            "end": 35.3
+          },
+          {
+            "text": "第二，让每一次交互都更有温度、更有灵魂。",
+            "start": 35.3,
+            "end": 39.61
+          },
+          {
+            "text": "就像你此刻听到的语音导览、能自由旋转三百六十度的昼夜地球仪、",
+            "start": 39.61,
+            "end": 45.43
+          },
+          {
+            "text": "带拖尾和冲击波的多弹型烟花，以及更温润自然的声景。",
+            "start": 45.43,
+            "end": 50.69
+          },
+          {
+            "text": "技术最终要落到人的感受上。第三，坚持开源与坦诚分享。",
+            "start": 50.69,
+            "end": 56.14
+          },
+          {
+            "text": "把踩过的坑、跑通的架构、验证过的技能与提示词都毫无保留地整理出来，",
+            "start": 56.14,
+            "end": 62.52
+          },
+          {
+            "text": "和更多独立开发者一起，把好用的东西留下来。",
+            "start": 62.52,
+            "end": 67.03
+          },
+          {
+            "text": "2027 年，不求一下子走很远，只希望每一步都算数。下一章，从今天起笔。",
+            "start": 67.03,
+            "end": 74.16
+          }
+        ]
+      },
+      "projects": {
+        "src": "./audio/zh-projects.mp3",
+        "bytes": 874605,
+        "duration": 145.73,
+        "voice": "zh-CN-XiaoxiaoNeural",
+        "voiceLabel": "晓晓 · 神经网络电台女声",
+        "vttCount": 19,
+        "cues": [
+          {
+            "text": "最后是第三篇章：我们都做过哪些项目，以及它们各自有什么作用。",
+            "start": 0,
+            "end": 5.98
+          },
+          {
+            "text": "先看七件开源核心作品。",
+            "start": 5.98,
+            "end": 8.52
+          },
+          {
+            "text": "SCALE Engine 是 AI 编程治理引擎，",
+            "start": 8.52,
+            "end": 12.51
+          },
+          {
+            "text": "用二十二道物理门禁和工作流状态机，把随机生成变成可审计的工程交付。",
+            "start": 12.51,
+            "end": 19.03
+          },
+          {
+            "text": "Memloom 是零 SQLite 的分层记忆操作系统，把长期记忆放进纯文件里，",
+            "start": 19.03,
+            "end": 25.92
+          },
+          {
+            "text": "让十三种 AI Agent 共享同一份经验。",
+            "start": 25.92,
+            "end": 29.91
+          },
+          {
+            "text": "MapleOS 是本地优先的跨端 AI 工作站，",
+            "start": 29.91,
+            "end": 33.89
+          },
+          {
+            "text": "用纯 Rust 微内核和桌面驾驶舱，整合模型网关、离线语音与机器人总线。",
+            "start": 33.89,
+            "end": 40.6
+          },
+          {
+            "text": "Maple Skills 是零依赖的工程技能库，把开发防线、",
+            "start": 40.6,
+            "end": 45.86
+          },
+          {
+            "text": "端到端测试和架构审计，沉淀成可复用的技能包。",
+            "start": 45.86,
+            "end": 50.39
+          },
+          {
+            "text": "Magpie Plugin Pack 为本地代理接入二十七个多通道，",
+            "start": 50.39,
+            "end": 56.19
+          },
+          {
+            "text": "并提供桌面置顶配额监控面板。",
+            "start": 56.19,
+            "end": 59.27
+          },
+          {
+            "text": "DSH Plugin Pack 提供六个原生零膨胀插件，覆盖公众号雷达、",
+            "start": 59.27,
+            "end": 65.43
+          },
+          {
+            "text": "远程运维、本地 CI/CD 与热点追踪。",
+            "start": 65.43,
+            "end": 69.24
+          },
+          {
+            "text": "MapleStrike 是 AI 原生 WebGL 战术竞技场，零外部资产，",
+            "start": 69.24,
+            "end": 75.4
+          },
+          {
+            "text": "支持与 LLM 实时对战或真人联机。",
+            "start": 75.4,
+            "end": 78.85
+          },
+          {
+            "text": "再看七件在线互动作品。",
+            "start": 78.85,
+            "end": 81.38
+          },
+          {
+            "text": "MapleSky 枫境是三百六十度实景物理气象引擎，融合昼夜地球仪、",
+            "start": 81.38,
+            "end": 87.55
+          },
+          {
+            "text": "声景与智能语音播报。",
+            "start": 87.55,
+            "end": 89.9
+          },
+          {
+            "text": "ModelAtlas 是 AI 作品盒子，",
+            "start": 89.9,
+            "end": 93.35
+          },
+          {
+            "text": "收录三百多件可直接体验的作品与原版提示词。",
+            "start": 93.35,
+            "end": 97.7
+          },
+          {
+            "text": "ChessVerse 弈界让人和 AI 同席对弈五种棋类，支持观战与复盘。",
+            "start": 97.7,
+            "end": 104.4
+          },
+          {
+            "text": "AI Game Vault 收纳了五百多款无需下载、打开即玩的 AI 网页游戏。",
+            "start": 104.4,
+            "end": 111.29
+          },
+          {
+            "text": "Beacon of Ash 灰烬之光是 Three.js 打造的写实 3D 动作",
+            "start": 111.29,
+            "end": 117.45
+          },
+          {
+            "text": "肉鸽，",
+            "start": 117.45,
+            "end": 118.18
+          },
+          {
+            "text": "带五幕编年史与自主 AI 小队。",
+            "start": 118.18,
+            "end": 121.26
+          },
+          {
+            "text": "2027 拼假计算器用九套 3D 节日舞台与动态规划算法，",
+            "start": 121.26,
+            "end": 126.15
+          },
+          {
+            "text": "算出请四休十三等最优假期方案。",
+            "start": 126.15,
+            "end": 129.42
+          },
+          {
+            "text": "AI 资讯聚合四十八个以上全球信源，提供热点榜单、时间线与杂志风简报。",
+            "start": 129.42,
+            "end": 136.12
+          },
+          {
+            "text": "每一个项目都在认真解决一个具体问题。",
+            "start": 136.12,
+            "end": 139.93
+          },
+          {
+            "text": "合在一起，就是我想留下的那句话：把认真做过的事，留在光里。",
+            "start": 139.93,
+            "end": 145.73
+          }
+        ]
+      }
+    },
+    "en": {
+      "summary2026": {
+        "src": "./audio/en-summary2026.mp3",
+        "bytes": 504093,
+        "duration": 83.98,
+        "voice": "en-US-AriaNeural",
+        "voiceLabel": "Aria · Neural Broadcast",
+        "vttCount": 11,
+        "cues": [
+          {
+            "text": "Welcome to the HongMaple digital world. Here is chapter one:",
+            "start": 0,
+            "end": 4.73
+          },
+          {
+            "text": "2026 in review. 2026 was the year I gave my time back to building. Instead of chasing noisy buz",
+            "start": 4.73,
+            "end": 11.83
+          },
+          {
+            "text": "zwords,",
+            "start": 11.83,
+            "end": 12.56
+          },
+          {
+            "text": "I turned ideas one by one into products you can actually open,",
+            "start": 12.56,
+            "end": 17.29
+          },
+          {
+            "text": "click and rely on every day. On the open-source core side,",
+            "start": 17.29,
+            "end": 21.75
+          },
+          {
+            "text": "I shipped SCALE Engine for AI coding governance,Memloom as a zero-SQLite memory OS,",
+            "start": 21.75,
+            "end": 28.3
+          },
+          {
+            "text": "MapleOS as a local-first workstation,Maple Skills as a zero-dependency skill library,",
+            "start": 28.3,
+            "end": 35.21
+          },
+          {
+            "text": "plus the Magpie and DSH plugin packs. All of them answer the same question:",
+            "start": 35.21,
+            "end": 40.94
+          },
+          {
+            "text": "as AI writes code faster,how do we keep every delivery reliable,auditable and reusable?",
+            "start": 40.94,
+            "end": 48.04
+          },
+          {
+            "text": "Across 2026,that turned into over 1,830 real GitHub contributions,",
+            "start": 48.04,
+            "end": 53.41
+          },
+          {
+            "text": "30 public repositories and 289 stars. Not huge numbers,",
+            "start": 53.41,
+            "end": 57.78
+          },
+          {
+            "text": "but honest ones. Closer to everyday life,I built MapleSky,a 360-degree physics weather engine,",
+            "start": 57.78,
+            "end": 65.33
+          },
+          {
+            "text": "the 2027 Holiday Planner,ChessVerse,AI Game Vault,Beacon of Ash,MapleStrike,",
+            "start": 65.33,
+            "end": 71.7
+          },
+          {
+            "text": "and this interactive seasonal 3D world. Looking back,",
+            "start": 71.7,
+            "end": 75.97
+          },
+          {
+            "text": "2026 gave me more than a list of repos. It left a quiet certainty:",
+            "start": 75.97,
+            "end": 80.89
+          },
+          {
+            "text": "work done with care really does stay.",
+            "start": 80.89,
+            "end": 83.98
+          }
+        ]
+      },
+      "outlook2027": {
+        "src": "./audio/en-outlook2027.mp3",
+        "bytes": 383709,
+        "duration": 63.91,
+        "voice": "en-US-AriaNeural",
+        "voiceLabel": "Aria · Neural Broadcast",
+        "vttCount": 12,
+        "cues": [
+          {
+            "text": "Now chapter two:the 2027 outlook. At the start of a new year,",
+            "start": 0,
+            "end": 4.24
+          },
+          {
+            "text": "I want to go deeper in three directions. First,",
+            "start": 4.24,
+            "end": 7.56
+          },
+          {
+            "text": "engineering-grade reliability for AI agents. SCALE Engine will keep sharpening its physical gat",
+            "start": 7.56,
+            "end": 14.54
+          },
+          {
+            "text": "es and workflow state machines,",
+            "start": 14.54,
+            "end": 16.87
+          },
+          {
+            "text": "Memloom will make cross-agent memory more natural,",
+            "start": 16.87,
+            "end": 20.61
+          },
+          {
+            "text": "and MapleOS will grow into a fuller local workstation. I want intelligence that does not merely",
+            "start": 20.61,
+            "end": 27.34
+          },
+          {
+            "text": " answer,",
+            "start": 27.34,
+            "end": 28.01
+          },
+          {
+            "text": "but ships reliably. Second,",
+            "start": 28.01,
+            "end": 30.09
+          },
+          {
+            "text": "warmer and more soulful interaction. Just like the voice guide you are hearing,",
+            "start": 30.09,
+            "end": 35.74
+          },
+          {
+            "text": "the 360-degree day-and-night globe,layered fireworks with trailing embers,",
+            "start": 35.74,
+            "end": 41.39
+          },
+          {
+            "text": "and calmer spatial soundscapes. Technology should always land on human feeling. Third,",
+            "start": 41.39,
+            "end": 47.7
+          },
+          {
+            "text": "open source and honest sharing. Publishing real lessons,",
+            "start": 47.7,
+            "end": 51.86
+          },
+          {
+            "text": "verified skills and working tools so more builders can create together. In 2027,",
+            "start": 51.86,
+            "end": 57.59
+          },
+          {
+            "text": "the goal is not a giant leap,only that every step counts. The next chapter begins today.",
+            "start": 57.59,
+            "end": 63.91
+          }
+        ]
+      },
+      "projects": {
+        "src": "./audio/en-projects.mp3",
+        "bytes": 680349,
+        "duration": 113.35,
+        "voice": "en-US-AriaNeural",
+        "voiceLabel": "Aria · Neural Broadcast",
+        "vttCount": 19,
+        "cues": [
+          {
+            "text": "Finally,chapter three:the projects we built,",
+            "start": 0,
+            "end": 3.69
+          },
+          {
+            "text": "and what each one does. Start with seven open-source core works. SCALE Engine is an AI coding g",
+            "start": 3.69,
+            "end": 10.79
+          },
+          {
+            "text": "overnance engine with 22 physical gates and workflow state machines that turn generation into a",
+            "start": 10.79,
+            "end": 18.16
+          },
+          {
+            "text": "uditable delivery. Memloom is a zero-SQLite layered memory OS storing long-term memory in plain",
+            "start": 18.16,
+            "end": 25.62
+          },
+          {
+            "text": " files across 13 AI agents. MapleOS is a local-first AI workstation built on a pure Rust microk",
+            "start": 25.62,
+            "end": 32.72
+          },
+          {
+            "text": "ernel with a desktop cockpit,",
+            "start": 32.72,
+            "end": 35.06
+          },
+          {
+            "text": "voice and bot bus. Maple Skills is a zero-dependency skill monorepo packaging guardrails,",
+            "start": 35.06,
+            "end": 42.07
+          },
+          {
+            "text": "E2E checks and audits. Magpie Plugin Pack adds 27 isolated channels and an always-on-top quota ",
+            "start": 42.07,
+            "end": 49.35
+          },
+          {
+            "text": "HUD. DSH Plugin Pack ships six native plugins covering feeds,",
+            "start": 49.35,
+            "end": 54.11
+          },
+          {
+            "text": "SSH ops,",
+            "start": 54.11,
+            "end": 54.83
+          },
+          {
+            "text": "local CI/CD and trend tracking. MapleStrike is an AI-native WebGL tactical arena with zero exte",
+            "start": 54.83,
+            "end": 62.2
+          },
+          {
+            "text": "rnal assets. Now seven live web works. MapleSky is a 360-degree physical weather engine with a ",
+            "start": 62.2,
+            "end": 69.39
+          },
+          {
+            "text": "day-night globe and voice briefing. ModelAtlas curates over 350 runnable AI demos with original",
+            "start": 69.39,
+            "end": 76.86
+          },
+          {
+            "text": " prompts. ChessVerse seats humans and agents across five classic board games. AI Game Vault col",
+            "start": 76.86,
+            "end": 84.14
+          },
+          {
+            "text": "lects over 500 instant-play browser games. Beacon of Ash is a realistic Three.js 3D action rogu",
+            "start": 84.14,
+            "end": 91.42
+          },
+          {
+            "text": "elite with an autonomous AI squad. The 2027 Holiday Planner pairs optimal leave math with nine ",
+            "start": 91.42,
+            "end": 98.61
+          },
+          {
+            "text": "3D festival stages. AI News aggregates 48+ curated global sources into daily briefings. Each pr",
+            "start": 98.61,
+            "end": 105.98
+          },
+          {
+            "text": "oject solves one concrete problem. Together they say:",
+            "start": 105.98,
+            "end": 110.2
+          },
+          {
+            "text": "work done with care,left in the light.",
+            "start": 110.2,
+            "end": 113.35
+          }
+        ]
+      }
+    }
+  }
+}
