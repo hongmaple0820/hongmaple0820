@@ -55,19 +55,32 @@ test("sync-blog-readme renders up to 5 latest posts, escapes unsafe text and val
   );
 });
 
-test("Refactored GitHub Profile README uses dark/light picture, latest posts, preserved work markers & zero seasonal clutter", async () => {
+test("Refactored GitHub Profile README uses dark/light picture, interactive stage cards, latest posts, preserved work markers & zero mojibake", async () => {
   const readme = await readFile(root("README.md"), "utf8");
   assert.match(readme, /<picture>/);
   assert.match(readme, /prefers-color-scheme: dark/);
   assert.match(readme, /prefers-color-scheme: light/);
   assert.match(readme, /assets\/profile-banner-dark\.svg/);
   assert.match(readme, /assets\/profile-banner-light\.svg/);
+  assert.match(readme, /assets\/stage-globe\.svg/);
+  assert.match(readme, /assets\/stage-voice\.svg/);
+  assert.match(readme, /assets\/star-map\.svg/);
   assert.match(readme, /<!-- BLOG:LATEST:START -->/);
   assert.match(readme, /<!-- BLOG:LATEST:END -->/);
   assert.match(readme, /<!-- WORKS:FEATURED:START -->/);
   assert.match(readme, /<!-- WORKS:ONLINE:START -->/);
   assert.match(readme, /blog\.hongmaple\.top/);
   assert.match(readme, /scale-os\.hongmaple\.top/);
+
+  // Anti-mojibake regression guard (rejects corrupted Chinese turned into ??? or U+FFFD)
+  assert.doesNotMatch(readme, /\?{3,}/, "README must not contain mojibake question-mark runs");
+  assert.doesNotMatch(readme, /\uFFFD/, "README must not contain Unicode replacement characters");
+  assert.match(readme, /## 关于我/);
+  assert.match(readme, /## 交互舞台/);
+  assert.match(readme, /## 最新文章/);
+  assert.match(readme, /## 代表作品/);
+  assert.match(readme, /## 开源数据/);
+  assert.match(readme, /## 交流与联系/);
 
   // Ensure legacy clutter and unrequested guestbook sync are absent
   assert.doesNotMatch(readme, /holiday-scene\.svg/);
