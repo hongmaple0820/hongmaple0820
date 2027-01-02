@@ -8,7 +8,7 @@
 import { writeFile, mkdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { WORKS } from "../experience/works-data.mjs";
+import { WORKS, ONLINE_WORKS } from "../experience/works-data.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUTPUT = resolve(ROOT, "assets/star-map.svg");
@@ -44,6 +44,13 @@ export function renderStarMap(works = WORKS) {
   const lines = pts.map((p, i) => {
     const n = pts[(i + 1) % pts.length];
     return `<line class="dash" style="--d:${i * 0.45}s" x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${n.x.toFixed(1)}" y2="${n.y.toFixed(1)}" stroke="${p.color}" stroke-opacity=".42" stroke-width="1.3" stroke-dasharray="5 7"/>`;
+  }).join("");
+  const outerDots = ONLINE_WORKS.map((w, i) => {
+    const a = (i / ONLINE_WORKS.length) * Math.PI * 2 + 0.35;
+    const x = CX + Math.cos(a) * (RX + 96);
+    const y = CY + Math.sin(a) * (RY + 42);
+    const c = hex(w.accent);
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="7" fill="${c}" opacity=".22"/><circle r="2.8" fill="${c}"/></g>`;
   }).join("");
   const spokes = pts.map(p => `<path d="M ${CX} ${CY} Q ${((CX + p.x) / 2 + (p.y - CY) * 0.22).toFixed(1)} ${((CY + p.y) / 2).toFixed(1)} ${p.x.toFixed(1)} ${p.y.toFixed(1)}" fill="none" stroke="${p.color}" stroke-opacity=".18" stroke-width="1"/>`).join("");
   const stars = pts.map((p, i) => {
@@ -95,6 +102,8 @@ export function renderStarMap(works = WORKS) {
  <ellipse cx="760" cy="70" rx="230" ry="130" fill="url(#neb3)"/>
  <g fill="#fff">${Array.from({ length: 64 }, (_, i) => `<circle class="blink" style="animation-delay:${((i % 9) * 0.55).toFixed(2)}s" cx="${(i * 197 + 37) % 1180 + 10}" cy="${(i * 83 + 23) % 400 + 8}" r="${((i % 3) * 0.35 + 0.55).toFixed(2)}" opacity="${(0.25 + (i % 5) * 0.12).toFixed(2)}"/>`).join("")}</g>
  <g class="shoot"><path d="M-70 0 H0" stroke="url(#trail)" stroke-width="2.2" stroke-linecap="round"/><circle r="2.6" fill="#fff"/></g>
+ <ellipse cx="${CX}" cy="${CY}" rx="${RX + 96}" ry="${RY + 42}" fill="none" stroke="#ffd48a" stroke-opacity=".14" stroke-width="1.1" stroke-dasharray="3 10"/>
+ ${outerDots}
  <ellipse cx="${CX}" cy="${CY}" rx="${RX + 34}" ry="${RY + 28}" fill="none" stroke="#8fb4ff" stroke-opacity=".12" stroke-width="1"/>
  <ellipse cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="none" stroke="#dfe9ff" stroke-opacity=".22" stroke-width="1.4" stroke-dasharray="2 9"/>
  <ellipse cx="${CX}" cy="${CY}" rx="${RX * 0.72}" ry="${RY * 0.72}" fill="none" stroke="#ffd48a" stroke-opacity=".2" stroke-width="1.2"/>
@@ -108,7 +117,7 @@ export function renderStarMap(works = WORKS) {
  <g class="pulse"><circle cx="${CX}" cy="${CY}" r="38" fill="none" stroke="#ffe2a8" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="4 6"/></g>
  <circle cx="${CX}" cy="${CY}" r="14" fill="#fff6e3"/>
  <circle cx="${CX}" cy="${CY}" r="22" fill="none" stroke="#ffd48a" stroke-opacity=".7" stroke-width="2"/>
- <text x="${CX}" y="${CY + 54}" text-anchor="middle" fill="#ffe6b8" font-family="${MONO}" font-size="10" letter-spacing="2.6">HONGMAPLE · 7 WORKS</text>
+ <text x="${CX}" y="${CY + 54}" text-anchor="middle" fill="#ffe6b8" font-family="${MONO}" font-size="10" letter-spacing="2.6">HONGMAPLE · 14 WORKS</text>
  ${stars}
  <g transform="translate(36 34)">
   <circle cx="6" cy="6" r="5" fill="none" stroke="#e17b4a" stroke-width="2"/>

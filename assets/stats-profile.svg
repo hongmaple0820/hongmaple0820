@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="600" height="264" viewBox="0 0 600 264" role="img" aria-labelledby="title desc">
-<title id="title">鸿枫 HongMaple 的 GitHub 统计 — 24 个公开仓库、289 Star、1837 次年度贡献</title><desc id="desc">由 GitHub GraphQL API 真实数据生成的开源档案卡片，每日自动更新。</desc>
+<title id="title">鸿枫 HongMaple 的 GitHub 统计 — 30 个公开仓库、289 Star、1837 次年度贡献</title><desc id="desc">由 GitHub GraphQL API 真实数据生成的开源档案卡片，每日自动更新。</desc>
 <defs>
  <linearGradient id="bgs" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#20262d"/><stop offset=".55" stop-color="#262c34"/><stop offset="1" stop-color="#1b2027"/></linearGradient>
  <radialGradient id="g1s" cx=".88" cy=".12" r=".75"><stop stop-color="#e17b4a" stop-opacity=".26"/><stop offset="1" stop-color="#e17b4a" stop-opacity="0"/></radialGradient>
@@ -33,7 +33,7 @@
 <path d="M32 84H568" stroke="#ffffff" stroke-opacity=".08"/>
 <g transform="translate(32 104)">
  <text fill="#98a2ad" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="10.5" letter-spacing="1.2">公开仓库<tspan font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="8.6" fill="#737e8a" dx="6">REPOSITORIES</tspan></text>
- <text y="31" fill="#f6efe5" font-family="'Noto Serif SC','Source Han Serif SC','Songti SC',SimSun,Georgia,serif" font-size="29" font-weight="700">24</text>
+ <text y="31" fill="#f6efe5" font-family="'Noto Serif SC','Source Han Serif SC','Songti SC',SimSun,Georgia,serif" font-size="29" font-weight="700">30</text>
 </g><g transform="translate(192 104)">
  <text fill="#98a2ad" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="10.5" letter-spacing="1.2">累计 Star<tspan font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="8.6" fill="#737e8a" dx="6">STARS EARNED</tspan></text>
  <text y="31" fill="#f5b85c" font-family="'Noto Serif SC','Source Han Serif SC','Songti SC',SimSun,Georgia,serif" font-size="29" font-weight="700">289</text>

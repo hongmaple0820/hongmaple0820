@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="620" height="300" viewBox="0 0 620 300" role="img" aria-labelledby="t d">
-<title id="t">3D 地球仪 — 七座城市，七件作品，同一片星光</title>
-<desc id="d">一颗可以亲手转动的地球仪，七件作品的坐标点亮在中国城市上空。点击进入可拖拽旋转、滚轮缩放的 3D 地球仪。</desc>
+<title id="t">3D 地球仪 — 七座城市，四图层 4K 实景物理地球</title>
+<desc id="d">一颗可以亲手转动的 4K 实景物理 3D 地球仪，支持昼夜实景、山川地貌、星轨航线与大气风场四图层，12×+ 城市缩放、右键低空俯瞰与地表坐标探测。</desc>
 <defs>
  <radialGradient id="sky" cx=".68" cy=".42" r=".85"><stop stop-color="#13223c"/><stop offset=".55" stop-color="#0a1528"/><stop offset="1" stop-color="#050a16"/></radialGradient>
  <radialGradient id="ocean" cx=".38" cy=".34" r=".78"><stop stop-color="#3f93d6"/><stop offset=".5" stop-color="#1b5a9c"/><stop offset="1" stop-color="#0a2448"/></radialGradient>
@@ -30,6 +30,8 @@
   <path d="M 393 95 Q 441 69 497 89 Q 533 107 537 139 Q 515 147 497 159 Q 485 175 473 187 Q 455 179 445 157 Q 415 153 399 133 Z" fill="url(#land)"/>
   <path d="M 471 185 Q 491 181 503 195 Q 493 213 475 209 Q 465 197 471 185 Z" fill="#3f8a6b"/>
   <path d="M 403 173 Q 433 169 447 191 Q 429 215 405 206 Q 389 189 403 173 Z" fill="#4b8f66" opacity=".8"/>
+  <path d="M 443 59 Q 485 145 435 243" fill="none" stroke="#ffad66" stroke-opacity=".55" stroke-width="10"/>
+  <path d="M 443 59 Q 485 145 435 243 L 368 243 L 368 59 Z" fill="#061224" opacity=".48"/>
   <g stroke="#d6ecff" stroke-opacity=".16" fill="none" stroke-width=".9">
    <ellipse cx="463" cy="151" rx="90" ry="26"/><ellipse cx="463" cy="151" rx="90" ry="58"/><ellipse cx="463" cy="151" rx="90" ry="82"/>
    <ellipse cx="463" cy="151" rx="28" ry="90"/><ellipse cx="463" cy="151" rx="60" ry="90"/>
@@ -43,12 +45,12 @@
  <!-- copy block -->
  <text x="36" y="52" fill="#6fb7ff" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="10" letter-spacing="2.4">HONGMAPLE · 3D GLOBE</text>
  <text x="36" y="94" fill="#fff6e8" font-family="'Noto Serif SC','Source Han Serif SC','Songti SC',SimSun,Georgia,serif" font-size="40" font-weight="700">3D 地球仪</text>
- <text x="36" y="126" fill="#d9e7ff" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="13">七座城市 · 七件作品 · 同一片星光</text>
- <text x="36" y="148" fill="#9fb0c8" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="11.5">拖拽转动 · 滚轮缩放 · 点亮信标读项目</text>
+ <text x="36" y="124" fill="#d9e7ff" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="12.5">七座城市 · 昼夜 / 山川 / 星轨 / 风场四图层</text>
+ <text x="36" y="148" fill="#9fb0c8" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="11">360° 自由手转 · 12×+ 城市缩放 · 右键低空俯瞰</text>
  <rect x="36" y="176" width="180" height="36" rx="18" fill="url(#cta)"/>
  <text x="126" y="199" text-anchor="middle" fill="#fff" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif" font-size="12" font-weight="700" letter-spacing=".5">点击进入 3D 地球仪 →</text>
- <text x="36" y="240" fill="#7f8ca0" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="9" letter-spacing="1.4">THREE.JS · NO CDN · 7 CITIES</text>
- <text x="463" y="278" text-anchor="middle" fill="#9fc6ef" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="9" letter-spacing="1.8"><animate attributeName="opacity" values=".45;1;.45" dur="2.6s" repeatCount="indefinite"/>拖拽 · 缩放 · 点击</text>
+ <text x="36" y="240" fill="#7f8ca0" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="9" letter-spacing="1.2">4K RELIEF · 4 LAYERS · 12×+ ZOOM · PROBE</text>
+ <text x="463" y="278" text-anchor="middle" fill="#9fc6ef" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="9" letter-spacing="1.2"><animate attributeName="opacity" values=".45;1;.45" dur="2.6s" repeatCount="indefinite"/>拖拽 · 12×+ 缩放 · 右键俯瞰 · 坐标探测</text>
 </g>
 <rect x=".75" y=".75" width="618.5" height="298.5" rx="21.5" fill="none" stroke="#ffffff" stroke-opacity=".14" stroke-width="1.5"/>
 </svg>

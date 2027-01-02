@@ -14,7 +14,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT_GLOBE = resolve(ROOT, "assets/stage-globe.svg");
 const OUT_VOICE = resolve(ROOT, "assets/stage-voice.svg");
 export const GLOBE_URL = "https://hongmaple0820.github.io/hongmaple0820/?theme=globe&lang=zh";
-export const VOICE_URL = "https://hongmaple0820.github.io/hongmaple0820/?lang=zh";
+export const VOICE_URL = "https://hongmaple0820.github.io/hongmaple0820/?theme=globe&voice=all&lang=zh";
 const SANS = "'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif";
 const MONO = "'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace";
 const SERIF = "'Noto Serif SC','Source Han Serif SC','Songti SC',SimSun,Georgia,serif";
@@ -52,8 +52,8 @@ export function renderGlobeCard() {
     `<g><circle cx="${x}" cy="${y}" r="9" fill="${color}" opacity=".25"><animate attributeName="r" values="4;16;4" dur="${(2.4 + i * 0.22).toFixed(2)}s" begin="${(i * 0.3).toFixed(2)}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".55;0;.55" dur="${(2.4 + i * 0.22).toFixed(2)}s" begin="${(i * 0.3).toFixed(2)}s" repeatCount="indefinite"/></circle><circle cx="${x}" cy="${y}" r="3" fill="${color}"/><circle cx="${x}" cy="${y}" r="1.2" fill="#fff"/></g>`).join("");
   // Soft procedural continents on a clipped sphere (stylised map, Asia facing camera).
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="t d">
-<title id="t">3D 地球仪 — 七座城市，七件作品，同一片星光</title>
-<desc id="d">一颗可以亲手转动的地球仪，七件作品的坐标点亮在中国城市上空。点击进入可拖拽旋转、滚轮缩放的 3D 地球仪。</desc>
+<title id="t">3D 地球仪 — 七座城市，四图层 4K 实景物理地球</title>
+<desc id="d">一颗可以亲手转动的 4K 实景物理 3D 地球仪，支持昼夜实景、山川地貌、星轨航线与大气风场四图层，12×+ 城市缩放、右键低空俯瞰与地表坐标探测。</desc>
 <defs>
  <radialGradient id="sky" cx=".68" cy=".42" r=".85"><stop stop-color="#13223c"/><stop offset=".55" stop-color="#0a1528"/><stop offset="1" stop-color="#050a16"/></radialGradient>
  <radialGradient id="ocean" cx=".38" cy=".34" r=".78"><stop stop-color="#3f93d6"/><stop offset=".5" stop-color="#1b5a9c"/><stop offset="1" stop-color="#0a2448"/></radialGradient>
@@ -83,6 +83,8 @@ export function renderGlobeCard() {
   <path d="M ${cx - 70} ${cy - 56} Q ${cx - 22} ${cy - 82} ${cx + 34} ${cy - 62} Q ${cx + 70} ${cy - 44} ${cx + 74} ${cy - 12} Q ${cx + 52} ${cy - 4} ${cx + 34} ${cy + 8} Q ${cx + 22} ${cy + 24} ${cx + 10} ${cy + 36} Q ${cx - 8} ${cy + 28} ${cx - 18} ${cy + 6} Q ${cx - 48} ${cy + 2} ${cx - 64} ${cy - 18} Z" fill="url(#land)"/>
   <path d="M ${cx + 8} ${cy + 34} Q ${cx + 28} ${cy + 30} ${cx + 40} ${cy + 44} Q ${cx + 30} ${cy + 62} ${cx + 12} ${cy + 58} Q ${cx + 2} ${cy + 46} ${cx + 8} ${cy + 34} Z" fill="#3f8a6b"/>
   <path d="M ${cx - 60} ${cy + 22} Q ${cx - 30} ${cy + 18} ${cx - 16} ${cy + 40} Q ${cx - 34} ${cy + 64} ${cx - 58} ${cy + 55} Q ${cx - 74} ${cy + 38} ${cx - 60} ${cy + 22} Z" fill="#4b8f66" opacity=".8"/>
+  <path d="M ${cx - 20} ${cy - 92} Q ${cx + 22} ${cy - 6} ${cx - 28} ${cy + 92}" fill="none" stroke="#ffad66" stroke-opacity=".55" stroke-width="10"/>
+  <path d="M ${cx - 20} ${cy - 92} Q ${cx + 22} ${cy - 6} ${cx - 28} ${cy + 92} L ${cx - 95} ${cy + 92} L ${cx - 95} ${cy - 92} Z" fill="#061224" opacity=".48"/>
   <g stroke="#d6ecff" stroke-opacity=".16" fill="none" stroke-width=".9">
    <ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="26"/><ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="58"/><ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="82"/>
    <ellipse cx="${cx}" cy="${cy}" rx="28" ry="${r}"/><ellipse cx="${cx}" cy="${cy}" rx="60" ry="${r}"/>
@@ -96,12 +98,12 @@ export function renderGlobeCard() {
  <!-- copy block -->
  <text x="36" y="52" fill="#6fb7ff" font-family="${MONO}" font-size="10" letter-spacing="2.4">HONGMAPLE · 3D GLOBE</text>
  <text x="36" y="94" fill="#fff6e8" font-family="${SERIF}" font-size="40" font-weight="700">3D 地球仪</text>
- <text x="36" y="126" fill="#d9e7ff" font-family="${SANS}" font-size="13">七座城市 · 七件作品 · 同一片星光</text>
- <text x="36" y="148" fill="#9fb0c8" font-family="${SANS}" font-size="11.5">拖拽转动 · 滚轮缩放 · 点亮信标读项目</text>
+ <text x="36" y="124" fill="#d9e7ff" font-family="${SANS}" font-size="12.5">七座城市 · 昼夜 / 山川 / 星轨 / 风场四图层</text>
+ <text x="36" y="148" fill="#9fb0c8" font-family="${SANS}" font-size="11">360° 自由手转 · 12×+ 城市缩放 · 右键低空俯瞰</text>
  <rect x="36" y="176" width="180" height="36" rx="18" fill="url(#cta)"/>
  <text x="126" y="199" text-anchor="middle" fill="#fff" font-family="${SANS}" font-size="12" font-weight="700" letter-spacing=".5">点击进入 3D 地球仪 →</text>
- <text x="36" y="240" fill="#7f8ca0" font-family="${MONO}" font-size="9" letter-spacing="1.4">THREE.JS · NO CDN · 7 CITIES</text>
- <text x="${cx}" y="278" text-anchor="middle" fill="#9fc6ef" font-family="${MONO}" font-size="9" letter-spacing="1.8"><animate attributeName="opacity" values=".45;1;.45" dur="2.6s" repeatCount="indefinite"/>拖拽 · 缩放 · 点击</text>
+ <text x="36" y="240" fill="#7f8ca0" font-family="${MONO}" font-size="9" letter-spacing="1.2">4K RELIEF · 4 LAYERS · 12×+ ZOOM · PROBE</text>
+ <text x="${cx}" y="278" text-anchor="middle" fill="#9fc6ef" font-family="${MONO}" font-size="9" letter-spacing="1.2"><animate attributeName="opacity" values=".45;1;.45" dur="2.6s" repeatCount="indefinite"/>拖拽 · 12×+ 缩放 · 右键俯瞰 · 坐标探测</text>
 </g>
 <rect x=".75" y=".75" width="${W - 1.5}" height="${H - 1.5}" rx="21.5" fill="none" stroke="#ffffff" stroke-opacity=".14" stroke-width="1.5"/>
 </svg>`;
